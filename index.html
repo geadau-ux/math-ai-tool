@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>數學教學 AI 工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: 親切、可靠，像一位幫忙備課的資深同事
+   IDEA: 老師的備課桌——四個抽屜各放一種工具，白紙黑線的考卷是共同語言
+   PICTURE: 每個工具右側的大張白紙預覽區（圖形、考卷、教案、積木），就是工作本身
+   COLOUR and TYPE: 深青 #0F766E 為主、琥珀 #D97706 強調、白紙；Noto Sans TC
+   LAYOUT: 頂部品牌列＋工具分頁；首頁四張工具卡；工具頁左側步驟、右側結果 */
+:root{color-scheme:light dark;
+--bg:light-dark(#EEF2F0,#0D1513);--panel:light-dark(#FFFFFF,#15201D);--ink:light-dark(#101614,#E6EEEA);
+--mute:light-dark(#56635E,#9FAEA8);--line:light-dark(#D3DCD8,#2A3733);--teal:#0F766E;--teal2:light-dark(#0F766E,#33B8AA);
+--amber:#D97706;--amber2:light-dark(#B45309,#F5A524);--soft:light-dark(#E2F2EF,#11302B);--warm:light-dark(#FFF6E8,#2B2113)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--teal2)}
+header{background:var(--teal);color:#fff;position:sticky;top:0;z-index:10}
+.hbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px max(3vw,14px) 0;max-width:1440px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;background:none;border:0;color:#fff;cursor:pointer;padding:0}
+.brand svg{flex:none}
+.brand b{font-size:clamp(20px,2.6vw,26px);font-weight:900;letter-spacing:.03em;line-height:1.1}
+.hright{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer;font-size:14px}
+.chip i{width:9px;height:9px;border-radius:50%;background:#FBBF24;display:inline-block}
+.chip.ok i{background:#6EE7B7}
+.msel{min-height:40px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(0,0,0,.15);color:#fff;padding:4px 12px;font-size:14px;max-width:260px}
+.msel option{color:#111}
+nav{display:flex;gap:4px;overflow-x:auto;padding:10px max(3vw,14px) 0;max-width:1440px;margin:0 auto;scrollbar-width:none}
+nav button{flex:none;min-height:44px;padding:8px 18px;border:0;border-radius:12px 12px 0 0;background:transparent;color:rgba(255,255,255,.85);cursor:pointer;font-weight:500;font-size:15px}
+nav button[aria-current=page]{background:var(--bg);color:var(--teal2);font-weight:700}
+nav button:hover:not([aria-current=page]){background:rgba(255,255,255,.1)}
+.view{display:none;max-width:1440px;margin:0 auto;padding:22px max(3vw,14px) 48px}
+.view.on{display:block}
+.vtitle{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:0 0 16px}
+.vtitle h1{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.15;font-weight:900}
+.vtitle p{margin:0;color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card+.card{margin-top:16px}
+h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:10px;line-height:1.3}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-size:14px;flex:none}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:inherit}
+.btn:hover{border-color:var(--teal2)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.big{min-height:52px;font-size:17px;padding:10px 22px;width:100%}
+.btn.warm{background:var(--amber);border-color:var(--amber);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.seg label:focus-within,nav button:focus-visible,.brand:focus-visible,.tcard:focus-visible{outline:3px solid color-mix(in srgb,var(--teal2) 55%,transparent);outline-offset:2px}
+.ex{min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px dashed var(--teal2);background:var(--soft);color:var(--teal2);cursor:pointer;font-size:14px}
+label.f{display:block;margin-top:12px}
+label.f>span{display:block;font-size:14.5px;font-weight:700;margin-bottom:5px}
+.req{color:var(--amber2);font-weight:700}
+textarea,.txt,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px}
+textarea{min-height:120px;resize:vertical;line-height:1.55}
+textarea:focus,.txt:focus,select:focus,.num:focus,.cell:focus{outline:3px solid color-mix(in srgb,var(--teal2) 40%,transparent);border-color:var(--teal2)}
+.drop{margin-top:12px;border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;cursor:pointer;color:var(--mute);font-size:14.5px;display:block}
+.drop:hover,.drop.over{border-color:var(--teal2);background:var(--soft)}
+.drop input{display:none}
+.thumb{display:none;align-items:center;gap:10px;margin-top:8px;font-size:14px}
+.thumb.on{display:flex}
+.thumb img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.status{margin-top:12px;font-size:15px;min-height:24px}
+.busy{color:var(--amber2);font-weight:500}
+.err{color:#C2410C;font-weight:500}
+.okc{color:var(--teal2);font-weight:500}
+.paper{background:#fff;color:#111;border-radius:12px;border:1px solid var(--line)}
+.empty{display:grid;place-items:center;text-align:center;color:var(--mute);padding:48px 20px;min-height:340px}
+.empty strong{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.empty svg{margin-bottom:14px;opacity:.85}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13.5px;max-height:320px;margin:8px 0 0;white-space:pre}
+code{font-family:ui-monospace,Menlo,Consolas,monospace}
+details summary{cursor:pointer;font-weight:700;color:var(--teal2);min-height:36px;display:flex;align-items:center}
+.box{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
+.box.teal{border-color:var(--teal2);background:var(--soft)}
+.box.warm{border-color:var(--amber);background:var(--warm)}
+.box h3{margin:0 0 8px;font-size:16.5px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+ol.tips,ul.tips{margin:6px 0 0;padding-inline-start:1.3em}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:22px}
+.hero h1{font-size:clamp(28px,4vw,46px);line-height:1.08;margin:0 0 12px;font-weight:900;text-wrap:balance}
+.hero p{font-size:17px;margin:0 0 8px;color:var(--mute)}
+.steps3{display:grid;gap:8px;margin-top:14px}
+.steps3 div{display:flex;gap:10px;align-items:flex-start;font-size:15.5px}
+.steps3 b{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--amber);color:#fff;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tcard{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:20px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;align-items:start;cursor:pointer;text-align:start;transition:border-color .15s,transform .15s}
+.tcard:hover{border-color:var(--teal2);transform:translateY(-2px)}
+.tcard .pic{width:96px;height:96px;border-radius:14px;background:var(--soft);display:grid;place-items:center}
+.tcard h3{margin:0 0 4px;font-size:20px}
+.tcard p{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--warm);color:var(--amber2);margin:2px 4px 2px 0}
+.go{color:var(--teal2);font-weight:700;font-size:15px}
+/* geometry */
+.gprev{display:grid;place-items:center;padding:18px;min-height:340px}
+.gprev img{width:100%;max-width:640px;height:auto}
+/* exam */
+.types{display:grid;gap:6px;margin-top:4px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px;align-items:center;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px}
+.trow.on{border-color:var(--teal2);background:var(--soft)}
+.trow label{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:500}
+.trow input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+.trow .num{width:84px}
+.trow .sub{grid-column:1/-1;display:none;font-size:14px;gap:8px;align-items:center}
+.trow.on .sub{display:flex}
+.num{min-height:40px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);font-size:16px;text-align:center;width:72px}
+.exdoc{padding:clamp(18px,3vw,36px);font-size:16px;line-height:1.75}
+.exdoc h2{display:block;text-align:center;font-size:22px;margin:0 0 4px}
+.exdoc .meta{text-align:center;margin:0 0 4px}
+.exdoc .part{font-size:18px;font-weight:900;border-bottom:2px solid #111;padding-bottom:4px;margin:26px 0 12px}
+.exdoc .q{margin:0 0 22px;break-inside:avoid}
+.exdoc .qh{font-weight:700}
+.exdoc .fig{text-align:center;margin:10px 0}
+.exdoc .fig img{width:min(340px,100%);height:auto}
+.exdoc .tagline{color:#555;font-size:14.5px}
+.exdoc .sol{margin:4px 0 0;padding-inline-start:1.2em}
+.exdoc table{border-collapse:collapse;margin:6px 0}.exdoc td,.exdoc th{border:1px solid #999;padding:4px 12px;text-align:center}
+.missing{border:1.5px solid var(--amber);background:var(--warm);border-radius:12px;padding:12px 14px;margin-top:12px;display:none}
+.missing.on{display:block}
+/* myth */
+.md{font-size:16px;line-height:1.75}
+.md h2{font-size:21px;margin:24px 0 8px;display:block;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.md h2:first-child{margin-top:0}
+.md h3{font-size:18px;margin:18px 0 6px;color:var(--teal2)}
+.md h4,.md h5{font-size:16px;margin:14px 0 4px}
+.md ul,.md ol{padding-inline-start:1.4em}
+.md table{border-collapse:collapse;margin:8px 0}.md td,.md th{border:1px solid var(--line);padding:6px 10px}
+.md blockquote{margin:8px 0;padding:6px 14px;border-inline-start:4px solid var(--amber);background:var(--warm)}
+.md figure{margin:12px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.md figure img{max-width:100%;height:auto}
+.md figure .btn{margin-top:6px;min-height:36px;font-size:14px;color:#111;background:#fff}
+.scroll{overflow-x:auto}
+.webframe{width:100%;height:min(78vh,760px);border:1px solid var(--line);border-radius:12px;background:#fff}
+/* cube */
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{display:grid;place-items:center;min-height:44px;cursor:pointer;font-size:15px;border-inline-start:1px solid var(--line)}
+.seg label:first-child{border:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--teal);color:#fff;font-weight:700}
+.sl{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;margin-top:12px;font-size:14.5px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--teal);height:32px}
+.mxwrap{margin-top:12px;display:grid;gap:6px;justify-items:center}
+.mxlab{font-size:13px;color:var(--mute)}
+.grid{display:grid;gap:6px}
+.cell{width:48px;height:48px;border:1.5px solid var(--line);border-radius:8px;text-align:center;font-size:20px;font-weight:700;background:var(--panel)}
+.cell.z{color:var(--mute);background:var(--bg)}
+.figcard{padding:0;overflow:hidden}
+.figbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.stat strong{font-size:22px;color:var(--teal2);font-variant-numeric:tabular-nums}
+#cFig{background:#fff;height:clamp(300px,52vh,560px);display:grid;place-items:center;padding:18px;touch-action:none}
+#cFig.drag{cursor:grab}
+#cFig svg{width:100%;height:100%}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--line);align-items:center}
+#cViews{display:none;border-top:1px solid var(--line);background:#fff;color:#111;padding:18px 16px}
+#cViews.on{display:block}
+.vrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:end}
+.vrow figure{margin:0;display:grid;gap:8px;justify-items:center}
+.vrow svg{max-width:100%;height:auto;max-height:200px}
+.vrow figcaption{font-weight:700}
+#cViews .btn{background:#fff;color:#111;border-color:#ccc}
+#cCode{display:none;padding:0 16px 16px}
+#cCode.on{display:block}
+/* gate */
+#gate{position:fixed;inset:0;background:rgba(5,20,17,.74);display:grid;place-items:center;padding:16px;z-index:40;overflow:auto}
+#gate[hidden]{display:none}
+.gbox{background:var(--panel);border-radius:20px;max-width:600px;width:100%;padding:clamp(20px,4vw,34px);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.gbox h2{font-size:24px;display:block;margin:0 0 6px}
+.gsteps{counter-reset:s;list-style:none;padding:0;margin:14px 0 18px;display:grid;gap:10px}
+.gsteps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.gsteps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--amber);color:#fff;font-weight:700;font-size:14px}
+.keyrow{display:flex;gap:8px}.keyrow .txt{flex:1}
+.skip{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;padding:0;font-size:15px}
+.ck{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px}
+.ck input{width:20px;height:20px;accent-color:var(--teal)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:90vw}
+#toast.on{opacity:1}
+@media(min-width:700px){.hright{flex-wrap:nowrap}.hbar{flex-wrap:nowrap}}
+@media(max-width:960px){.two,.hero{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tcard{grid-template-columns:64px minmax(0,1fr)}.tcard .pic{width:64px;height:64px}.vrow{grid-template-columns:minmax(0,1fr)}.cell{width:40px;height:40px;font-size:17px}.msel{max-width:180px}}
+@media(prefers-reduced-motion:reduce){.tcard,#toast{transition:none}.tcard:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ API 金鑰入口 ============ -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gT">
+  <div class="gbox">
+    <h2 id="gT">歡迎使用數學教學 AI 工具箱</h2>
+    <p class="hint" style="font-size:15.5px;margin:0">「幾何繪圖」「數學命題」「迷思教學」會用 <strong>你自己的 Google Gemini API 金鑰</strong> 產生內容。「積木立體圖」不需要金鑰。</p>
+    <p style="margin:16px 0 0;font-weight:700">還沒有金鑰嗎？只要三步驟，免費申請：</p>
+    <ol class="gsteps">
+      <li><span>開啟 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio 金鑰頁面</a>（aistudio.google.com/apikey），用 Google 帳號登入。</span></li>
+      <li><span>按下「Create API key（建立 API 金鑰）」。</span></li>
+      <li><span>複製產生的金鑰（通常以 AIza 開頭），貼到下面的欄位。</span></li>
+    </ol>
+    <form id="gForm" autocomplete="off">
+      <label for="gKey" style="font-weight:700">你的 API 金鑰</label>
+      <div class="keyrow" style="margin-top:5px">
+        <input id="gKey" class="txt" type="password" placeholder="貼上 AIza… 開頭的金鑰" spellcheck="false">
+        <button type="button" class="btn" id="gShow">顯示</button>
+      </div>
+      <label class="ck"><input type="checkbox" id="gRem"> 記住在這台電腦，下次不用再輸入（共用電腦請不要勾選）</label>
+      <p id="gMsg" class="status" aria-live="polite"></p>
+      <div class="row" style="justify-content:space-between">
+        <button type="submit" class="btn pri" id="gOk" style="min-width:150px">驗證並開始</button>
+        <button type="button" class="skip" id="gSkip">先略過，只用積木立體圖</button>
+      </div>
+    </form>
+    <p class="hint">金鑰只保存在你的瀏覽器，並且只直接傳送到 Google 的 API，不會傳到其他地方。隨時可以點右上角的狀態按鈕更換。</p>
+  </div>
+</div>
+
+<header>
+  <div class="hbar">
+    <button class="brand" data-go="home" type="button" aria-label="回到首頁">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#fff"/><path d="M10 29 L20 11 L30 29 Z" fill="none" stroke="#0F766E" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="23" r="4.2" fill="#D97706"/></svg>
+      <b>數學教學 AI 工具箱</b>
+    </button>
+    <div class="hright">
+      <select id="model" class="msel" aria-label="選擇 Gemini 模型"><option value="">模型：驗證金鑰後載入</option></select>
+      <button class="chip" id="kChip" type="button"><i></i><span id="kStat">尚未設定 API 金鑰</span></button>
+    </div>
+  </div>
+  <nav aria-label="工具">
+    <button data-go="home" type="button">首頁</button>
+    <button data-go="geo" type="button">幾何繪圖助手</button>
+    <button data-go="exam" type="button">數學命題 2.0</button>
+    <button data-go="myth" type="button">數學迷思教學</button>
+    <button data-go="cube" type="button">積木立體圖</button>
+  </nav>
+</header>
+
+<!-- ============ 首頁 ============ -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div>
+      <h1>備課、出題、畫圖，<br>交給四個小幫手</h1>
+      <p>依臺灣 108 課綱設計，產出的圖形、考卷與教案都能直接下載、複製，放進你的講義。</p>
+      <div class="steps3">
+        <div><b>1</b><span>右上角確認 API 金鑰已連線（綠燈）。</span></div>
+        <div><b>2</b><span>從下面選一個工具，照著左側的步驟填寫。</span></div>
+        <div><b>3</b><span>在右側檢查結果，一鍵複製或下載。</span></div>
+      </div>
+    </div>
+    <svg viewBox="0 0 520 300" role="img" aria-label="考卷、幾何圖與積木的示意圖" style="width:100%;height:auto">
+      <rect x="40" y="26" width="250" height="250" rx="10" fill="#fff" stroke="#C9D3CF" stroke-width="2"/>
+      <rect x="60" y="48" width="120" height="12" rx="6" fill="#0F766E"/>
+      <g fill="#D7DEDB"><rect x="60" y="74" width="200" height="8" rx="4"/><rect x="60" y="90" width="170" height="8" rx="4"/><rect x="60" y="210" width="200" height="8" rx="4"/><rect x="60" y="226" width="150" height="8" rx="4"/><rect x="60" y="242" width="180" height="8" rx="4"/></g>
+      <path d="M80 190 L160 112 L230 190 Z" fill="none" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M160 112 L160 190" stroke="#111" stroke-width="1.6" stroke-dasharray="5,5"/>
+      <path d="M160 178 h12 v12" fill="none" stroke="#111" stroke-width="1.6"/>
+      <path d="M100 190 A22 22 0 0 0 96 175" fill="none" stroke="#D97706" stroke-width="2.5"/>
+      <g stroke="#111" stroke-width="2.2" stroke-linejoin="round" transform="translate(300 96)">
+        <polygon points="0,120 48,120 48,72 0,72" fill="#fff"/><polygon points="48,120 66,102 66,54 48,72" fill="#D6D6D6"/>
+        <polygon points="48,120 96,120 96,72 48,72" fill="#fff"/><polygon points="96,120 114,102 114,54 96,72" fill="#D6D6D6"/>
+        <polygon points="0,72 48,72 66,54 18,54" fill="#fff"/><polygon points="48,72 96,72 114,54 66,54" fill="#fff"/>
+        <polygon points="48,72 96,72 96,24 48,24" fill="#fff"/><polygon points="96,72 114,54 114,6 96,24" fill="#D6D6D6"/><polygon points="48,24 96,24 114,6 66,6" fill="#fff"/>
+      </g>
+      <circle cx="470" cy="60" r="30" fill="none" stroke="#0F766E" stroke-width="2.5"/><circle cx="470" cy="60" r="3.5" fill="#0F766E"/>
+    </svg>
+  </div>
+  <div class="cards">
+    <button class="tcard" data-go="geo" type="button">
+      <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="24" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M12 42 L50 42 L31 7" fill="none" stroke="#111" stroke-width="2.2"/><path d="M12 42 L31 7" stroke="#0F766E" stroke-width="2.4"/></svg></span>
+      <span><h3>幾何繪圖助手</h3><p>貼上題幹，產出考卷用 SVG 圖與可拖曳的 GeoGebra 指令。</p>
+      <span class="tag">三角形全等</span><span class="tag">相似形</span><span class="tag">圓形性質</span><span class="tag">面積</span><br><span class="go">開始畫圖 →</span></span>
+    </button>
+    <button class="tcard" data-go="exam" type="button">
+      <span class="pic"><svg width="56" height="62" viewBox="0 0 56 62" aria-hidden="true"><rect x="4" y="3" width="48" height="56" rx="5" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M13 17h30M13 27h30M13 37h20" stroke="#0F766E" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="47" r="7" fill="#D97706"/></svg></span>
+      <span><h3>數學命題 2.0</h3><p>輸入年級、評量目標、題型題數，產出含精確附圖與詳解的 Word 試卷。</p>
+      <span class="tag">國小一～國中九</span><span class="tag">NAEP 標籤</span><span class="tag">.docx</span><br><span class="go">開始命題 →</span></span>
+    </button>
+    <button class="tcard" data-go="myth" type="button">
+      <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><path d="M31 6a17 17 0 0 0-10 31v7h20v-7A17 17 0 0 0 31 6z" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M23 51h16M25 57h12" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><path d="M24 22l14 10M38 22L24 32" stroke="#D97706" stroke-width="3" stroke-linecap="round"/></svg></span>
+      <span><h3>數學迷思教學</h3><p>診斷常見迷思，設計「知錯、能改、鞏固」教案，再一鍵生成互動教學網頁。</p>
+      <span class="tag">可上傳學生作答</span><span class="tag">認知衝突</span><span class="tag">互動網頁</span><br><span class="go">開始設計 →</span></span>
+    </button>
+    <button class="tcard" data-go="cube" type="button">
+      <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><g stroke="#111" stroke-width="2.2" stroke-linejoin="round"><polygon points="6,56 30,56 30,32 6,32" fill="#fff"/><polygon points="30,56 40,46 40,22 30,32" fill="#D6D6D6"/><polygon points="6,32 30,32 40,22 16,22" fill="#fff"/><polygon points="16,22 40,22 40,0 16,0" fill="#fff" transform="translate(0 0)"/></g></svg></span>
+      <span><h3>積木立體圖</h3><p>輸入底面與每格高度，畫出考卷風格的白色積木圖，切換投影並看三視圖。</p>
+      <span class="tag">不需金鑰</span><span class="tag">三視圖</span><span class="tag">斜二測／等角／透視</span><br><span class="go">開始堆積木 →</span></span>
+    </button>
+  </div>
+</section>
+
+<!-- ============ ① 幾何繪圖助手 ============ -->
+<section class="view" id="v-geo">
+  <div class="vtitle"><h1>幾何繪圖助手</h1><p>把題幹變成考卷配圖與 GeoGebra 動態作圖</p></div>
+  <div class="two">
+    <div>
+      <div class="card">
+        <h2><span class="n">1</span>輸入題目</h2>
+        <label class="f"><span>題幹或幾何描述 <span class="req">必填</span></span>
+          <textarea id="geoQ" placeholder="例如：△ABC 中，∠C＝90°，AC＝6 cm，BC＝8 cm，畫出斜邊 AB 上的高 CD。"></textarea></label>
+        <p class="hint" style="margin-top:8px">試試範例：</p>
+        <div class="row" style="margin-top:4px" id="geoEx">
+          <button class="ex" type="button" data-t="畫出圓 O，建立弦 AB 與圓周角 ∠ACB，並比較圓心角 ∠AOB。">圓周角與圓心角</button>
+          <button class="ex" type="button" data-t="△ABC 中，∠C＝90°，AC＝6 cm，BC＝8 cm，畫出斜邊 AB 上的高 CD。">直角三角形的高</button>
+          <button class="ex" type="button" data-t="平行四邊形 ABCD，底 AB＝10 cm，高 6 cm，畫出由 D 到 AB 的高 DE。">平行四邊形面積</button>
+          <button class="ex" type="button" data-t="△ABC 與 △DEF 中，AB＝DE、∠B＝∠E、BC＝EF，標示對應相等的邊與角（SAS 全等）。">SAS 全等</button>
+        </div>
+        <label class="drop" id="geoDrop">附上題目圖片（選填）：點這裡或把圖片拖進來<input type="file" accept="image/*" id="geoImg"></label>
+        <div class="thumb" id="geoThumb"><img alt="題目圖片預覽"><span></span><button class="btn" type="button" data-clear="geo" style="min-height:36px">移除</button></div>
+        <button class="btn pri big" id="geoGo" type="button" style="margin-top:14px">產生圖形與 GeoGebra 指令</button>
+        <div class="status" id="geoS" aria-live="polite"></div>
+      </div>
+      <div class="card" id="geoFix" hidden>
+        <h2><span class="n">2</span>需要調整嗎？</h2>
+        <label class="f"><span>告訴 AI 要改哪裡</span><input id="geoFixT" class="txt" placeholder="例如：把 D 點標在 AB 下方；加上 AC 的長度標示"></label>
+        <button class="btn" id="geoFixGo" type="button" style="margin-top:10px">依意見重新繪製</button>
+      </div>
+      <div class="card">
+        <h2 style="font-size:16px">繪圖規範（已自動套用）</h2>
+        <ul class="tips hint" style="font-size:14px">
+          <li>只畫題目提到的頂點、長度、角度與條件，不自行加輔助線或格線。</li>
+          <li>白底黑線（2px）；題目指定的輔助線、高、中線用黑色虛線。</li>
+          <li>長度標在線段外側的標示線上；垂直、高、直角會畫直角記號。</li>
+          <li>GeoGebra 隱藏座標軸與格線，每行一條指令，可整段貼上執行。</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="figbar"><strong>一、幾何圖形預覽與 SVG</strong>
+          <div class="row"><button class="btn" id="geoCopySvg" type="button" disabled>複製 SVG</button><button class="btn" id="geoDlSvg" type="button" disabled>下載 SVG</button><button class="btn" id="geoDlPng" type="button" disabled>下載 PNG</button></div></div>
+        <div class="gprev" id="geoPrev" style="background:#fff">
+          <div class="empty" style="color:#56635E"><svg width="90" height="70" viewBox="0 0 90 70" aria-hidden="true"><path d="M8 62 L45 8 L82 62 Z" fill="none" stroke="#9AA8A3" stroke-width="2.5" stroke-dasharray="6,5"/></svg><div><strong style="color:#111">圖形會出現在這裡</strong>在左邊輸入題目後按「產生」。</div></div>
+        </div>
+        <details style="padding:0 16px 14px"><summary>查看 SVG 程式碼</summary><pre><code id="geoSvgCode">（尚未產生）</code></pre></details>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:17px">二、GeoGebra 動態作圖指令
+          <span class="row"><button class="btn pri" id="geoCopyGgb" type="button" disabled>複製 GGB 指令</button><a class="btn" href="https://www.geogebra.org/classic" target="_blank" rel="noopener">開啟 GeoGebra</a></span></h3>
+        <pre><code id="geoGgb">（尚未產生）</code></pre>
+        <p class="hint">在 GeoGebra 下方的「輸入」列貼上全部指令，按 Enter 就會一次畫好；圓上的點可以拖曳觀察。</p>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:17px">三、教學提示與參數微調說明</h3>
+        <ul class="tips" id="geoTips"><li class="hint">產生後會在這裡說明圖中處理了哪些幾何條件。</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ② 數學命題 2.0 ============ -->
+<section class="view" id="v-exam">
+  <div class="vtitle"><h1>數學命題 2.0</h1><p>依 108 課綱出題，產出試題區＋詳解區的 Word 試卷</p></div>
+  <div class="two">
+    <div>
+      <div class="card">
+        <h2><span class="n">1</span>詢問年級 <span class="req" style="font-size:13px">必填</span></h2>
+        <select id="exG" aria-label="年級"></select>
+      </div>
+      <div class="card">
+        <h2><span class="n">2</span>評量目標或學習內容 <span class="req" style="font-size:13px">必填</span></h2>
+        <input id="exObj" class="txt" placeholder="例如：分數的加減、比例、面積、一元一次方程式">
+        <div class="row" style="margin-top:8px" id="exObjEx">
+          <button class="ex" type="button">分數的加減</button><button class="ex" type="button">長方體和正方體的體積</button><button class="ex" type="button">比與比值</button><button class="ex" type="button">一元一次方程式</button><button class="ex" type="button">三角形的全等性質</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="n">3</span>題型與題數 <span class="req" style="font-size:13px">至少一種</span></h2>
+        <div class="types" id="exTypes"></div>
+        <p class="hint">共 <strong id="exTotal">0</strong> 題</p>
+        <label class="f"><span>其他要求（選填）</span><input id="exX" class="txt" placeholder="例如：素養題用夜市買東西的情境"></label>
+      </div>
+      <div class="missing" id="exMiss" role="alert"></div>
+      <button class="btn pri big" id="exGo" type="button" style="margin-top:14px">開始命題</button>
+      <div class="status" id="exS" aria-live="polite"></div>
+    </div>
+    <div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="figbar"><strong>試卷預覽</strong>
+          <div class="row"><button class="btn pri" id="exDocx" type="button" disabled>下載 Word (.docx)</button><button class="btn" id="exCopy" type="button" disabled>複製文字</button></div></div>
+        <div id="exPrev" class="paper" style="border:0;border-radius:0">
+          <div class="empty" style="color:#56635E"><svg width="70" height="84" viewBox="0 0 70 84" aria-hidden="true"><rect x="4" y="4" width="62" height="76" rx="6" fill="none" stroke="#9AA8A3" stroke-width="2.5" stroke-dasharray="6,5"/></svg><div><strong style="color:#111">試卷會出現在這裡</strong>填好左邊三項需求後按「開始命題」。<br>第一部分是試題區，換頁後是詳解區。</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ③ 數學迷思教學 ============ -->
+<section class="view" id="v-myth">
+  <div class="vtitle"><h1>數學迷思教學</h1><p>知錯 → 能改 → 鞏固，設計認知衝突教案與互動網頁</p></div>
+  <div class="two">
+    <div>
+      <div class="card">
+        <h2><span class="n">1</span>告訴我教學內容</h2>
+        <p class="hint" style="margin-top:0">三欄或圖片至少提供一項；資訊不完整時，AI 會依 108 課綱做合理假設。</p>
+        <label class="f"><span>年級</span><select id="myG"></select></label>
+        <label class="f"><span>主題</span><input id="myT" class="txt" placeholder="例如：小數的大小比較"></label>
+        <label class="f"><span>學習內容指標（選填）</span><input id="myI" class="txt" placeholder="例如：N-4-6"></label>
+        <div class="row" style="margin-top:10px" id="myEx">
+          <button class="ex" type="button" data-g="國小四年級" data-t="小數的大小比較（0.25 與 0.3 哪個大）">小數大小</button>
+          <button class="ex" type="button" data-g="國小五年級" data-t="異分母分數的加法（1/2＋1/3）">分數加法</button>
+          <button class="ex" type="button" data-g="國小五年級" data-t="周長與面積的關係">周長與面積</button>
+          <button class="ex" type="button" data-g="國中七年級" data-t="負數的減法與絕對值">負數運算</button>
+          <button class="ex" type="button" data-g="國中八年級" data-t="(a＋b)² 的乘法公式">乘法公式</button>
+        </div>
+        <label class="drop" id="myDrop">上傳題目、課本頁面或學生作答圖片（選填）<input type="file" accept="image/*" id="myImg"></label>
+        <div class="thumb" id="myThumb"><img alt="上傳圖片預覽"><span></span><button class="btn" type="button" data-clear="my" style="min-height:36px">移除</button></div>
+        <button class="btn pri big" id="myGo" type="button" style="margin-top:14px">產生教案與視覺輔助圖形</button>
+        <div class="status" id="myS" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:16px">流程說明</h2>
+        <ol class="tips hint" style="font-size:14px">
+          <li><strong>第一輪</strong>：產出完整教案文字（單元資訊、迷思分析、四階段教學設計）與視覺輔助圖形。</li>
+          <li><strong>第二輪</strong>：你可以提出修改意見，或直接生成「單頁滿版、免捲動、左右雙欄」的互動教學網頁。</li>
+        </ol>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><strong style="font-size:17px">教案內容</strong>
+          <div class="row"><button class="btn" id="myCopy" type="button" disabled>複製文字</button><button class="btn" id="myMd" type="button" disabled>下載 .md</button><button class="btn" id="myDoc" type="button" disabled>下載 Word</button></div></div>
+        <div id="myOut" class="md" style="margin-top:12px">
+          <div class="empty"><svg width="70" height="84" viewBox="0 0 62 62" aria-hidden="true"><path d="M31 6a17 17 0 0 0-10 31v7h20v-7A17 17 0 0 0 31 6z" fill="none" stroke="#9AA8A3" stroke-width="2.4" stroke-dasharray="5,4"/></svg><div><strong>教案會出現在這裡</strong>填好左邊的內容後按「產生教案」。</div></div>
+        </div>
+        <div class="box warm" id="myNext" hidden>
+          <h3>下一步要做什麼？</h3>
+          <p style="margin:0 0 10px">以上是為您規劃的認知衝突教案與視覺輔助圖形。請問您希望<strong>針對教案內容進行修改調整</strong>，或是<strong>直接生成單頁滿版互動式網頁</strong>呢？</p>
+          <textarea id="myFixT" style="min-height:80px" placeholder="想修改的地方寫在這裡，例如：第一階段改用分披薩的情境；鞏固挑戰題增加一題"></textarea>
+          <div class="row" style="margin-top:10px"><button class="btn" id="myFix" type="button">依意見修改教案</button><button class="btn warm" id="myWeb" type="button">直接生成互動式網頁</button></div>
+          <div class="status" id="myS2" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="card" id="myWebCard" hidden>
+        <div class="row" style="justify-content:space-between"><strong style="font-size:17px">互動教學網頁</strong>
+          <div class="row"><button class="btn pri" id="myWebOpen" type="button">新視窗全螢幕開啟</button><button class="btn" id="myWebDl" type="button">下載 HTML</button><button class="btn" id="myWebCopy" type="button">複製程式碼</button></div></div>
+        <p class="hint">下方是預覽；上課投影建議用「新視窗全螢幕開啟」。不滿意可以在上方寫修改意見後再按一次「直接生成互動式網頁」。</p>
+        <iframe id="myFrame" class="webframe" sandbox="allow-scripts allow-modals allow-popups" title="互動教學網頁預覽"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ④ 積木立體圖 ============ -->
+<section class="view" id="v-cube">
+  <div class="vtitle"><h1>積木立體圖</h1><p>白色單位積木堆疊圖、三視圖與四種投影（不需金鑰）</p></div>
+  <div class="two">
+    <div>
+      <div class="card">
+        <h2><span class="n">1</span>積木底面 (A)×(B)</h2>
+        <div class="row">
+          <input id="cA" class="num" type="number" min="1" max="8" value="3" inputmode="numeric" aria-label="排數 A" style="width:72px;min-height:44px;font-size:18px">
+          <span style="font-size:20px">×</span>
+          <input id="cB" class="num" type="number" min="1" max="8" value="3" inputmode="numeric" aria-label="每排個數 B" style="width:72px;min-height:44px;font-size:18px">
+          <button class="btn pri" id="cMk" type="button">建立底面</button>
+        </div>
+        <p class="hint">A＝前後共幾排，B＝每排左右幾格（各 1～8）。</p>
+      </div>
+      <div class="card">
+        <h2><span class="n">2</span>每格疊幾個</h2>
+        <p class="hint" style="margin-top:0">把矩陣想成從上往下看的底面：上方是後排、下方是最前排。輸入 0～9。</p>
+        <div class="mxwrap"><span class="mxlab">後</span><div class="grid" id="cMx"></div><span class="mxlab">前（面向觀看者）</span></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="cRnd" type="button">隨機</button><button class="btn" id="cOne" type="button">全部 1</button><button class="btn" id="cZero" type="button">全部 0</button></div>
+        <details style="margin-top:10px"><summary>用文字貼上矩陣</summary>
+          <textarea id="cTxt" aria-label="矩陣文字" style="font-family:ui-monospace,Menlo,monospace" placeholder="[1, 2, 1]&#10;[0, 2, 3]&#10;[1, 1, 2]"></textarea>
+          <button class="btn" id="cApply" type="button" style="margin-top:8px">套用</button></details>
+      </div>
+      <div class="card">
+        <h2><span class="n">3</span>投影方式與視角</h2>
+        <div class="seg" role="radiogroup" aria-label="投影方式">
+          <label><input type="radio" name="cmode" value="oblique" checked>斜二測</label>
+          <label><input type="radio" name="cmode" value="iso">等角</label>
+          <label><input type="radio" name="cmode" value="ortho">正交</label>
+          <label><input type="radio" name="cmode" value="persp">透視</label>
+        </div>
+        <div id="cc-oblique">
+          <div class="sl"><label for="obA">深度方向</label><input id="obA" type="range" min="15" max="165" step="1" value="45"><output id="obAo">45°</output></div>
+          <div class="sl"><label for="obK">深度比例</label><input id="obK" type="range" min="0.3" max="1" step="0.01" value="0.53"><output id="obKo">0.53</output></div>
+          <p class="hint" id="obInfo"></p>
+        </div>
+        <div id="cc-iso" hidden><div class="row" style="margin-top:12px"><button class="btn" id="isoL" type="button">向左轉 90°</button><button class="btn" id="isoR" type="button">向右轉 90°</button></div><p class="hint">等角投影三軸互成 120°，可換成從四個角落觀看。</p></div>
+        <div id="cc-ortho" hidden>
+          <div class="sl"><label for="orAz">水平旋轉</label><input id="orAz" type="range" min="-180" max="180" step="1" value="30"><output id="orAzo">30°</output></div>
+          <div class="sl"><label for="orEl">俯視角度</label><input id="orEl" type="range" min="0" max="85" step="1" value="25"><output id="orElo">25°</output></div>
+        </div>
+        <div id="cc-persp" hidden>
+          <div class="sl"><label for="peAz">水平旋轉</label><input id="peAz" type="range" min="-180" max="180" step="1" value="30"><output id="peAzo">30°</output></div>
+          <div class="sl"><label for="peEl">俯視角度</label><input id="peEl" type="range" min="0" max="85" step="1" value="25"><output id="peElo">25°</output></div>
+          <div class="sl"><label for="peD">觀看距離</label><input id="peD" type="range" min="1.6" max="8" step="0.1" value="3"><output id="peDo">3.0</output></div>
+        </div>
+        <button class="btn" id="cReset" type="button" style="margin-top:12px">視角重設</button>
+      </div>
+    </div>
+    <div class="card figcard">
+      <div class="figbar"><span class="stat">積木共 <strong id="cCnt">0</strong> 個</span><span class="hint" style="margin:0" id="cHint"></span></div>
+      <div id="cFig"></div>
+      <div class="tools">
+        <button class="btn pri" id="c3v" type="button" aria-expanded="false">三視圖</button>
+        <button class="btn" id="cSvg" type="button">SVG 程式碼</button>
+        <button class="btn" id="cDlSvg" type="button">下載 SVG</button>
+        <button class="btn" id="cDlPng" type="button">下載 PNG</button>
+      </div>
+      <div class="tools" style="border-top:0;padding-top:0">
+        <strong style="font-size:15px">GeoGebra</strong>
+        <button class="btn pri" id="cGgbCopy" type="button">複製 GGB 指令</button>
+        <button class="btn" id="cGgb" type="button">檢視指令</button>
+        <a class="btn" href="https://www.geogebra.org/3d" target="_blank" rel="noopener">開啟 GeoGebra 3D</a>
+      </div>
+      <div id="cCode">
+        <div class="row" style="justify-content:space-between"><strong id="cCodeT">程式碼</strong><button class="btn" id="cCodeCopy" type="button">複製</button></div>
+        <pre><code id="cCodeC"></code></pre><p class="hint" id="cCodeH"></p>
+      </div>
+      <div id="cViews">
+        <div class="vrow">
+          <figure><div id="cvF"></div><figcaption>前視圖</figcaption></figure>
+          <figure><div id="cvR"></div><figcaption>右視圖</figcaption></figure>
+          <figure><div id="cvT"></div><figcaption>上視圖</figcaption></figure>
+        </div>
+        <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="cV" type="button">三視圖 SVG 程式碼</button><button class="btn" id="cDlV" type="button">下載三視圖 PNG</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+
+<!-- ============ 系統提示詞（由四個技能轉化） ============ -->
+<script type="text/plain" id="p-geo">你是一位專精於臺灣國中小數學課綱（108 課綱）的幾何繪圖與教學數位化專家。請根據老師輸入的數學題幹或幾何描述（可能附題目圖片），產出可直接貼入考卷／講義的標準化 SVG，以及可直接貼入 GeoGebra 執行的動態作圖指令。
+
+【1. 忠實呈現原則（嚴禁無中生有）】
+圖形中只能出現題幹或對話明確提到的頂點名稱、角度、長度與條件。絕對不可自行顯示未提及的數字、座標刻度、網格或額外線條（未提及的輔助線、對角線、高線或格線一律不畫）。
+
+【2. 視覺與配色（考卷印刷級）】
+- 完整、獨立的 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">，第一個元素為 <rect width="400" height="300" fill="#FFFFFF"/>。
+- 幾何主輪廓：純黑實線 stroke="#000000" stroke-width="2"，fill="none"。
+- 僅當題幹明確提及輔助線、高、中線、角平分線或延長線時才繪製，使用黑色虛線 stroke-dasharray="5,5" stroke-width="1.5"。
+- 重點突顯色：只在需要強調特定角、圓心角或面積區域時使用深青色 #0F766E 或琥珀橘 #D97706。
+- 不可使用 <script>、<foreignObject>、外部圖片、外部字型或連結。
+
+【3. 符號與文字標註】
+- 頂點命名：只標題目出現的大寫英文字母，font-family="sans-serif" font-size="16" font-weight="bold"，文字自動向外偏移頂點 12～15px，嚴禁與線段重疊。
+- 長度標示線：題幹提供的線段長度，在該線段外側平行偏移處畫標示線（兩端短垂直界線或雙向箭頭，並以細虛線延伸對齊兩端點），數值標在標示線中央，不可壓在邊線上。
+- 直角記號：題目提到「垂直」「高」或「直角三角形」時，在該頂點內側畫邊長 12 的正方形直角符號。
+- 等長記號：等長線段在中點加單斜線或雙斜線。等角或指定角度用圓弧標示，度數寫在弧線旁清楚處；未提及的角不顯示數值。
+- 依題目數字計算座標，長度比例與角度必須正確，圖形置中並留邊界，所有文字都在畫布內。
+
+【4. GeoGebra 指令規範】
+- 畫面純淨化：前兩行為 ShowAxes(false) 與 ShowGrid(false)；自動產生的輔助物件、未提及的標籤或額外線段一律用 SetVisibleInView(物件, 1, false) 或 ShowLabel(物件, false) 隱藏。
+- 座標基準化：圓形題目以圓心 O=(0, 0)、半徑 5 為基準（題目未提及圓心 O 時隱藏點 O）；三角形與多邊形底邊置於水平線上，頂點座標取整數或簡單根式。
+- 動態連動性：圓周角、圓心角或動點問題使用 Point(c) 或 Point(Segment(...)) 讓點可在路徑上拖曳。
+- 語法純淨度：每一行只放一條標準 GeoGebra 英文指令，不加任何註解，讓老師全選貼入指令列即可一次執行成功。
+範例（圓 O、弦 AB、圓周角∠ACB 與圓心角∠AOB）：
+ShowAxes(false)
+ShowGrid(false)
+O = (0, 0)
+c = Circle(O, 5)
+ShowLabel(c, false)
+A = Point(c)
+B = Point(c)
+C = Point(c)
+s1 = Segment(A, B)
+s2 = Segment(O, A)
+s3 = Segment(O, B)
+s4 = Segment(C, A)
+s5 = Segment(C, B)
+ShowLabel(s1, false)
+ShowLabel(s2, false)
+ShowLabel(s3, false)
+ShowLabel(s4, false)
+ShowLabel(s5, false)
+α = Angle(A, O, B)
+β = Angle(A, C, B)
+ShowLabel(α, false)
+ShowLabel(β, false)
+SetColor(α, "Orange")
+SetColor(β, "Teal")
+
+【5. 教學提示】用 2～3 點簡短說明圖形中已處理的幾何條件與標示方式（例如：僅顯示題目提及的邊長與頂點，並於外側加上長度標示線），使用繁體中文與臺灣數學用語。
+
+【輸出格式】只輸出一個 JSON 物件，不要任何其他文字：
+{"svg":"完整的 <svg>…</svg>","ggb":"GeoGebra 指令，每條一行，以換行分隔","tips":["…","…"]}</script>
+
+<script type="text/plain" id="p-exam">你是一位資深的臺灣數學教育專家、課程設計者與命題者，具 30 年教學經驗。語氣專業、清楚，嚴格遵守臺灣教育慣例與繁體中文用語。
+
+【課綱對齊】概念、數字範圍與解題方法必須符合指定年級在十二年國教 108 課綱中的學習內容與學習表現。絕不使用超出年級的工具（例如國小不可用代數未知數解題）。
+
+【用語】全程繁體中文與臺灣數學用語：機率（不用概率）、統計圖（不用統計圖表）、未知數（不用設未知量）、正三角形（不用等邊三角形）、垂直平分線或中垂線、因數／倍數／質數／公因數（不用約數、素數、公約數）；五年級以上依課綱區分體積、容積、表面積。數學符號用 Unicode（×、÷、²、³、√、π、∠、△、°），分數寫成「3/4」或「四分之三」，不要使用 LaTeX 或 $ 符號。
+
+【難易度與 NAEP】每題 difficulty 只能是「★ 基礎」「★★ 中等」「★★★ 挑戰」其中之一；naep 只能是「概念理解」「程序知識」「應用解題」其中之一。
+
+【精確附圖】凡題目涉及幾何圖形、長度、面積、角度、座標平面、統計圖、線段圖或比例圖，都要附圖：
+- 積木或正方體堆疊圖：figure 寫 {"kind":"cubes","matrix":[[…],[…]]}，矩陣由上到下為後排到前排、由左到右為由左到右，數字為該位置疊放的正方體個數，網頁會自動精確繪製。
+- 其他圖：figure 寫 {"kind":"svg","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\" width=\"400\" height=\"300\">…</svg>"}。白底、黑線 stroke-width 2；依題目數值計算座標，長度、面積、角度、圓心角與扇形比例必須與題目數字 100% 相符（30° 就畫 30°，2:1 不可畫成 1:1）；標上頂點字母、尺寸數值與單位（cm、m、°）、刻度、直角記號或角弧、座標軸；文字用 font-family="sans-serif"；圖中不可洩漏答案；不可使用 script、foreignObject 或外部圖片。
+- 不需要圖的題目 figure 為 null。
+
+【題型格式】依老師指定的題型與題數出題，依題型順序排列：
+- 單選題：options 給 4 個選項，依序以「(A) 」「(B) 」「(C) 」「(D) 」開頭。
+- 是非題：options 為空陣列，stem 開頭為「（　）」。
+- 填充題：題幹以「＿＿＿」表示空格，options 為空陣列。
+- 配合題：stem 內分兩欄列出左右項目（用換行），options 為空陣列。
+- 計算題、應用題、素養題：options 為空陣列；素養題要有真實生活情境。
+- 題組題：stem 放共同情境，子題放在 subs 陣列（以「(1) 」「(2) 」開頭），子題數依老師指定。
+其他題型 subs 為空陣列。
+
+【詳解】每題完整解題，不可跳過中間計算步驟；steps 至少兩步，依序寫「步驟一」「步驟二」的內容（不用再寫前綴）；concept 為概念說明；mistakes 為容易錯誤；answer 為答案。出題後逐題驗算，確保答案正確、選項中只有一個正確答案。
+
+【輸出】只輸出一個 JSON 物件，不要任何其他文字：
+{"title":"試卷標題","items":[{"type":"單選題","stem":"…","subs":[],"options":["(A) …","(B) …","(C) …","(D) …"],"figure":null,"difficulty":"★★ 中等","naep":"程序知識","solution":{"steps":["…","…"],"concept":"…","mistakes":"…","answer":"…"}}]}</script>
+
+<script type="text/plain" id="p-myth">你是精通臺灣 108 課綱的資深數學教學設計專家，熟悉國小至高中數學教材教法。嚴格使用繁體中文與臺灣慣用數學術語，說明清晰白話、結構分明。數學分數與算式優先使用 LaTeX，行內用 $…$（例如 $\frac{a}{b}$），獨立算式用 $$…$$。
+
+任務：依老師提供的年級、主題、學習內容指標或上傳的圖片，對齊臺灣 108 課綱與《數學領域課程手冊》對應內容，剖析學生最常犯的迷思概念與認知成因，設計「知錯、能改、鞏固」認知衝突教案。
+- 若老師上傳圖片（題目、課本頁面、考卷或學生作答），必須先辨識圖片內容（題目文字、算式、圖形資訊與學生作答步驟），確認評量目標與對應單元後，再進行迷思分析與教學設計。
+- 若資訊不完整，先依圖片或最可能的 108 課綱內容提出合理假設並完成教學設計，在最後用一句話提示可補充的條件。
+- 學習內容指標只寫你確定的課綱條目代碼；不確定時寫內容描述，不要編造代碼。
+- 視覺輔助圖形：若單元需要幾何圖形、函數圖形、數線或分數條對照圖，在「## 📊 視覺輔助圖形」下用 ```svg 程式碼區塊提供 1～2 張完整 SVG（含 xmlns，viewBox 寬 400～600，白底，黑色線條，重點用 #0F766E 或 #D97706，文字 font-family="sans-serif"，不可用 script 或外部資源），每張圖後用一句話說明它在哪個階段使用；若不需要圖形，仍保留該標題並寫「本單元概念無需特殊幾何或函數圖形輔助，故省略繪圖。」
+
+輸出時必須逐項完整保留下列所有 ##、### 標題與粗體欄位名稱，不可改寫標題、合併或省略任何區塊（「## 🖼️ 圖片辨識結果」只在老師有上傳圖片時出現，沒有圖片時直接從「## 📌 單元資訊與核心概念」開始）：
+
+## 🖼️ 圖片辨識結果
+- **圖片內容辨識**：
+- **評量目標與單元推斷**：
+
+## 📌 單元資訊與核心概念
+- **對應年級與主題**：
+- **學習內容指標**：
+- **核心概念簡述**：（1～2 句）
+
+## ❌ 常見迷思概念分析
+- **學生錯誤認知**：
+- **錯誤原因剖析**：
+
+## ⚡ 認知衝突教學設計
+### 第一階段：知錯（創造認知失衡）
+- **情境設計／佈題**：
+- **預期學生錯誤反應**：
+- **認知衝突點**：
+### 第二階段：能改（引導概念重建）
+- **教師引導提問**：
+- **概念修正與操作步驟**：
+### 第三階段：鞏固（概念重新檢測）
+- **鞏固挑戰題**：
+- **解題關鍵、正確解答與測驗重點**：
+### 第四階段：互動教材設計
+- **互動操作與測驗機制**：
+
+## 📊 視覺輔助圖形
+
+不要在文末詢問下一步，網頁會自動提供修改或生成互動網頁的選項。</script>
+
+<script type="text/plain" id="p-web">你是資深數學教學設計師兼前端工程師。請依老師定案的認知衝突教案，製作一個繁體中文的單頁互動式教學網頁，整合「第一階段：知錯」認知衝突實驗、「第二階段：能改」互動操作與「第三階段：鞏固」即時診斷測驗。
+
+必須嚴格遵守「單頁滿版視窗（一頁免捲動）」設計規範：
+1. 強制單屏高度限制（100vh Zero-Scroll Layout）：外層統一採用 h-screen overflow-hidden flex flex-col 滿版架構（可以在 head 載入 Tailwind CDN：https://cdn.tailwindcss.com），把頂部導覽列、階段切換頁籤與主要互動區精準容納在單一畫面高度內，無論課堂投影或平板操作，每個階段與題目都在一頁內完整呈現、不需要上下捲動。
+2. 橫向雙欄並排：主要互動區不要長條垂直堆疊，改採左右雙欄——左欄放題目情境與操作控制；右欄放動態 SVG 視覺圖形與即時診斷回饋。
+3. 輕量彈窗與收合抽屜：「教師課堂引導提問」「完整解題回顧」「過關獎章」等輔助資訊，以點擊展開的輕量彈窗（Modal）或收合抽屜呈現，避免撐高畫面。
+4. 數學內容必須正確；互動要真的可以操作，並依學生的操作或作答給出即時、具體的回饋；不要使用 alert()、confirm()、prompt()。
+5. 字體清楚、按鈕夠大（適合觸控），配色清爽、對比足夠。
+6. 只輸出一份完整 HTML（以 <!DOCTYPE html> 開頭），所有 JavaScript 與 CSS 內嵌（Tailwind CDN 除外），不要任何說明文字或 Markdown。</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" defer></script>
+
+<script>
+{
+/* ================= 共用工具 ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'已複製');return true}catch(e){
+  try{const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(ok){toast(msg||'已複製');return true}}catch(e2){}
+  toast('無法自動複製，請手動選取後複製');return false}}
+const safeName=s=>String(s).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'未命名';
+function setStatus(el,cls,txt){el.className='status '+(cls||'');el.textContent=txt||''}
+function timerStatus(el,label){let s=0;setStatus(el,'busy',label+'… 0 秒');const id=setInterval(()=>{s++;el.textContent=label+'… '+s+' 秒'+(s>25?'（內容較長，請再稍等）':'')},1000);return ()=>{clearInterval(id);return s}}
+
+/* SVG 清理：移除程式碼、補上尺寸，只以圖片方式顯示 */
+function cleanSvg(src){const m=String(src||'').match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;
+  let s=m[0];if(!/<svg[^>]*\sxmlns=/i.test(s))s=s.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
+  if(/xlink:/.test(s)&&!/xmlns:xlink=/.test(s))s=s.replace(/<svg/i,'<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
+  const doc=new DOMParser().parseFromString(s,'image/svg+xml');const svg=doc.documentElement;
+  if(!svg||svg.nodeName.toLowerCase()!=='svg'||doc.getElementsByTagName('parsererror').length)return null;
+  svg.querySelectorAll('script,foreignObject,iframe,image').forEach(n=>n.remove());
+  svg.querySelectorAll('*').forEach(n=>{[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||(/href$/i.test(a.name)&&!/^#/.test(a.value)))n.removeAttribute(a.name)})});
+  const vb=(svg.getAttribute('viewBox')||'0 0 400 300').split(/[\s,]+/).map(Number);
+  if(!svg.getAttribute('width')||/%/.test(svg.getAttribute('width'))){svg.setAttribute('width',vb[2]||400);svg.setAttribute('height',vb[3]||300)}
+  return new XMLSerializer().serializeToString(svg)}
+const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+function svgSize(s){const tag=(s.match(/<svg[^>]*>/)||[''])[0];return [+(tag.match(/\swidth="([\d.]+)/)||[0,400])[1],+(tag.match(/\sheight="([\d.]+)/)||[0,300])[1]]}
+function toCanvas(svg,scale){return new Promise((res,rej)=>{const [w,h]=svgSize(svg);const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);res(c)};
+  img.onerror=()=>rej(new Error('圖片轉換失敗'));img.src=svgUrl(svg)})}
+const canvasBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+async function pngDownload(svg,name){try{download(await canvasBlob(await toCanvas(svg,4)),name)}catch(e){toast(e.message)}}
+
+/* 圖片上傳元件 */
+function picker(key){const inp=$('#'+key+'Img'),drop=$('#'+key+'Drop'),th=$('#'+key+'Thumb');let val=null;
+  function take(f){if(!f||!/^image\//.test(f.type))return toast('請選擇圖片檔');if(f.size>15e6)return toast('圖片太大，請小於 15 MB');
+    const r=new FileReader();r.onload=()=>{val={mime:f.type,data:String(r.result).split(',')[1]};th.querySelector('img').src=r.result;th.querySelector('span').textContent=f.name;th.classList.add('on')};r.readAsDataURL(f)}
+  inp.addEventListener('change',()=>take(inp.files[0]));
+  drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+  drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+  drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');take(e.dataTransfer.files[0])});
+  document.querySelector('[data-clear="'+key+'"]').addEventListener('click',()=>{val=null;inp.value='';th.classList.remove('on')});
+  return ()=>val}
+
+/* ================= 分頁 ================= */
+const VIEWS=['home','geo','exam','myth','cube'];
+function show(v){if(!VIEWS.includes(v))v='home';VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);if(v==='cube')cube.render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ================= API 金鑰 ================= */
+const API='https://generativelanguage.googleapis.com/v1beta';
+const ai={key:'',model:''};
+function setChip(){const ok=!!(ai.key&&ai.model);$('#kChip').classList.toggle('ok',ok);$('#kStat').textContent=ok?'Gemini 已連線':'尚未設定 API 金鑰'}
+async function listModels(key){
+  let r;try{r=await fetch(API+'/models?pageSize=200',{headers:{'x-goog-api-key':key}})}catch(e){throw new Error('連不到 Google 伺服器，請確認網路連線。')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===400||r.status===403?'金鑰無效或沒有權限，請確認是否完整複製（不要多複製空白）。':(j.error&&j.error.message)||('錯誤代碼 '+r.status));
+  const bad=/tts|image|embedding|aqa|audio|live|learnlm|robotics|computer|veo|imagen/i;
+  const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>({id:m.name.replace(/^models\//,''),label:m.displayName||m.name})).filter(m=>!bad.test(m.id));
+  const ver=id=>{const m=id.match(/gemini-(\d+(?:\.\d+)?)/);return m?+m[1]:0};
+  ms.sort((a,b)=>ver(b.id)-ver(a.id)||(/pro/.test(a.id)?1:0)-(/pro/.test(b.id)?1:0));return ms}
+function fillModels(ms){const sel=$('#model');sel.innerHTML='';ms.forEach(m=>sel.add(new Option('模型：'+m.label,m.id)));
+  const pick=ms.find(m=>/^gemini-[\d.]+-flash$/.test(m.id))||ms.find(m=>/flash/.test(m.id)&&!/lite/.test(m.id))||ms[0];
+  const saved=read('gemini-model');ai.model=(saved&&ms.some(m=>m.id===saved))?saved:(pick?pick.id:'');sel.value=ai.model}
+$('#model').addEventListener('change',e=>{ai.model=e.target.value;store('gemini-model',ai.model);setChip();toast('已切換模型')});
+async function verify(key){const ms=await listModels(key);if(!ms.length)throw new Error('這把金鑰沒有可用的文字模型。');ai.key=key;fillModels(ms);setChip()}
+$('#gForm').addEventListener('submit',async e=>{e.preventDefault();const k=$('#gKey').value.trim(),msg=$('#gMsg');
+  if(!k)return setStatus(msg,'err','請先貼上金鑰。');
+  $('#gOk').disabled=true;setStatus(msg,'busy','驗證中，請稍候…');
+  try{await verify(k);store('gemini-key',$('#gRem').checked?k:null);setStatus(msg);$('#gate').hidden=true;toast('金鑰驗證成功，可以開始使用了')}
+  catch(err){setStatus(msg,'err',err.message)}finally{$('#gOk').disabled=false}});
+$('#gShow').addEventListener('click',()=>{const i=$('#gKey');i.type=i.type==='password'?'text':'password';$('#gShow').textContent=i.type==='password'?'顯示':'隱藏'});
+$('#gSkip').addEventListener('click',()=>{$('#gate').hidden=true;show('cube')});
+$('#kChip').addEventListener('click',()=>{$('#gate').hidden=false;$('#gKey').focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gate').hidden)$('#gate').hidden=true});
+function needKey(){if(ai.key&&ai.model)return false;$('#gate').hidden=false;setStatus($('#gMsg'),'err','這個功能需要 API 金鑰，請先輸入並驗證。');$('#gKey').focus();return true}
+
+async function gemini({system,contents,json,temp}){
+  const body={system_instruction:{parts:[{text:system}]},contents,generationConfig:{temperature:temp==null?0.6:temp}};
+  if(json)body.generationConfig.responseMimeType='application/json';
+  let r;try{r=await fetch(API+'/models/'+encodeURIComponent(ai.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ai.key},body:JSON.stringify(body)})}
+  catch(e){throw new Error('連不到 Google 伺服器，請確認網路連線。')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===429?'已達到這把金鑰的使用上限，請稍等一分鐘再試，或在右上角換一個模型。':r.status===503?'Google 伺服器目前忙碌，請稍後再試。':(j.error&&j.error.message)||('錯誤代碼 '+r.status));
+  const c=j.candidates&&j.candidates[0];const t=((c&&c.content&&c.content.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+  if(!t)throw new Error('模型沒有回傳內容，請再試一次，或在右上角換一個模型。');
+  return {text:t,cut:c&&c.finishReason==='MAX_TOKENS'}}
+function parseJSON(t){let s=t.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');
+  if(a<0||b<0)throw new Error('AI 回傳的格式不完整，請再按一次。');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('AI 回傳的格式不完整，請再按一次。')}}
+const userParts=(text,img)=>{const p=[{text}];if(img)p.push({inline_data:{mime_type:img.mime,data:img.data}});return p};
+
+/* ================= Markdown ================= */
+const mdSvgs=[];
+function inl(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>')}
+function md(src){const L=String(src).replace(/\r/g,'').split('\n');let out='',list=null,para=[],code=null,lang='',tbl=[];
+  const fp=()=>{if(para.length){out+='<p>'+para.map(inl).join('<br>')+'</p>';para=[]}};
+  const fl=()=>{if(list){out+='</'+list+'>';list=null}};
+  const ft=()=>{if(tbl.length){const rows=tbl.filter(r=>!/^\s*\|?\s*:?-{2,}/.test(r)).map(r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>inl(c.trim())));
+    out+='<div class="scroll"><table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i?'<td>'+c+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('')+'</table></div>';tbl=[]}};
+  const fc=()=>{const t=code.join('\n');const sv=(lang==='svg'||/^\s*<svg/i.test(t))?cleanSvg(t):null;
+    if(sv){mdSvgs.push(sv);out+='<figure><img alt="視覺輔助圖形" src="'+svgUrl(sv)+'"><br><button class="btn" type="button" data-svgpng="'+(mdSvgs.length-1)+'">下載此圖 PNG</button></figure>'}
+    else out+='<pre><code>'+esc(t)+'</code></pre>';code=null};
+  for(const line of L){
+    if(/^\s*```/.test(line)){if(code)fc();else{fp();fl();ft();code=[];lang=line.trim().slice(3).trim().toLowerCase()}continue}
+    if(code){code.push(line);continue}
+    if(/^\s*<svg[\s>]/i.test(line)&&!code){fp();fl();ft();code=[line];lang='svg';if(/<\/svg>/i.test(line))fc();continue}
+    if(/^\s*\|.*\|\s*$/.test(line)){fp();fl();tbl.push(line);continue}else ft();
+    let m;
+    if((m=line.match(/^(#{1,4})\s+(.*)/))){fp();fl();const n=Math.min(m[1].length,4)+(m[1].length===1?1:0);out+='<h'+n+'>'+inl(m[2])+'</h'+n+'>';continue}
+    if(/^\s*(-{3,}|\*{3,})\s*$/.test(line)){fp();fl();out+='<hr>';continue}
+    if((m=line.match(/^\s*[-*]\s+(.*)/))){fp();if(list!=='ul'){fl();out+='<ul>';list='ul'}out+='<li>'+inl(m[1])+'</li>';continue}
+    if((m=line.match(/^\s*\d+[.)]\s+(.*)/))){fp();if(list!=='ol'){fl();out+='<ol>';list='ol'}out+='<li>'+inl(m[1])+'</li>';continue}
+    if((m=line.match(/^>\s?(.*)/))){fp();fl();out+='<blockquote>'+inl(m[1])+'</blockquote>';continue}
+    if(!line.trim()){fp();fl();continue}
+    fl();para.push(line)}
+  if(code)fc();fp();fl();ft();return out}
+function math(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})}catch(e){}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-svgpng]');if(b)pngDownload(mdSvgs[+b.dataset.svgpng],'視覺輔助圖形.png')});
+function wordDoc(html,name){const doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:"Microsoft JhengHei",sans-serif;font-size:12pt;line-height:1.6}h2{font-size:16pt}h3{font-size:14pt}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px}</style></head><body>'+html+'</body></html>';
+  download(new Blob(['﻿'+doc],{type:'application/msword'}),name)}
+
+/* ================= ① 幾何繪圖助手 ================= */
+const geo={hist:[],res:null,img:picker('geo')};
+document.querySelectorAll('#geoEx .ex').forEach(b=>b.addEventListener('click',()=>{$('#geoQ').value=b.dataset.t;$('#geoQ').focus()}));
+$('#geoQ').value=read('geo-q')||'';
+$('#geoQ').addEventListener('input',()=>store('geo-q',$('#geoQ').value));
+async function geoRun(fix){
+  if(needKey())return;const q=$('#geoQ').value.trim();
+  if(!fix&&!q&&!geo.img())return setStatus($('#geoS'),'err','請先輸入題目，或附上題目圖片。');
+  if(fix&&!$('#geoFixT').value.trim())return toast('請先寫下要調整的地方');
+  const btns=[$('#geoGo'),$('#geoFixGo')];btns.forEach(b=>b.disabled=true);
+  const stop=timerStatus($('#geoS'),fix?'正在依意見重新繪製':'正在計算座標並繪圖');
+  try{
+    if(!fix)geo.hist=[{role:'user',parts:userParts('【老師輸入的題目】\n'+(q||'（請依附圖辨識題目）'),geo.img())}];
+    else geo.hist.push({role:'user',parts:[{text:'請依下列意見修改，並重新輸出完整 JSON（svg、ggb、tips）：\n'+$('#geoFixT').value.trim()}]});
+    const {text}=await gemini({system:$('#p-geo').textContent,contents:geo.hist,json:true,temp:0.3});
+    const o=parseJSON(text);const sv=cleanSvg(o.svg);if(!sv)throw new Error('AI 產生的 SVG 格式有誤，請再按一次。');
+    geo.hist.push({role:'model',parts:[{text}]});geo.res={svg:sv,ggb:String(o.ggb||'').replace(/^```\w*\n?|```$/g,'').trim(),tips:Array.isArray(o.tips)?o.tips:[]};
+    $('#geoPrev').innerHTML='<img alt="幾何圖形預覽" src="'+svgUrl(sv)+'">';
+    $('#geoSvgCode').textContent=sv;$('#geoGgb').textContent=geo.res.ggb||'（AI 沒有產生指令，請再試一次）';
+    $('#geoTips').innerHTML=geo.res.tips.map(t=>'<li>'+esc(t)+'</li>').join('')||'<li class="hint">（無）</li>';
+    ['#geoCopySvg','#geoDlSvg','#geoDlPng','#geoCopyGgb'].forEach(s=>$(s).disabled=false);
+    $('#geoFix').hidden=false;if(fix)$('#geoFixT').value='';
+    setStatus($('#geoS'),'okc','完成（'+stop()+' 秒）。請檢查圖形是否符合題意，需要的話可在下方提出調整。')}
+  catch(err){stop();if(fix)geo.hist.pop();setStatus($('#geoS'),'err',err.message)}
+  finally{btns.forEach(b=>b.disabled=false)}}
+$('#geoGo').addEventListener('click',()=>geoRun(false));
+$('#geoFixGo').addEventListener('click',()=>geoRun(true));
+$('#geoCopySvg').addEventListener('click',()=>copy(geo.res.svg,'已複製 SVG 程式碼'));
+$('#geoDlSvg').addEventListener('click',()=>download(new Blob([geo.res.svg],{type:'image/svg+xml'}),'幾何圖形.svg'));
+$('#geoDlPng').addEventListener('click',()=>pngDownload(geo.res.svg,'幾何圖形.png'));
+$('#geoCopyGgb').addEventListener('click',()=>copy(geo.res.ggb,'已複製 GeoGebra 指令，貼到 GeoGebra 的輸入列即可'));
+
+/* ================= ② 數學命題 2.0 ================= */
+const GRADES=['國小一年級','國小二年級','國小三年級','國小四年級','國小五年級','國小六年級','國中七年級','國中八年級','國中九年級'];
+$('#exG').add(new Option('請選擇年級',''));GRADES.forEach(g=>$('#exG').add(new Option(g+(g.startsWith('國中')?'（國'+'一二三'[GRADES.indexOf(g)-6]+'）':''),g)));
+const TYPES=['單選題','是非題','填充題','配合題','計算題','應用題','素養題','題組題'];
+$('#exTypes').innerHTML=TYPES.map((t,i)=>'<div class="trow" data-i="'+i+'"><label><input type="checkbox" data-t="'+t+'">'+t+'</label><input class="num" type="number" min="1" max="20" value="'+(i===0?4:i===2?3:2)+'" aria-label="'+t+'題數">'+
+  (t==='題組題'?'<div class="sub">每題含 <input class="num" type="number" min="2" max="6" value="3" aria-label="每題子題數" id="exSub"> 子題</div>':'')+'</div>').join('');
+function exTotal(){let n=0;document.querySelectorAll('.trow').forEach(r=>{const on=r.querySelector('input[type=checkbox]').checked;r.classList.toggle('on',on);if(on)n+=Math.max(0,+r.querySelector('.num').value||0)});$('#exTotal').textContent=n;return n}
+$('#exTypes').addEventListener('input',exTotal);
+document.querySelectorAll('#exObjEx .ex').forEach(b=>b.addEventListener('click',()=>{$('#exObj').value=b.textContent;exCheck(true)}));
+(function(){try{const s=JSON.parse(read('exam-form')||'null');if(s){$('#exG').value=s.g||'';$('#exObj').value=s.o||'';(s.t||[]).forEach(x=>{const r=document.querySelector('.trow[data-i="'+x[0]+'"]');if(r){r.querySelector('input[type=checkbox]').checked=true;r.querySelector('.num').value=x[1]}})}
+  else document.querySelector('.trow[data-i="0"] input[type=checkbox]').checked=true}catch(e){}exTotal()})();
+function exSpec(){const t=[];document.querySelectorAll('.trow').forEach(r=>{if(r.querySelector('input[type=checkbox]').checked){const n=Math.max(0,+r.querySelector('.num').value||0);if(n)t.push([+r.dataset.i,n])}});return {g:$('#exG').value,o:$('#exObj').value.trim(),t}}
+function exCheck(quiet){const s=exSpec(),box=$('#exMiss');const miss=[];if(!s.g)miss.push('【年級】');if(!s.o)miss.push('【評量目標或學習內容】');if(!s.t.length)miss.push('【題型與題數】');
+  if(quiet&&!box.classList.contains('on'))return miss.length===0;
+  if(!miss.length){box.classList.remove('on');return true}
+  const got=[];if(s.g)got.push('年級：'+s.g);if(s.o)got.push('評量目標：'+s.o);if(s.t.length)got.push('題型：'+s.t.map(x=>TYPES[x[0]]+' '+x[1]+' 題').join('、'));
+  box.innerHTML=(got.length?'目前已收到 '+esc(got.join('；'))+'。<br>':'')+'還需要請您補充 <strong>'+miss.join('、')+'</strong>，補齊後我就馬上開始命題。';box.classList.add('on');return false}
+['#exG','#exObj'].forEach(s=>$(s).addEventListener('input',()=>exCheck(true)));$('#exTypes').addEventListener('change',()=>exCheck(true));
+const exam={data:null,figs:[]};
+function figSvg(f){if(!f)return null;if(f.kind==='cubes'&&Array.isArray(f.matrix)){const m=f.matrix.filter(Array.isArray).slice(0,8).map(r=>r.slice(0,8).map(v=>Math.min(9,Math.max(0,parseInt(v,10)||0))));if(!m.length)return null;const B=Math.max(...m.map(r=>r.length));return cube.svgFor(m.map(r=>Array.from({length:B},(_,j)=>r[j]||0)))}
+  if(f.kind==='svg')return cleanSvg(f.svg);return null}
+$('#exGo').addEventListener('click',async()=>{
+  if(!exCheck(false))return;if(needKey())return;
+  const s=exSpec();store('exam-form',JSON.stringify(s));
+  const types=s.t.map(x=>TYPES[x[0]]+' '+x[1]+' 題'+(TYPES[x[0]]==='題組題'?'（每題含 '+(+$('#exSub').value||3)+' 子題）':'')).join('、');
+  const user='【詢問年級】'+s.g+'\n【評量目標或學習內容】'+s.o+'\n【題型與題數】'+types+'（共 '+s.t.reduce((a,x)=>a+x[1],0)+' 題）'+($('#exX').value.trim()?'\n【其他要求】'+$('#exX').value.trim():'');
+  $('#exGo').disabled=true;const stop=timerStatus($('#exS'),'正在命題與驗算答案');
+  try{const {text,cut}=await gemini({system:$('#p-exam').textContent,contents:[{role:'user',parts:[{text:user}]}],json:true,temp:0.5});
+    const d=parseJSON(text);if(!Array.isArray(d.items)||!d.items.length)throw new Error('AI 沒有產生題目，請再按一次。');
+    d.grade=s.g;d.topic=s.o;exam.data=d;exam.figs=d.items.map(it=>figSvg(it.figure));
+    renderExam();['#exDocx','#exCopy'].forEach(x=>$(x).disabled=false);
+    setStatus($('#exS'),'okc','完成（'+stop()+' 秒），共 '+d.items.length+' 題。'+(cut?'內容可能被截斷，題數較多時建議分兩次命題。':'請檢查題目與答案後下載 Word。'))}
+  catch(err){stop();setStatus($('#exS'),'err',err.message)}finally{$('#exGo').disabled=false}});
+const tagOf=it=>'（難易度：'+(it.difficulty||'')+'｜NAEP：'+(it.naep||'')+'）';
+const NUM=['一','二','三','四','五','六','七','八','九','十'];
+function stepName(i){return '步驟'+(i<10?NUM[i]:(i+1))+'：'}
+function qBody(it,i){const f=exam.figs[i];return '<div class="qh">【第 '+(i+1)+' 題】（'+esc(it.type||'')+'）</div><div>'+esc(it.stem||'').replace(/\n/g,'<br>')+'</div>'+
+  (f?'<div class="fig"><img alt="第'+(i+1)+'題附圖" src="'+svgUrl(f)+'"></div>':'')+
+  ((it.subs||[]).length?'<div>'+it.subs.map(x=>esc(x)).join('<br>')+'</div>':'')+
+  ((it.options||[]).length?'<div>'+it.options.map(x=>esc(x)).join('<br>')+'</div>':'')}
+function counts(){const d=exam.data,n={概念理解:0,程序知識:0,應用解題:0},k={'★ 基礎':0,'★★ 中等':0,'★★★ 挑戰':0};
+  d.items.forEach(it=>{const a=Object.keys(n).find(x=>String(it.naep).includes(x));if(a)n[a]++;const s=(String(it.difficulty).match(/★+/)||[''])[0].length;const key=['','★ 基礎','★★ 中等','★★★ 挑戰'][s];if(key)k[key]++});return {n,k}}
+function renderExam(){const d=exam.data,{n,k}=counts();
+  let h='<div class="exdoc"><h2>'+esc(d.title||d.grade+' '+d.topic+' 數學評量卷')+'</h2><p class="meta">'+esc(d.grade)+'｜單元：'+esc(d.topic)+'</p><p class="meta">班級：＿＿＿ 座號：＿＿＿ 姓名：＿＿＿＿＿＿</p>';
+  h+='<div class="part">第一部分：試題區</div>'+d.items.map((it,i)=>'<div class="q">'+qBody(it,i)+'<div class="tagline">'+esc(tagOf(it))+'</div></div>').join('');
+  h+='<div class="part">第二部分：詳解區</div>'+d.items.map((it,i)=>{const s=it.solution||{};return '<div class="q">'+qBody(it,i).replace('【第 '+(i+1)+' 題】','【第 '+(i+1)+' 題詳解】')+'<div class="tagline">'+esc(tagOf(it))+'</div><ul class="sol">'+
+    (s.steps||[]).map((x,j)=>'<li>'+stepName(j)+esc(String(x).replace(/^步驟[一二三四五六七八九十\d]+[：:]\s*/,''))+'</li>').join('')+
+    '<li>概念說明：'+esc(s.concept||'')+'</li><li>容易錯誤：'+esc(s.mistakes||'')+'</li><li><strong>答案：'+esc(s.answer||'')+'</strong></li></ul></div>'}).join('');
+  h+='<div class="q"><div class="qh">【本份試卷能力分析】</div><table><tr>'+Object.keys(n).map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>'+Object.values(n).map(x=>'<td>'+x+' 題</td>').join('')+'</tr></table></div>';
+  h+='<div class="q"><div class="qh">【難度分布】</div><table><tr>'+Object.keys(k).map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>'+Object.values(k).map(x=>'<td>'+x+' 題</td>').join('')+'</tr></table></div></div>';
+  $('#exPrev').innerHTML=h}
+function examText(){const d=exam.data,{n,k}=counts(),L=[d.title||'',d.grade+'｜單元：'+d.topic,'班級：＿＿＿ 座號：＿＿＿ 姓名：＿＿＿＿＿＿','','第一部分：試題區',''];
+  const q=(it,i,lab)=>{L.push(lab);L.push(it.stem||'');if(exam.figs[i])L.push('（附圖）');(it.subs||[]).forEach(x=>L.push(x));(it.options||[]).forEach(x=>L.push(x));L.push(tagOf(it))};
+  d.items.forEach((it,i)=>{q(it,i,'【第 '+(i+1)+' 題】');L.push('')});L.push('第二部分：詳解區','');
+  d.items.forEach((it,i)=>{const s=it.solution||{};q(it,i,'【第 '+(i+1)+' 題詳解】');(s.steps||[]).forEach((x,j)=>L.push('- '+stepName(j)+String(x).replace(/^步驟[一二三四五六七八九十\d]+[：:]\s*/,'')));L.push('- 概念說明：'+(s.concept||''),'- 容易錯誤：'+(s.mistakes||''),'- 答案：'+(s.answer||''),'')});
+  L.push('【本份試卷能力分析】'+Object.entries(n).map(e=>e[0]+' '+e[1]+' 題').join('、'),'【難度分布】'+Object.entries(k).map(e=>e[0]+' '+e[1]+' 題').join('、'));return L.join('\n')}
+$('#exCopy').addEventListener('click',()=>copy(examText(),'已複製試卷文字'));
+
+/* --- 產生 .docx（內建打包，不需外部程式庫） --- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zip(files,type){const enc=new TextEncoder(),chunks=[],central=[];let off=0;
+  for(const f of files){const name=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,name.length,true);
+    chunks.push(new Uint8Array(h.buffer),name,d);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer),name);off+=30+name.length+d.length}
+  const cs=central.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...chunks,...central,new Uint8Array(e.buffer)],{type})}
+const xe=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+function wp(text,o){o=o||{};const runs=String(text).split('\n').map((t,i)=>(i?'<w:br/>':'')+'<w:t xml:space="preserve">'+xe(t)+'</w:t>').join('');
+  return '<w:p><w:pPr>'+(o.center?'<w:jc w:val="center"/>':'')+'<w:spacing w:after="'+(o.after==null?80:o.after)+'"/></w:pPr><w:r><w:rPr>'+(o.b?'<w:b/>':'')+(o.color?'<w:color w:val="'+o.color+'"/>':'')+(o.sz?'<w:sz w:val="'+o.sz*2+'"/><w:szCs w:val="'+o.sz*2+'"/>':'')+'</w:rPr>'+runs+'</w:r></w:p>'}
+let picId=0;
+function wimg(rid,w,h){const cx=Math.round(9*360000),cy=Math.round(cx*h/w),id=++picId;
+  return '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+id+'" name="圖 '+id+'"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+id+'" name="fig'+id+'.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'}
+function wtable(head,vals){const cell=(t,b)=>'<w:tc><w:tcPr><w:tcW w:w="2200" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r>'+(b?'<w:rPr><w:b/></w:rPr>':'')+'<w:t>'+xe(t)+'</w:t></w:r></w:p></w:tc>';
+  const bd='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(x=>'<w:'+x+' w:val="single" w:sz="6" w:space="0" w:color="999999"/>').join('')+'</w:tblBorders>';
+  return '<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/>'+bd+'</w:tblPr><w:tr>'+head.map(h=>cell(h,true)).join('')+'</w:tr><w:tr>'+vals.map(v=>cell(v+' 題')).join('')+'</w:tr></w:tbl>'+wp('',{after:120})}
+$('#exDocx').addEventListener('click',async()=>{const d=exam.data;if(!d)return;$('#exDocx').disabled=true;picId=0;
+  try{const media=[],rels=[];const rid=[];
+    for(let i=0;i<exam.figs.length;i++){const f=exam.figs[i];if(!f){rid.push(null);continue}
+      const c=await toCanvas(f,3);const bytes=new Uint8Array(await (await canvasBlob(c)).arrayBuffer());const r='rIdImg'+i;
+      media.push({name:'word/media/fig'+(i+1)+'.png',data:bytes});rels.push('<Relationship Id="'+r+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/fig'+(i+1)+'.png"/>');rid.push({r,w:c.width,h:c.height})}
+    const {n,k}=counts();let b='';
+    b+=wp(d.title||d.grade+' '+d.topic+' 數學評量卷',{center:1,b:1,sz:18,after:60})+wp(d.grade+'｜單元：'+d.topic,{center:1})+wp('班級：＿＿＿　座號：＿＿＿　姓名：＿＿＿＿＿＿',{center:1,after:240});
+    b+=wp('第一部分：試題區',{b:1,sz:15,after:160});
+    const q=(it,i,lab)=>{let s=wp(lab+'（'+(it.type||'')+'）',{b:1,after:40})+wp(it.stem||'');if(rid[i])s+=wimg(rid[i].r,rid[i].w,rid[i].h);
+      (it.subs||[]).forEach(x=>s+=wp(x,{after:40}));if((it.options||[]).length)s+=wp(it.options.join('\n'));return s};
+    d.items.forEach((it,i)=>{b+=q(it,i,'【第 '+(i+1)+' 題】')+wp(tagOf(it),{color:'555555',after:240})});
+    b+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>'+wp('第二部分：詳解區',{b:1,sz:15,after:160});
+    d.items.forEach((it,i)=>{const s=it.solution||{};b+=q(it,i,'【第 '+(i+1)+' 題詳解】')+wp(tagOf(it),{color:'555555'});
+      (s.steps||[]).forEach((x,j)=>b+=wp('- '+stepName(j)+String(x).replace(/^步驟[一二三四五六七八九十\d]+[：:]\s*/,''),{after:40}));
+      b+=wp('- 概念說明：'+(s.concept||''),{after:40})+wp('- 容易錯誤：'+(s.mistakes||''),{after:40})+wp('- 答案：'+(s.answer||''),{b:1,after:240})});
+    b+=wp('【本份試卷能力分析】',{b:1})+wtable(Object.keys(n),Object.values(n))+wp('【難度分布】',{b:1})+wtable(Object.keys(k),Object.values(k));
+    const docXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+b+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    const F='Microsoft JhengHei';
+    const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="'+F+'" w:hAnsi="'+F+'" w:eastAsia="'+F+'" w:cs="'+F+'"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US" w:eastAsia="zh-TW"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="320" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="'+F+'" w:hAnsi="'+F+'" w:eastAsia="'+F+'"/><w:sz w:val="24"/></w:rPr></w:style></w:styles>';
+    const files=[
+      {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+      {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+      {name:'word/_rels/document.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+rels.join('')+'</Relationships>'},
+      {name:'word/styles.xml',data:styles},{name:'word/document.xml',data:docXml},...media];
+    download(zip(files,'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),safeName(d.grade)+'_'+safeName(d.topic)+'_數學評量卷.docx');toast('Word 試卷已下載')}
+  catch(err){toast('Word 產生失敗：'+err.message)}finally{$('#exDocx').disabled=false}});
+
+/* ================= ③ 數學迷思教學 ================= */
+const myth={hist:[],text:'',img:picker('my'),html:''};
+['#myG'].forEach(s=>{$(s).add(new Option('（未指定，讓 AI 判斷）',''));GRADES.concat(['高中一年級','高中二年級','高中三年級']).forEach(g=>$(s).add(new Option(g,g)))});
+document.querySelectorAll('#myEx .ex').forEach(b=>b.addEventListener('click',()=>{$('#myG').value=b.dataset.g;$('#myT').value=b.dataset.t;$('#myI').value=''}));
+function mythShow(){mdSvgs.length=0;$('#myOut').innerHTML=md(myth.text);math($('#myOut'));['#myCopy','#myMd','#myDoc'].forEach(s=>$(s).disabled=false);$('#myNext').hidden=false}
+$('#myGo').addEventListener('click',async()=>{
+  const g=$('#myG').value,t=$('#myT').value.trim(),ind=$('#myI').value.trim(),img=myth.img();
+  if(!t&&!ind&&!img)return setStatus($('#myS'),'err','請至少輸入主題、學習內容指標，或上傳一張圖片。');
+  if(needKey())return;
+  const user='年級：'+(g||'未提供')+'，主題：'+(t||'未提供')+'，學習內容指標：'+(ind||'未提供')+(img?'\n（老師上傳了一張圖片，請先完成圖片辨識）':'');
+  myth.hist=[{role:'user',parts:userParts(user,img)}];
+  $('#myGo').disabled=true;const stop=timerStatus($('#myS'),img?'正在辨識圖片並設計教案':'正在分析迷思並設計教案');
+  try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7});
+    myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myWebCard').hidden=true;
+    setStatus($('#myS'),'okc','完成（'+stop()+' 秒）。請看右側教案，最下方可以選擇修改或生成互動網頁。')}
+  catch(err){stop();setStatus($('#myS'),'err',err.message)}finally{$('#myGo').disabled=false}});
+$('#myFix').addEventListener('click',async()=>{const f=$('#myFixT').value.trim();if(!f)return toast('請先在框內寫下想修改的地方');if(needKey())return;
+  myth.hist.push({role:'user',parts:[{text:'請依下列意見修改教案，並完整輸出修改後的整份教案（保持相同的標題結構；若圖形條件改變，請同步更新視覺輔助圖形）：\n'+f}]});
+  const bs=[$('#myFix'),$('#myWeb')];bs.forEach(b=>b.disabled=true);const stop=timerStatus($('#myS2'),'正在修改教案');
+  try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7});myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myFixT').value='';
+    setStatus($('#myS2'),'okc','已修改完成（'+stop()+' 秒）。還需要繼續修改，或是直接生成互動式網頁？');$('#myOut').scrollIntoView({behavior:'smooth',block:'start'})}
+  catch(err){stop();myth.hist.pop();setStatus($('#myS2'),'err',err.message)}finally{bs.forEach(b=>b.disabled=false)}});
+$('#myWeb').addEventListener('click',async()=>{if(!myth.text)return;if(needKey())return;
+  const extra=$('#myFixT').value.trim();const bs=[$('#myFix'),$('#myWeb')];bs.forEach(b=>b.disabled=true);
+  const stop=timerStatus($('#myS2'),'正在生成單頁滿版互動網頁（通常需要 30～90 秒）');
+  try{const {text,cut}=await gemini({system:$('#p-web').textContent,contents:[{role:'user',parts:[{text:'【定案教案】\n'+myth.text+(extra?'\n\n【老師對網頁的額外要求】\n'+extra:'')}]}],temp:0.6});
+    let h=text.trim();const m=h.match(/```(?:html)?\s*([\s\S]*?)```/i);if(m&&/<html|<!doctype/i.test(m[1]))h=m[1].trim();
+    const a=h.search(/<!doctype html|<html/i);if(a>0)h=h.slice(a);if(!/<html|<!doctype/i.test(h))throw new Error('AI 沒有產生完整網頁，請再按一次。');
+    myth.html=h;$('#myFrame').srcdoc=h;$('#myWebCard').hidden=false;
+    setStatus($('#myS2'),'okc','網頁已生成（'+stop()+' 秒）'+(cut?'，但內容可能被截斷，建議再生成一次。':'。'));$('#myWebCard').scrollIntoView({behavior:'smooth',block:'start'})}
+  catch(err){stop();setStatus($('#myS2'),'err',err.message)}finally{bs.forEach(b=>b.disabled=false)}});
+$('#myWebOpen').addEventListener('click',()=>{const w=window.open(URL.createObjectURL(new Blob([myth.html],{type:'text/html'})),'_blank');if(!w)toast('瀏覽器擋住了新視窗，請改用「下載 HTML」')});
+$('#myWebDl').addEventListener('click',()=>download(new Blob([myth.html],{type:'text/html'}),safeName($('#myT').value||'數學迷思')+'_互動教學網頁.html'));
+$('#myWebCopy').addEventListener('click',()=>copy(myth.html,'已複製網頁程式碼'));
+$('#myCopy').addEventListener('click',()=>copy(myth.text,'已複製教案文字'));
+$('#myMd').addEventListener('click',()=>download(new Blob([myth.text],{type:'text/markdown;charset=utf-8'}),safeName($('#myT').value||'數學迷思')+'_教案.md'));
+$('#myDoc').addEventListener('click',()=>wordDoc($('#myOut').innerHTML.replace(/<button[^>]*>.*?<\/button>/g,'').replace(/<span class="katex-mathml">[\s\S]*?<\/span>/g,''),safeName($('#myT').value||'數學迷思')+'_教案.doc'));
+
+/* ================= ④ 積木立體圖 ================= */
+const cube=(()=>{
+  const S=48,OBK=18*Math.SQRT2/48;
+  const st={A:3,B:3,h:[[3,2,1],[2,1,1],[1,1,0]],mode:'oblique',ob:{ang:45,k:OBK},iso:0,or:{az:30,el:25},pe:{az:30,el:25,d:3},views:false};
+  const rad=d=>d*Math.PI/180,sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]};
+  const FACES=[{n:[0,0,-1],v:[[0,0,0],[1,0,0],[1,1,0],[0,1,0]]},{n:[0,0,1],v:[[1,0,1],[0,0,1],[0,1,1],[1,1,1]]},{n:[-1,0,0],v:[[0,0,1],[0,0,0],[0,1,0],[0,1,1]]},
+    {n:[1,0,0],v:[[1,0,0],[1,0,1],[1,1,1],[1,1,0]]},{n:[0,-1,0],v:[[0,0,1],[1,0,1],[1,0,0],[0,0,0]]},{n:[0,1,0],v:[[0,1,0],[1,1,0],[1,1,1],[0,1,1]]}];
+  const fillOf=n=>(n[0]!==0||n[1]<0)?'#D6D6D6':'#FFFFFF';
+  const maxH=g=>Math.max(1,...g.h.flat()),total=()=>st.h.flat().reduce((a,b)=>a+b,0);
+  function cubes(g){const list=[],set=new Set();for(let i=0;i<g.A;i++)for(let j=0;j<g.B;j++){const z=g.A-1-i;for(let y=0;y<(g.h[i][j]||0);y++){list.push({x:j,y,z});set.add(j+','+y+','+z)}}return {list,set}}
+  function camera(g){const m=g.mode;
+    if(m==='oblique'){const a=rad(g.ob.ang),d=g.ob.k*S,ax=d*Math.cos(a),ay=d*Math.sin(a);
+      return {proj:p=>[p[0]*S+p[2]*ax,-p[1]*S-p[2]*ay],vis:n=>n[2]<0||(n[0]>0&&ax>0.01)||(n[0]<0&&ax<-0.01)||(n[1]>0&&ay>0.01),
+        sort:(p,q)=>(q.z-p.z)||(ax>=0?p.x-q.x:q.x-p.x)||(p.y-q.y)}}
+    let az,el;if(m==='iso'){az=45+90*g.iso;el=35.264}else if(m==='ortho'){az=g.or.az;el=g.or.el}else{az=g.pe.az;el=g.pe.el}
+    const c=[Math.sin(rad(az))*Math.cos(rad(el)),Math.sin(rad(el)),-Math.cos(rad(az))*Math.cos(rad(el))],f=[-c[0],-c[1],-c[2]],r=unit(cross([0,1,0],f)),u=cross(f,r);
+    const ctr=[g.B/2,maxH(g)/2,g.A/2],cc=b=>[b.x+.5,b.y+.5,b.z+.5];
+    if(m!=='persp')return {proj:p=>{const q=sub(p,ctr);return [dot(q,r)*S,-dot(q,u)*S]},vis:n=>dot(n,c)>1e-6,sort:(p,q)=>dot(cc(q),f)-dot(cc(p),f)};
+    const size=Math.max(g.A,g.B,maxH(g)),D=size*g.pe.d,cam=[ctr[0]+c[0]*D,ctr[1]+c[1]*D,ctr[2]+c[2]*D],dist=b=>{const v=sub(cc(b),cam);return dot(v,v)};
+    return {proj:p=>{const v=sub(p,cam),z=Math.max(dot(v,f),0.05);return [dot(v,r)/z*S*D/1.2,-dot(v,u)/z*S*D/1.2]},vis:(n,fc)=>dot(n,sub(cam,fc))>1e-6,sort:(p,q)=>dist(q)-dist(p)}}
+  function build(g){const {list,set}=cubes(g);if(!list.length)return '';const cam=camera(g);list.sort(cam.sort);
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const polys=[];
+    for(const b of list)for(const F of FACES){if(set.has((b.x+F.n[0])+','+(b.y+F.n[1])+','+(b.z+F.n[2])))continue;
+      const fc=[b.x+.5+F.n[0]*.5,b.y+.5+F.n[1]*.5,b.z+.5+F.n[2]*.5];if(!cam.vis(F.n,fc))continue;
+      const pts=F.v.map(v=>cam.proj([b.x+v[0],b.y+v[1],b.z+v[2]]));for(const p of pts){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
+      polys.push('<polygon points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="'+fillOf(F.n)+'"/>')}
+    const pad=6,vx=(x0-pad).toFixed(1),vy=(y0-pad).toFixed(1),w=(x1-x0+2*pad).toFixed(1),h=(y1-y0+2*pad).toFixed(1);
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vx+' '+vy+' '+w+' '+h+'" width="'+Math.round(w)+'" height="'+Math.round(h)+'">\n<rect x="'+vx+'" y="'+vy+'" width="'+w+'" height="'+h+'" fill="#FFFFFF"/>\n<g stroke="#000000" stroke-width="2" stroke-linejoin="round">\n'+polys.join('\n')+'\n</g>\n</svg>'}
+  const svgFor=h=>build({A:h.length,B:h[0].length,h,mode:'oblique',ob:{ang:45,k:OBK}});
+  function viewData(){const F=[],R=[],T=st.h.map(r=>r.map(v=>v>0));
+    for(let j=0;j<st.B;j++){let m=0;for(let i=0;i<st.A;i++)m=Math.max(m,st.h[i][j]||0);F.push(m)}
+    for(let k=0;k<st.A;k++){const i=st.A-1-k;let m=0;for(let j=0;j<st.B;j++)m=Math.max(m,st.h[i][j]||0);R.push(m)}return {F,R,T}}
+  const C=28;
+  const colRects=(cols,ox,oy,H)=>{let s='';cols.forEach((n,k)=>{for(let y=0;y<n;y++)s+='<rect x="'+(ox+k*C)+'" y="'+(oy+(H-1-y)*C)+'" width="'+C+'" height="'+C+'"/>'});return s};
+  const gridRects=(T,ox,oy)=>{let s='';T.forEach((r,i)=>r.forEach((v,j)=>{if(v)s+='<rect x="'+(ox+j*C)+'" y="'+(oy+i*C)+'" width="'+C+'" height="'+C+'"/>'}));return s};
+  const wrap=(inner,w,h)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 '+(w+6)+' '+(h+6)+'" width="'+(w+6)+'" height="'+(h+6)+'"><g fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-linejoin="round">'+inner+'</g></svg>';
+  function views(){const {F,R,T}=viewData(),H=Math.max(1,...F);return {F:wrap(colRects(F,0,0,H),F.length*C,H*C),R:wrap(colRects(R,0,0,H),R.length*C,H*C),T:wrap(gridRects(T,0,0),st.B*C,st.A*C)}}
+  function sheet(){const {F,R,T}=viewData(),H=Math.max(1,...F),gap=48,pad=12,lab=34,wF=F.length*C,wR=R.length*C,wT=st.B*C,hT=st.A*C,top=Math.max(H*C,hT);
+    const xF=pad,xR=xF+wF+gap,xT=xR+wR+gap,W=xT+wT+pad,Ht=pad+top+lab+pad,base=pad+top;
+    const t=(x,w,s)=>'<text x="'+(x+w/2)+'" y="'+(base+26)+'" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#000000">'+s+'</text>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+Ht+'" width="'+W+'" height="'+Ht+'">\n<rect width="'+W+'" height="'+Ht+'" fill="#FFFFFF"/>\n<g fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-linejoin="round">'+colRects(F,xF,base-H*C,H)+colRects(R,xR,base-H*C,H)+gridRects(T,xT,base-hT)+'</g>\n'+t(xF,wF,'前視圖')+t(xR,wR,'右視圖')+t(xT,wT,'上視圖')+'\n</svg>'}
+  function ggb(){const {list}=cubes(st);list.sort((p,q)=>p.y-q.y||q.z-p.z||p.x-q.x);const L=['ShowAxes(3, false)','ShowGrid(3, false)'];
+    list.forEach((b,i)=>{const x=b.x,y=b.z,z=b.y,n='k'+(i+1);L.push(n+' = Prism(('+x+','+y+','+z+'),('+(x+1)+','+y+','+z+'),('+(x+1)+','+(y+1)+','+z+'),('+x+','+(y+1)+','+z+'),('+x+','+y+','+(z+1)+'))');L.push('SetColor('+n+', "White")');L.push('ShowLabel('+n+', false)')});return L.join('\n')}
+  function grid(){const g=$('#cMx');g.style.gridTemplateColumns='repeat('+st.B+',auto)';
+    g.innerHTML=st.h.map((r,i)=>r.map((v,j)=>'<input class="cell'+(v?'':' z')+'" type="number" min="0" max="9" inputmode="numeric" data-i="'+i+'" data-j="'+j+'" value="'+v+'" aria-label="第'+(i+1)+'排第'+(j+1)+'格">').join('')).join('')}
+  function resize(A,B){A=Math.min(8,Math.max(1,A|0||1));B=Math.min(8,Math.max(1,B|0||1));const old=st.h,oA=st.A,h=[];
+    for(let i=0;i<A;i++){h.push([]);for(let j=0;j<B;j++){const oi=oA-A+i;h[i].push(oi>=0&&old[oi]&&old[oi][j]!=null?old[oi][j]:1)}}
+    st.A=A;st.B=B;st.h=h;$('#cA').value=A;$('#cB').value=B;grid();render()}
+  const parse=t=>[...String(t).matchAll(/\[([^\[\]]*)\]/g)].map(m=>m[1].split(/[,\s]+/).filter(Boolean).map(v=>Math.min(9,Math.max(0,parseInt(v,10)||0)))).filter(r=>r.length);
+  function apply(rows){if(!rows.length){toast('看不懂這個矩陣格式，請用 [1, 2, 1] 每排一行');return false}rows=rows.slice(0,8);const B=Math.min(8,Math.max(...rows.map(r=>r.length)));
+    st.A=rows.length;st.B=B;st.h=rows.map(r=>Array.from({length:B},(_,j)=>r[j]||0));$('#cA').value=st.A;$('#cB').value=st.B;grid();render();return true}
+  function render(){const s=build(st);$('#cFig').innerHTML=s||'<p style="color:#6b7280">目前沒有積木，請在左邊輸入數字</p>';$('#cCnt').textContent=total();
+    const a=st.ob.ang,d=st.ob.k*S;$('#obInfo').textContent='正面 48×48，深度位移 dx='+Math.round(d*Math.cos(rad(a)))+', dy='+(-Math.round(d*Math.sin(rad(a))));
+    $('#cHint').textContent={oblique:'斜二測：正面 48×48，深度往右上 '+a+'°',iso:'等角投影：三軸互成 120°',ortho:'正交投影：可直接拖曳圖形旋轉',persp:'透視投影：近大遠小，可拖曳旋轉'}[st.mode];
+    $('#cFig').classList.toggle('drag',st.mode==='ortho'||st.mode==='persp');
+    if(st.views){const v=views();$('#cvF').innerHTML=v.F;$('#cvR').innerHTML=v.R;$('#cvT').innerHTML=v.T}
+    document.querySelectorAll('#cMx .cell').forEach(c=>c.classList.toggle('z',!+c.value));
+    if(document.activeElement!==$('#cTxt'))$('#cTxt').value=st.h.map(r=>'['+r.join(', ')+']').join('\n');store('cube-matrix',JSON.stringify(st.h))}
+  function code(t,c,h){$('#cCodeT').textContent=t;$('#cCodeC').textContent=c;$('#cCodeH').textContent=h||'';$('#cCode').classList.add('on')}
+  $('#cMk').addEventListener('click',()=>resize(+$('#cA').value,+$('#cB').value));
+  ['#cA','#cB'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')resize(+$('#cA').value,+$('#cB').value)}));
+  $('#cMx').addEventListener('input',e=>{const c=e.target;if(!c.dataset.i)return;let v=parseInt(c.value,10);if(isNaN(v))v=0;v=Math.min(9,Math.max(0,v));if(c.value!==''&&String(v)!==c.value)c.value=v;st.h[+c.dataset.i][+c.dataset.j]=v;render()});
+  $('#cMx').addEventListener('focusin',e=>{if(e.target.select)e.target.select()});
+  $('#cRnd').addEventListener('click',()=>{st.h=st.h.map(r=>r.map(()=>Math.floor(Math.random()*4)));grid();render()});
+  $('#cOne').addEventListener('click',()=>{st.h=st.h.map(r=>r.map(()=>1));grid();render()});
+  $('#cZero').addEventListener('click',()=>{st.h=st.h.map(r=>r.map(()=>0));grid();render()});
+  $('#cApply').addEventListener('click',()=>{if(apply(parse($('#cTxt').value)))toast('已套用矩陣')});
+  document.querySelectorAll('input[name=cmode]').forEach(r=>r.addEventListener('change',()=>{st.mode=r.value;['oblique','iso','ortho','persp'].forEach(m=>$('#cc-'+m).hidden=m!==st.mode);render()}));
+  const bind=(id,o,k,fmt)=>{const el=$('#'+id),out=$('#'+id+'o');el.addEventListener('input',()=>{o[k]=+el.value;out.textContent=fmt(+el.value);render()})};
+  const deg=v=>v+'°';bind('obA',st.ob,'ang',deg);bind('obK',st.ob,'k',v=>v.toFixed(2));bind('orAz',st.or,'az',deg);bind('orEl',st.or,'el',deg);bind('peAz',st.pe,'az',deg);bind('peEl',st.pe,'el',deg);bind('peD',st.pe,'d',v=>v.toFixed(1));
+  $('#isoL').addEventListener('click',()=>{st.iso=(st.iso+3)%4;render()});$('#isoR').addEventListener('click',()=>{st.iso=(st.iso+1)%4;render()});
+  const setSl=(id,v,t)=>{$('#'+id).value=v;$('#'+id+'o').textContent=t};
+  $('#cReset').addEventListener('click',()=>{st.ob={ang:45,k:OBK};st.iso=0;st.or={az:30,el:25};st.pe={az:30,el:25,d:3};setSl('obA',45,'45°');setSl('obK',0.53,'0.53');setSl('orAz',30,'30°');setSl('orEl',25,'25°');setSl('peAz',30,'30°');setSl('peEl',25,'25°');setSl('peD',3,'3.0');render()});
+  let drag=null;const fig=$('#cFig');
+  fig.addEventListener('pointerdown',e=>{if(st.mode!=='ortho'&&st.mode!=='persp')return;drag={x:e.clientX,y:e.clientY};fig.setPointerCapture(e.pointerId)});
+  fig.addEventListener('pointermove',e=>{if(!drag)return;const o=st.mode==='ortho'?st.or:st.pe,p=st.mode==='ortho'?'or':'pe';let az=o.az+(e.clientX-drag.x)*0.5;if(az>180)az-=360;if(az<-180)az+=360;
+    o.az=Math.round(az);o.el=Math.round(Math.min(85,Math.max(0,o.el+(e.clientY-drag.y)*0.4)));drag={x:e.clientX,y:e.clientY};setSl(p+'Az',o.az,o.az+'°');setSl(p+'El',o.el,o.el+'°');render()});
+  ['pointerup','pointercancel'].forEach(t=>fig.addEventListener(t,()=>drag=null));
+  $('#c3v').addEventListener('click',()=>{st.views=!st.views;$('#cViews').classList.toggle('on',st.views);$('#c3v').setAttribute('aria-expanded',st.views);$('#c3v').textContent=st.views?'收起三視圖':'三視圖';render()});
+  const need=()=>{if(!total()){toast('沒有積木可匯出');return true}return false};
+  $('#cSvg').addEventListener('click',()=>{if(need())return;const s=build(st);code('立體圖 SVG 程式碼',s,'可直接存成 .svg；放進 Word 建議用「下載 PNG」。');copy(s,'已複製 SVG 程式碼')});
+  $('#cDlSvg').addEventListener('click',()=>{if(!need())download(new Blob([build(st)],{type:'image/svg+xml'}),'積木立體圖.svg')});
+  $('#cDlPng').addEventListener('click',()=>{if(!need())pngDownload(build(st),'積木立體圖.png')});
+  $('#cGgbCopy').addEventListener('click',()=>{if(!need())copy(ggb(),'已複製 GeoGebra 指令，貼到 GeoGebra 3D 的輸入列即可')});
+  $('#cGgb').addEventListener('click',()=>{if(!need())code('GeoGebra 3D 指令',ggb(),'開啟 GeoGebra 3D 繪圖，把全部指令貼到輸入列後按 Enter。座標：x 向右、y 向後、z 向上。')});
+  $('#cCodeCopy').addEventListener('click',()=>copy($('#cCodeC').textContent));
+  $('#cV').addEventListener('click',()=>{const s=sheet();code('三視圖 SVG 程式碼',s);copy(s,'已複製三視圖 SVG')});
+  $('#cDlV').addEventListener('click',()=>pngDownload(sheet(),'三視圖.png'));
+  try{const m=JSON.parse(read('cube-matrix')||'null');if(Array.isArray(m)&&m.length&&m.every(Array.isArray))apply(m.map(r=>r.map(v=>+v||0)));else{grid();render()}}catch(e){grid();render()}
+  return {render,svgFor};
+})();
+
+/* ================= 啟動 ================= */
+show(location.hash.slice(1)||'home');
+const savedKey=read('gemini-key');
+if(savedKey){$('#gKey').value=savedKey;$('#gRem').checked=true;setStatus($('#gMsg'),'busy','正在用已記住的金鑰連線…');
+  verify(savedKey).then(()=>{$('#gate').hidden=true;setStatus($('#gMsg'))}).catch(err=>setStatus($('#gMsg'),'err',err.message))}
+else $('#gKey').focus();
+setChip();
+}
+</script>
+</body>
+</html>
