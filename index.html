@@ -682,7 +682,8 @@ async function copy(text,msg){try{await navigator.clipboard.writeText(text);toas
   toast('無法自動複製，請手動選取後複製');return false}}
 const safeName=s=>String(s).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'未命名';
 function setStatus(el,cls,txt){el.className='status '+(cls||'');el.textContent=txt||''}
-function timerStatus(el,label){let s=0;setStatus(el,'busy',label+'… 0 秒');const id=setInterval(()=>{s++;el.textContent=label+'… '+s+' 秒'+(s>25?'（內容較長，請再稍等）':'')},1000);return ()=>{clearInterval(id);return s}}
+function timerStatus(el,label){let s=0;const paint=()=>{el.textContent=label+'… '+s+' 秒'+(s>25?'（內容較長，請再稍等）':'')};setStatus(el,'busy','');paint();
+  const id=setInterval(()=>{s++;paint()},1000);const stop=()=>{clearInterval(id);return s};stop.label=t=>{label=t;paint()};return stop}
 
 /* SVG 清理：移除程式碼、補上尺寸，只以圖片方式顯示 */
 function cleanSvg(src){const m=String(src||'').match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;
@@ -724,20 +725,24 @@ window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 /* ================= API 金鑰 ================= */
 const API='https://generativelanguage.googleapis.com/v1beta';
-const ai={key:'',model:''};
-function setChip(){const ok=!!(ai.key&&ai.model);$('#kChip').classList.toggle('ok',ok);$('#kStat').textContent=ok?'Gemini 已連線':'尚未設定 API 金鑰'}
+const ai={key:'',model:'',models:[],last:''};
+function setChip(){const ok=!!(ai.key&&ai.model);$('#kChip').classList.toggle('ok',ok);$('#kStat').textContent=ok?'Gemini 已連線'+(ai.last?'・'+ai.last:''):'尚未設定 API 金鑰'}
+/* 模型優先順序：新版 flash → flash-lite → pro → 其他 */
+function rank(id){const v=(id.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1]*1;let t=/flash-lite/.test(id)?1:/flash/.test(id)?0:/pro/.test(id)?2:3;if(/preview|exp/.test(id))t+=0.5;return t*100-v}
+function candidates(){const ids=ai.models.map(m=>m.id).sort((a,b)=>rank(a)-rank(b));
+  const first=ai.model==='auto'?ai.last:ai.model;return first&&ids.includes(first)?[first,...ids.filter(x=>x!==first)]:ids}
 async function listModels(key){
   let r;try{r=await fetch(API+'/models?pageSize=200',{headers:{'x-goog-api-key':key}})}catch(e){throw new Error('連不到 Google 伺服器，請確認網路連線。')}
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(r.status===400||r.status===403?'金鑰無效或沒有權限，請確認是否完整複製（不要多複製空白）。':(j.error&&j.error.message)||('錯誤代碼 '+r.status));
-  const bad=/tts|image|embedding|aqa|audio|live|learnlm|robotics|computer|veo|imagen/i;
+  const bad=/tts|image|embedding|aqa|audio|live|learnlm|robotics|computer|veo|imagen|gemma|nano/i;
   const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>({id:m.name.replace(/^models\//,''),label:m.displayName||m.name})).filter(m=>!bad.test(m.id));
   const ver=id=>{const m=id.match(/gemini-(\d+(?:\.\d+)?)/);return m?+m[1]:0};
   ms.sort((a,b)=>ver(b.id)-ver(a.id)||(/pro/.test(a.id)?1:0)-(/pro/.test(b.id)?1:0));return ms}
-function fillModels(ms){const sel=$('#model');sel.innerHTML='';ms.forEach(m=>sel.add(new Option('模型：'+m.label,m.id)));
-  const pick=ms.find(m=>/^gemini-[\d.]+-flash$/.test(m.id))||ms.find(m=>/flash/.test(m.id)&&!/lite/.test(m.id))||ms[0];
-  const saved=read('gemini-model');ai.model=(saved&&ms.some(m=>m.id===saved))?saved:(pick?pick.id:'');sel.value=ai.model}
-$('#model').addEventListener('change',e=>{ai.model=e.target.value;store('gemini-model',ai.model);setChip();toast('已切換模型')});
+function fillModels(ms){ai.models=ms;const sel=$('#model');sel.innerHTML='';sel.add(new Option('模型：自動選擇（建議）','auto'));
+  ms.forEach(m=>sel.add(new Option('模型：'+m.label+'（忙碌時自動換）',m.id)));
+  const saved=read('gemini-model');ai.model=(saved&&(saved==='auto'||ms.some(m=>m.id===saved)))?saved:'auto';sel.value=ai.model;ai.last=read('gemini-last')||''}
+$('#model').addEventListener('change',e=>{ai.model=e.target.value;store('gemini-model',ai.model);setChip();toast(ai.model==='auto'?'已改為自動選擇模型':'會優先使用這個模型，忙碌時自動改用其他模型')});
 async function verify(key){const ms=await listModels(key);if(!ms.length)throw new Error('這把金鑰沒有可用的文字模型。');ai.key=key;fillModels(ms);setChip()}
 $('#gForm').addEventListener('submit',async e=>{e.preventDefault();const k=$('#gKey').value.trim(),msg=$('#gMsg');
   if(!k)return setStatus(msg,'err','請先貼上金鑰。');
@@ -750,16 +755,29 @@ $('#kChip').addEventListener('click',()=>{$('#gate').hidden=false;$('#gKey').foc
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gate').hidden)$('#gate').hidden=true});
 function needKey(){if(ai.key&&ai.model)return false;$('#gate').hidden=false;setStatus($('#gMsg'),'err','這個功能需要 API 金鑰，請先輸入並驗證。');$('#gKey').focus();return true}
 
-async function gemini({system,contents,json,temp}){
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* 自動切換模型：忙碌、額度用完、模型不存在或沒有回應時，依序改用其他可用模型 */
+async function gemini({system,contents,json,temp,note}){
   const body={system_instruction:{parts:[{text:system}]},contents,generationConfig:{temperature:temp==null?0.6:temp}};
   if(json)body.generationConfig.responseMimeType='application/json';
-  let r;try{r=await fetch(API+'/models/'+encodeURIComponent(ai.model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ai.key},body:JSON.stringify(body)})}
-  catch(e){throw new Error('連不到 Google 伺服器，請確認網路連線。')}
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(r.status===429?'已達到這把金鑰的使用上限，請稍等一分鐘再試，或在右上角換一個模型。':r.status===503?'Google 伺服器目前忙碌，請稍後再試。':(j.error&&j.error.message)||('錯誤代碼 '+r.status));
-  const c=j.candidates&&j.candidates[0];const t=((c&&c.content&&c.content.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
-  if(!t)throw new Error('模型沒有回傳內容，請再試一次，或在右上角換一個模型。');
-  return {text:t,cut:c&&c.finishReason==='MAX_TOKENS'}}
+  const list=candidates();if(!list.length)throw new Error('沒有可用的模型，請重新驗證金鑰。');
+  const tries=[...list.slice(0,6),list[0]];let lastErr='',busy=0;
+  for(let i=0;i<tries.length;i++){const m=tries[i];
+    if(i>0){note&&note('「'+tries[i-1]+'」'+lastErr+'，自動改用「'+m+'」');await wait(i===tries.length-1?4000:800)}
+    let r;try{r=await fetch(API+'/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ai.key},body:JSON.stringify(body)})}
+    catch(e){throw new Error('連不到 Google 伺服器，請確認網路連線。')}
+    const j=await r.json().catch(()=>({}));const msg=(j.error&&j.error.message)||'';
+    if(!r.ok){
+      if(r.status===401||r.status===403||/API key not valid|API_KEY_INVALID/i.test(msg))throw new Error('金鑰無效或已被停用，請點右上角重新輸入。');
+      if(r.status===429){lastErr='額度已用完';busy++;continue}
+      if(r.status>=500){lastErr='忙碌中';busy++;continue}
+      if(r.status===404||r.status===400){lastErr='無法使用';continue}
+      throw new Error(msg||('錯誤代碼 '+r.status))}
+    const c=j.candidates&&j.candidates[0];const t=((c&&c.content&&c.content.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+    if(!t){lastErr='沒有回傳內容';continue}
+    if(m!==ai.last){ai.last=m;store('gemini-last',m);setChip();if(i>0)toast('已自動改用「'+m+'」完成')}
+    return {text:t,cut:c&&c.finishReason==='MAX_TOKENS',model:m}}
+  throw new Error(busy?'目前可用的模型都在忙碌或額度已用完，請等 1～2 分鐘再按一次。（免費額度每分鐘、每天都有上限）':'所有可用模型都沒有回應，請稍後再試。')}
 function parseJSON(t){let s=t.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');
   if(a<0||b<0)throw new Error('AI 回傳的格式不完整，請再按一次。');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('AI 回傳的格式不完整，請再按一次。')}}
 const userParts=(text,img)=>{const p=[{text}];if(img)p.push({inline_data:{mime_type:img.mime,data:img.data}});return p};
@@ -808,7 +826,7 @@ async function geoRun(fix){
   try{
     if(!fix)geo.hist=[{role:'user',parts:userParts('【老師輸入的題目】\n'+(q||'（請依附圖辨識題目）'),geo.img())}];
     else geo.hist.push({role:'user',parts:[{text:'請依下列意見修改，並重新輸出完整 JSON（svg、ggb、tips）：\n'+$('#geoFixT').value.trim()}]});
-    const {text}=await gemini({system:$('#p-geo').textContent,contents:geo.hist,json:true,temp:0.3});
+    const {text}=await gemini({system:$('#p-geo').textContent,contents:geo.hist,json:true,temp:0.3,note:stop.label});
     const o=parseJSON(text);const sv=cleanSvg(o.svg);if(!sv)throw new Error('AI 產生的 SVG 格式有誤，請再按一次。');
     geo.hist.push({role:'model',parts:[{text}]});geo.res={svg:sv,ggb:String(o.ggb||'').replace(/^```\w*\n?|```$/g,'').trim(),tips:Array.isArray(o.tips)?o.tips:[]};
     $('#geoPrev').innerHTML='<img alt="幾何圖形預覽" src="'+svgUrl(sv)+'">';
@@ -853,7 +871,7 @@ $('#exGo').addEventListener('click',async()=>{
   const types=s.t.map(x=>TYPES[x[0]]+' '+x[1]+' 題'+(TYPES[x[0]]==='題組題'?'（每題含 '+(+$('#exSub').value||3)+' 子題）':'')).join('、');
   const user='【詢問年級】'+s.g+'\n【評量目標或學習內容】'+s.o+'\n【題型與題數】'+types+'（共 '+s.t.reduce((a,x)=>a+x[1],0)+' 題）'+($('#exX').value.trim()?'\n【其他要求】'+$('#exX').value.trim():'');
   $('#exGo').disabled=true;const stop=timerStatus($('#exS'),'正在命題與驗算答案');
-  try{const {text,cut}=await gemini({system:$('#p-exam').textContent,contents:[{role:'user',parts:[{text:user}]}],json:true,temp:0.5});
+  try{const {text,cut}=await gemini({system:$('#p-exam').textContent,contents:[{role:'user',parts:[{text:user}]}],json:true,temp:0.5,note:stop.label});
     const d=parseJSON(text);if(!Array.isArray(d.items)||!d.items.length)throw new Error('AI 沒有產生題目，請再按一次。');
     d.grade=s.g;d.topic=s.o;exam.data=d;exam.figs=d.items.map(it=>figSvg(it.figure));
     renderExam();['#exDocx','#exCopy'].forEach(x=>$(x).disabled=false);
@@ -943,20 +961,20 @@ $('#myGo').addEventListener('click',async()=>{
   const user='年級：'+(g||'未提供')+'，主題：'+(t||'未提供')+'，學習內容指標：'+(ind||'未提供')+(img?'\n（老師上傳了一張圖片，請先完成圖片辨識）':'');
   myth.hist=[{role:'user',parts:userParts(user,img)}];
   $('#myGo').disabled=true;const stop=timerStatus($('#myS'),img?'正在辨識圖片並設計教案':'正在分析迷思並設計教案');
-  try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7});
+  try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7,note:stop.label});
     myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myWebCard').hidden=true;
     setStatus($('#myS'),'okc','完成（'+stop()+' 秒）。請看右側教案，最下方可以選擇修改或生成互動網頁。')}
   catch(err){stop();setStatus($('#myS'),'err',err.message)}finally{$('#myGo').disabled=false}});
 $('#myFix').addEventListener('click',async()=>{const f=$('#myFixT').value.trim();if(!f)return toast('請先在框內寫下想修改的地方');if(needKey())return;
   myth.hist.push({role:'user',parts:[{text:'請依下列意見修改教案，並完整輸出修改後的整份教案（保持相同的標題結構；若圖形條件改變，請同步更新視覺輔助圖形）：\n'+f}]});
   const bs=[$('#myFix'),$('#myWeb')];bs.forEach(b=>b.disabled=true);const stop=timerStatus($('#myS2'),'正在修改教案');
-  try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7});myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myFixT').value='';
+  try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7,note:stop.label});myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myFixT').value='';
     setStatus($('#myS2'),'okc','已修改完成（'+stop()+' 秒）。還需要繼續修改，或是直接生成互動式網頁？');$('#myOut').scrollIntoView({behavior:'smooth',block:'start'})}
   catch(err){stop();myth.hist.pop();setStatus($('#myS2'),'err',err.message)}finally{bs.forEach(b=>b.disabled=false)}});
 $('#myWeb').addEventListener('click',async()=>{if(!myth.text)return;if(needKey())return;
   const extra=$('#myFixT').value.trim();const bs=[$('#myFix'),$('#myWeb')];bs.forEach(b=>b.disabled=true);
   const stop=timerStatus($('#myS2'),'正在生成單頁滿版互動網頁（通常需要 30～90 秒）');
-  try{const {text,cut}=await gemini({system:$('#p-web').textContent,contents:[{role:'user',parts:[{text:'【定案教案】\n'+myth.text+(extra?'\n\n【老師對網頁的額外要求】\n'+extra:'')}]}],temp:0.6});
+  try{const {text,cut}=await gemini({system:$('#p-web').textContent,contents:[{role:'user',parts:[{text:'【定案教案】\n'+myth.text+(extra?'\n\n【老師對網頁的額外要求】\n'+extra:'')}]}],temp:0.6,note:stop.label});
     let h=text.trim();const m=h.match(/```(?:html)?\s*([\s\S]*?)```/i);if(m&&/<html|<!doctype/i.test(m[1]))h=m[1].trim();
     const a=h.search(/<!doctype html|<html/i);if(a>0)h=h.slice(a);if(!/<html|<!doctype/i.test(h))throw new Error('AI 沒有產生完整網頁，請再按一次。');
     myth.html=h;$('#myFrame').srcdoc=h;$('#myWebCard').hidden=false;
