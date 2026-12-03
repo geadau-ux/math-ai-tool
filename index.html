@@ -42,6 +42,7 @@ nav button:hover:not([aria-current=page]){background:rgba(255,255,255,.1)}
 .vtitle{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:0 0 16px}
 .vtitle h1{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.15;font-weight:900}
 .vtitle p{margin:0;color:var(--mute);font-size:15px}
+.vtitle{align-items:center}.reset{margin-inline-start:auto;border-color:#E5B98A;color:var(--amber2)}.reset.sure{background:var(--amber);border-color:var(--amber);color:#fff}
 .two{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:20px;align-items:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .card+.card{margin-top:16px}
@@ -67,9 +68,15 @@ textarea:focus,.txt:focus,select:focus,.num:focus,.cell:focus{outline:3px solid 
 .drop{margin-top:12px;border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;cursor:pointer;color:var(--mute);font-size:14.5px;display:block}
 .drop:hover,.drop.over{border-color:var(--teal2);background:var(--soft)}
 .drop input{display:none}
-.thumb{display:none;align-items:center;gap:10px;margin-top:8px;font-size:14px}
+.thumb{display:none;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:14px}
 .thumb.on{display:flex}
-.thumb img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.fchip{display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 6px;border:1.5px solid var(--teal2);border-radius:10px;background:var(--soft);max-width:100%}
+.fchip img{width:44px;height:44px;object-fit:cover;border-radius:6px}
+.fchip b{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:6px;background:var(--teal);color:#fff;font-size:13px;padding:0 6px}
+.fchip span{overflow-wrap:anywhere}
+.fchip .x{width:36px;height:36px;border:0;border-radius:8px;background:transparent;cursor:pointer;font-size:20px;color:var(--mute)}
+.fchip .x:hover{background:var(--panel);color:#C2410C}
+.drop.has{border-style:solid;border-color:var(--teal2)}
 .status{margin-top:12px;font-size:15px;min-height:24px}
 .busy{color:var(--amber2);font-weight:500}
 .err{color:#C2410C;font-weight:500}
@@ -296,12 +303,12 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ ① 幾何繪圖助手 ============ -->
 <section class="view" id="v-geo">
-  <div class="vtitle"><h1>幾何繪圖助手</h1><p>把題幹變成考卷配圖與 GeoGebra 動態作圖</p></div>
+  <div class="vtitle"><h1>幾何繪圖助手</h1><p>把題幹變成考卷配圖與 GeoGebra 動態作圖</p><button class="btn reset" type="button" data-reset="geo">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card">
         <h2><span class="n">1</span>輸入題目</h2>
-        <label class="f"><span>題幹或幾何描述 <span class="req">必填</span></span>
+        <label class="f"><span>題幹或幾何描述 <span class="req">文字或檔案擇一</span></span>
           <textarea id="geoQ" placeholder="例如：△ABC 中，∠C＝90°，AC＝6 cm，BC＝8 cm，畫出斜邊 AB 上的高 CD。"></textarea></label>
         <p class="hint" style="margin-top:8px">試試範例：</p>
         <div class="row" style="margin-top:4px" id="geoEx">
@@ -310,8 +317,8 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
           <button class="ex" type="button" data-t="平行四邊形 ABCD，底 AB＝10 cm，高 6 cm，畫出由 D 到 AB 的高 DE。">平行四邊形面積</button>
           <button class="ex" type="button" data-t="△ABC 與 △DEF 中，AB＝DE、∠B＝∠E、BC＝EF，標示對應相等的邊與角（SAS 全等）。">SAS 全等</button>
         </div>
-        <label class="drop" id="geoDrop">附上題目圖片（選填）：點這裡或把圖片拖進來<input type="file" accept="image/*" id="geoImg"></label>
-        <div class="thumb" id="geoThumb"><img alt="題目圖片預覽"><span></span><button class="btn" type="button" data-clear="geo" style="min-height:36px">移除</button></div>
+        <label class="drop" id="geoDrop"><strong>或上傳題目檔案</strong>：圖片、PDF、文字檔都可以（可多個）<br>點這裡選擇，或把檔案拖進來；不填文字也能直接產生<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="geoImg"></label>
+        <div class="thumb" id="geoThumb"></div>
         <button class="btn pri big" id="geoGo" type="button" style="margin-top:14px">產生圖形與 GeoGebra 指令</button>
         <div class="status" id="geoS" aria-live="polite"></div>
       </div>
@@ -355,7 +362,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ ② 數學命題 2.0 ============ -->
 <section class="view" id="v-exam">
-  <div class="vtitle"><h1>數學命題 2.0</h1><p>依 108 課綱出題，產出試題區＋詳解區的 Word 試卷</p></div>
+  <div class="vtitle"><h1>數學命題 2.0</h1><p>依 108 課綱出題，產出試題區＋詳解區的 Word 試卷</p><button class="btn reset" type="button" data-reset="exam">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card">
@@ -363,11 +370,13 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <select id="exG" aria-label="年級"></select>
       </div>
       <div class="card">
-        <h2><span class="n">2</span>評量目標或學習內容 <span class="req" style="font-size:13px">必填</span></h2>
+        <h2><span class="n">2</span>評量目標或學習內容 <span class="req" style="font-size:13px">文字或檔案擇一</span></h2>
         <input id="exObj" class="txt" placeholder="例如：分數的加減、比例、面積、一元一次方程式">
         <div class="row" style="margin-top:8px" id="exObjEx">
           <button class="ex" type="button">分數的加減</button><button class="ex" type="button">長方體和正方體的體積</button><button class="ex" type="button">比與比值</button><button class="ex" type="button">一元一次方程式</button><button class="ex" type="button">三角形的全等性質</button>
         </div>
+        <label class="drop" id="exDrop"><strong>或上傳參考檔案</strong>：課本頁面、講義、舊考卷（圖片、PDF、文字檔）<br>有上傳檔案時，評量目標可以不填，AI 會依檔案內容判斷<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="exImg"></label>
+        <div class="thumb" id="exThumb"></div>
       </div>
       <div class="card">
         <h2><span class="n">3</span>題型與題數 <span class="req" style="font-size:13px">至少一種</span></h2>
@@ -393,12 +402,12 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ ③ 數學迷思教學 ============ -->
 <section class="view" id="v-myth">
-  <div class="vtitle"><h1>數學迷思教學</h1><p>知錯 → 能改 → 鞏固，設計認知衝突教案與互動網頁</p></div>
+  <div class="vtitle"><h1>數學迷思教學</h1><p>知錯 → 能改 → 鞏固，設計認知衝突教案與互動網頁</p><button class="btn reset" type="button" data-reset="myth">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card">
         <h2><span class="n">1</span>告訴我教學內容</h2>
-        <p class="hint" style="margin-top:0">三欄或圖片至少提供一項；資訊不完整時，AI 會依 108 課綱做合理假設。</p>
+        <p class="hint" style="margin-top:0">三欄或檔案至少提供一項；資訊不完整時，AI 會依 108 課綱做合理假設。</p>
         <label class="f"><span>年級</span><select id="myG"></select></label>
         <label class="f"><span>主題</span><input id="myT" class="txt" placeholder="例如：小數的大小比較"></label>
         <label class="f"><span>學習內容指標（選填）</span><input id="myI" class="txt" placeholder="例如：N-4-6"></label>
@@ -409,8 +418,8 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
           <button class="ex" type="button" data-g="國中七年級" data-t="負數的減法與絕對值">負數運算</button>
           <button class="ex" type="button" data-g="國中八年級" data-t="(a＋b)² 的乘法公式">乘法公式</button>
         </div>
-        <label class="drop" id="myDrop">上傳題目、課本頁面或學生作答圖片（選填）<input type="file" accept="image/*" id="myImg"></label>
-        <div class="thumb" id="myThumb"><img alt="上傳圖片預覽"><span></span><button class="btn" type="button" data-clear="my" style="min-height:36px">移除</button></div>
+        <label class="drop" id="myDrop"><strong>上傳檔案</strong>：題目、課本頁面、考卷或學生作答<br>圖片、PDF、文字檔都可以（可多個）；只上傳檔案也能直接產生<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="myImg"></label>
+        <div class="thumb" id="myThumb"></div>
         <button class="btn pri big" id="myGo" type="button" style="margin-top:14px">產生教案與視覺輔助圖形</button>
         <div class="status" id="myS" aria-live="polite"></div>
       </div>
@@ -449,7 +458,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ ④ 積木立體圖 ============ -->
 <section class="view" id="v-cube">
-  <div class="vtitle"><h1>積木立體圖</h1><p>白色單位積木堆疊圖、三視圖與四種投影（不需金鑰）</p></div>
+  <div class="vtitle"><h1>積木立體圖</h1><p>白色單位積木堆疊圖、三視圖與四種投影（不需金鑰）</p><button class="btn reset" type="button" data-reset="cube">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card">
@@ -708,15 +717,25 @@ const canvasBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 async function pngDownload(svg,name){try{download(await canvasBlob(await toCanvas(svg,4)),name)}catch(e){toast(e.message)}}
 
 /* 圖片上傳元件 */
-function picker(key){const inp=$('#'+key+'Img'),drop=$('#'+key+'Drop'),th=$('#'+key+'Thumb');let val=null;
-  function take(f){if(!f||!/^image\//.test(f.type))return toast('請選擇圖片檔');if(f.size>15e6)return toast('圖片太大，請小於 15 MB');
-    const r=new FileReader();r.onload=()=>{val={mime:f.type,data:String(r.result).split(',')[1]};th.querySelector('img').src=r.result;th.querySelector('span').textContent=f.name;th.classList.add('on')};r.readAsDataURL(f)}
-  inp.addEventListener('change',()=>take(inp.files[0]));
+function picker(key){const inp=$('#'+key+'Img'),drop=$('#'+key+'Drop'),th=$('#'+key+'Thumb');let files=[];
+  const isText=f=>/^text\//.test(f.type)||/\.(txt|md|csv)$/i.test(f.name);
+  const ok=f=>/^image\//.test(f.type)||f.type==='application/pdf'||/\.pdf$/i.test(f.name)||isText(f);
+  function draw(){th.innerHTML=files.map((f,i)=>'<span class="fchip">'+(f.preview?'<img alt="" src="'+f.preview+'">':'<b>'+esc(f.kind)+'</b>')+'<span>'+esc(f.name)+'</span><button type="button" class="x" data-i="'+i+'" aria-label="移除 '+esc(f.name)+'">×</button></span>').join('');th.classList.toggle('on',files.length>0);drop.classList.toggle('has',files.length>0)}
+  function take(list){for(const f of list){
+      if(!ok(f)){toast('只支援圖片、PDF 或文字檔（.txt）：'+f.name);continue}
+      if(files.length>=5){toast('最多上傳 5 個檔案');break}
+      if(files.reduce((a,x)=>a+x.size,0)+f.size>18e6){toast('檔案總大小請小於 18 MB');break}
+      const r=new FileReader(),txt=isText(f);
+      r.onload=()=>{if(txt)files.push({name:f.name,kind:'文字',text:String(r.result),size:f.size});
+        else{const url=String(r.result),mime=f.type||'application/pdf';files.push({name:f.name,kind:mime==='application/pdf'?'PDF':'圖片',mime,data:url.split(',')[1],preview:/^image\//.test(mime)?url:null,size:f.size})}draw()};
+      r.onerror=()=>toast('讀不到這個檔案：'+f.name);txt?r.readAsText(f):r.readAsDataURL(f)}
+    inp.value=''}
+  inp.multiple=true;inp.addEventListener('change',()=>take([...inp.files]));
   drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
   drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
-  drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');take(e.dataTransfer.files[0])});
-  document.querySelector('[data-clear="'+key+'"]').addEventListener('click',()=>{val=null;inp.value='';th.classList.remove('on')});
-  return ()=>val}
+  drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');take([...e.dataTransfer.files])});
+  th.addEventListener('click',e=>{const b=e.target.closest('.x');if(b){files.splice(+b.dataset.i,1);draw()}});
+  const get=()=>files.length?files:null;get.clear=()=>{files=[];draw()};return get}
 
 /* ================= 分頁 ================= */
 const VIEWS=['home','geo','exam','myth','cube'];
@@ -796,7 +815,7 @@ async function gemini({system,contents,json,temp,note,limit}){
   throw new Error(busy?'目前可用的模型都在忙碌或額度已用完，請等 1～2 分鐘再按一次。（免費額度每分鐘、每天都有上限）':'所有可用模型都沒有回應，請稍後再試。')}
 function parseJSON(t){let s=t.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');
   if(a<0||b<0)throw new Error('AI 回傳的格式不完整，請再按一次。');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('AI 回傳的格式不完整，請再按一次。')}}
-const userParts=(text,img)=>{const p=[{text}];if(img)p.push({inline_data:{mime_type:img.mime,data:img.data}});return p};
+const userParts=(text,files)=>{const p=[{text}];(files||[]).forEach(f=>{if(f.text!=null)p.push({text:'【附件：'+f.name+'】\n'+f.text.slice(0,60000)});else p.push({inline_data:{mime_type:f.mime,data:f.data}})});return p};
 
 /* ================= Markdown ================= */
 const mdSvgs=[];
@@ -843,12 +862,12 @@ $('#geoQ').value=read('geo-q')||'';
 $('#geoQ').addEventListener('input',()=>store('geo-q',$('#geoQ').value));
 async function geoRun(fix){
   if(needKey())return;const q=$('#geoQ').value.trim();
-  if(!fix&&!q&&!geo.img())return setStatus($('#geoS'),'err','請先輸入題目，或附上題目圖片。');
+  if(!fix&&!q&&!geo.img())return setStatus($('#geoS'),'err','請輸入題目文字，或上傳題目檔案（圖片、PDF、文字檔）。');
   if(fix&&!$('#geoFixT').value.trim())return toast('請先寫下要調整的地方');
   const btns=[$('#geoGo'),$('#geoFixGo')];btns.forEach(b=>b.disabled=true);
   const stop=timerStatus($('#geoS'),fix?'正在依意見重新繪製':'正在計算座標並繪圖');
   try{
-    if(!fix)geo.hist=[{role:'user',parts:userParts('【老師輸入的題目】\n'+(q||'（請依附圖辨識題目）'),geo.img())}];
+    if(!fix)geo.hist=[{role:'user',parts:userParts(q?'【老師輸入的題目】\n'+q+(geo.img()?'\n（另附檔案，請一併參考）':''):'【老師沒有輸入文字】請先辨識附件中的題目內容（題幹文字、數值、圖形條件），再依規範作圖。若附件有多題，請畫第一個需要配圖的題目，並在 tips 第一點說明你畫的是哪一題。',geo.img())}];
     else geo.hist.push({role:'user',parts:[{text:'請依下列意見修改，並重新輸出完整 JSON（svg、ggb、tips）：\n'+$('#geoFixT').value.trim()}]});
     const {text}=await gemini({system:$('#p-geo').textContent,contents:geo.hist,json:true,temp:0.3,note:stop.label});
     const o=parseJSON(text);const sv=cleanSvg(o.svg);if(!sv)throw new Error('AI 產生的 SVG 格式有誤，請再按一次。');
@@ -881,24 +900,24 @@ document.querySelectorAll('#exObjEx .ex').forEach(b=>b.addEventListener('click',
 (function(){try{const s=JSON.parse(read('exam-form')||'null');if(s){$('#exG').value=s.g||'';$('#exObj').value=s.o||'';(s.t||[]).forEach(x=>{const r=document.querySelector('.trow[data-i="'+x[0]+'"]');if(r){r.querySelector('input[type=checkbox]').checked=true;r.querySelector('.num').value=x[1]}})}
   else document.querySelector('.trow[data-i="0"] input[type=checkbox]').checked=true}catch(e){}exTotal()})();
 function exSpec(){const t=[];document.querySelectorAll('.trow').forEach(r=>{if(r.querySelector('input[type=checkbox]').checked){const n=Math.max(0,+r.querySelector('.num').value||0);if(n)t.push([+r.dataset.i,n])}});return {g:$('#exG').value,o:$('#exObj').value.trim(),t}}
-function exCheck(quiet){const s=exSpec(),box=$('#exMiss');const miss=[];if(!s.g)miss.push('【年級】');if(!s.o)miss.push('【評量目標或學習內容】');if(!s.t.length)miss.push('【題型與題數】');
+function exCheck(quiet){const s=exSpec(),box=$('#exMiss');const miss=[];if(!s.g)miss.push('【年級】');if(!s.o&&!exFiles())miss.push('【評量目標或學習內容】（或上傳參考檔案）');if(!s.t.length)miss.push('【題型與題數】');
   if(quiet&&!box.classList.contains('on'))return miss.length===0;
   if(!miss.length){box.classList.remove('on');return true}
-  const got=[];if(s.g)got.push('年級：'+s.g);if(s.o)got.push('評量目標：'+s.o);if(s.t.length)got.push('題型：'+s.t.map(x=>TYPES[x[0]]+' '+x[1]+' 題').join('、'));
+  const got=[];if(s.g)got.push('年級：'+s.g);if(s.o)got.push('評量目標：'+s.o);if(exFiles())got.push('參考檔案 '+exFiles().length+' 個');if(s.t.length)got.push('題型：'+s.t.map(x=>TYPES[x[0]]+' '+x[1]+' 題').join('、'));
   box.innerHTML=(got.length?'目前已收到 '+esc(got.join('；'))+'。<br>':'')+'還需要請您補充 <strong>'+miss.join('、')+'</strong>，補齊後我就馬上開始命題。';box.classList.add('on');return false}
 ['#exG','#exObj'].forEach(s=>$(s).addEventListener('input',()=>exCheck(true)));$('#exTypes').addEventListener('change',()=>exCheck(true));
-const exam={data:null,figs:[]};
+const exam={data:null,figs:[]};const exFiles=picker('ex');$('#exThumb').addEventListener('click',()=>setTimeout(()=>exCheck(true),0));$('#exImg').addEventListener('change',()=>setTimeout(()=>exCheck(true),300));
 function figSvg(f){if(!f)return null;if(f.kind==='cubes'&&Array.isArray(f.matrix)){const m=f.matrix.filter(Array.isArray).slice(0,8).map(r=>r.slice(0,8).map(v=>Math.min(9,Math.max(0,parseInt(v,10)||0))));if(!m.length)return null;const B=Math.max(...m.map(r=>r.length));return cube.svgFor(m.map(r=>Array.from({length:B},(_,j)=>r[j]||0)))}
   if(f.kind==='svg')return cleanSvg(f.svg);return null}
 $('#exGo').addEventListener('click',async()=>{
   if(!exCheck(false))return;if(needKey())return;
   const s=exSpec();store('exam-form',JSON.stringify(s));
   const types=s.t.map(x=>TYPES[x[0]]+' '+x[1]+' 題'+(TYPES[x[0]]==='題組題'?'（每題含 '+(+$('#exSub').value||3)+' 子題）':'')).join('、');
-  const user='【詢問年級】'+s.g+'\n【評量目標或學習內容】'+s.o+'\n【題型與題數】'+types+'（共 '+s.t.reduce((a,x)=>a+x[1],0)+' 題）'+($('#exX').value.trim()?'\n【其他要求】'+$('#exX').value.trim():'');
+  const fs=exFiles();const user='【詢問年級】'+s.g+'\n【評量目標或學習內容】'+(s.o||'（未填寫，請依附件內容判斷單元與評量目標）')+(fs?'\n【參考檔案】'+fs.map(f=>f.name).join('、')+'：請依檔案的單元範圍、數字範圍與題目風格命題，不要直接照抄原題':'')+'\n【題型與題數】'+types+'（共 '+s.t.reduce((a,x)=>a+x[1],0)+' 題）'+($('#exX').value.trim()?'\n【其他要求】'+$('#exX').value.trim():'');
   $('#exGo').disabled=true;const stop=timerStatus($('#exS'),'正在命題與驗算答案');
-  try{const {text,cut}=await gemini({system:$('#p-exam').textContent,contents:[{role:'user',parts:[{text:user}]}],json:true,temp:0.5,limit:150,note:stop.label});
+  try{const {text,cut}=await gemini({system:$('#p-exam').textContent,contents:[{role:'user',parts:userParts(user,fs)}],json:true,temp:0.5,limit:150,note:stop.label});
     const d=parseJSON(text);if(!Array.isArray(d.items)||!d.items.length)throw new Error('AI 沒有產生題目，請再按一次。');
-    d.grade=s.g;d.topic=s.o;exam.data=d;exam.figs=d.items.map(it=>figSvg(it.figure));
+    d.grade=s.g;d.topic=s.o||(d.title||'').replace(s.g,'').replace(/數學評量卷|評量卷|試卷/g,'').trim()||'數學評量';exam.data=d;exam.figs=d.items.map(it=>figSvg(it.figure));
     renderExam();['#exDocx','#exCopy'].forEach(x=>$(x).disabled=false);
     setStatus($('#exS'),'okc','完成（'+stop()+' 秒），共 '+d.items.length+' 題。'+(cut?'內容可能被截斷，題數較多時建議分兩次命題。':'請檢查題目與答案後下載 Word。'))}
   catch(err){stop();setStatus($('#exS'),'err',err.message)}finally{$('#exGo').disabled=false}});
@@ -983,7 +1002,7 @@ $('#myGo').addEventListener('click',async()=>{
   const g=$('#myG').value,t=$('#myT').value.trim(),ind=$('#myI').value.trim(),img=myth.img();
   if(!t&&!ind&&!img)return setStatus($('#myS'),'err','請至少輸入主題、學習內容指標，或上傳一張圖片。');
   if(needKey())return;
-  const user='年級：'+(g||'未提供')+'，主題：'+(t||'未提供')+'，學習內容指標：'+(ind||'未提供')+(img?'\n（老師上傳了一張圖片，請先完成圖片辨識）':'');
+  const user='年級：'+(g||'未提供')+'，主題：'+(t||'未提供')+'，學習內容指標：'+(ind||'未提供')+(img?'\n（老師上傳了 '+img.length+' 個檔案：'+img.map(f=>f.name).join('、')+'，請先完成「圖片辨識結果」）':'');
   myth.hist=[{role:'user',parts:userParts(user,img)}];
   $('#myGo').disabled=true;const stop=timerStatus($('#myS'),img?'正在辨識圖片並設計教案':'正在分析迷思並設計教案');
   try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7,limit:120,note:stop.label});
@@ -1102,8 +1121,29 @@ const cube=(()=>{
   $('#cV').addEventListener('click',()=>{const s=sheet();code('三視圖 SVG 程式碼',s);copy(s,'已複製三視圖 SVG')});
   $('#cDlV').addEventListener('click',()=>pngDownload(sheet(),'三視圖.png'));
   try{const m=JSON.parse(read('cube-matrix')||'null');if(Array.isArray(m)&&m.length&&m.every(Array.isArray))apply(m.map(r=>r.map(v=>+v||0)));else{grid();render()}}catch(e){grid();render()}
-  return {render,svgFor};
+  function reset(){st.A=3;st.B=3;st.h=[[3,2,1],[2,1,1],[1,1,0]];$('#cA').value=3;$('#cB').value=3;store('cube-matrix',null);
+    st.mode='oblique';document.querySelector('input[name=cmode][value=oblique]').checked=true;['oblique','iso','ortho','persp'].forEach(m=>$('#cc-'+m).hidden=m!=='oblique');
+    $('#cReset').click();st.views=false;$('#cViews').classList.remove('on');$('#c3v').textContent='三視圖';$('#c3v').setAttribute('aria-expanded','false');$('#cCode').classList.remove('on');grid();render()}
+  return {render,svgFor,reset};
 })();
+
+/* ================= 清除，重新開始 ================= */
+const blank={};['geoPrev','geoTips','exPrev','myOut'].forEach(id=>blank[id]=$('#'+id).innerHTML);
+const RESET={
+  geo(){$('#geoQ').value='';store('geo-q',null);geo.img.clear();geo.hist=[];geo.res=null;$('#geoFixT').value='';$('#geoFix').hidden=true;
+    $('#geoPrev').innerHTML=blank.geoPrev;$('#geoTips').innerHTML=blank.geoTips;$('#geoSvgCode').textContent='（尚未產生）';$('#geoGgb').textContent='（尚未產生）';
+    ['#geoCopySvg','#geoDlSvg','#geoDlPng','#geoCopyGgb','#geoCopyLines'].forEach(x=>$(x).disabled=true);setStatus($('#geoS'));$('#geoQ').focus()},
+  exam(){$('#exG').value='';$('#exObj').value='';$('#exX').value='';exFiles.clear();store('exam-form',null);
+    document.querySelectorAll('.trow').forEach(r=>{const i=+r.dataset.i;r.querySelector('input[type=checkbox]').checked=i===0;r.querySelector('.num').value=i===0?4:i===2?3:2});
+    if($('#exSub'))$('#exSub').value=3;exTotal();$('#exMiss').classList.remove('on');exam.data=null;exam.figs=[];$('#exPrev').innerHTML=blank.exPrev;
+    ['#exDocx','#exCopy'].forEach(x=>$(x).disabled=true);setStatus($('#exS'));$('#exG').focus()},
+  myth(){$('#myG').value='';$('#myT').value='';$('#myI').value='';$('#myFixT').value='';myth.img.clear();myth.hist=[];myth.text='';myth.html='';
+    $('#myOut').innerHTML=blank.myOut;$('#myNext').hidden=true;$('#myWebCard').hidden=true;$('#myFrame').srcdoc='';
+    ['#myCopy','#myMd','#myDoc'].forEach(x=>$(x).disabled=true);setStatus($('#myS'));setStatus($('#myS2'));$('#myT').focus()},
+  cube(){cube.reset()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='確定清除？再按一次';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('sure');b.textContent='清除，重新開始'},3500);return}
+  clearTimeout(b._t);b.classList.remove('sure');b.textContent='清除，重新開始';stopAI();RESET[b.dataset.reset]();window.scrollTo(0,0);toast('已清除，可以重新開始')});
 
 /* ================= 啟動 ================= */
 show(location.hash.slice(1)||'home');
