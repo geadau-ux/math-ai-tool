@@ -565,7 +565,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <div id="cc-persp" hidden>
           <div class="sl"><label for="peAz">左右轉</label><input id="peAz" type="range" min="-180" max="180" step="1" value="30"><output id="peAzo">30°</output></div>
           <div class="sl"><label for="peEl">由高往下</label><input id="peEl" type="range" min="0" max="89" step="1" value="25"><output id="peElo">25°</output></div>
-          <div class="sl"><label for="peD">站多遠</label><input id="peD" type="range" min="1.6" max="8" step="0.1" value="3"><output id="peDo">3.0</output></div>
+          <div class="sl"><label for="peD">站多遠</label><input id="peD" type="range" min="1.6" max="10" step="0.1" value="3"><output id="peDo">3.0</output></div>
         </div></div>
       </div>
             </div>
@@ -1169,13 +1169,17 @@ const cube=(()=>{
     const ctr=[g.B/2,maxH(g)/2,g.A/2],cc=b=>[b.x+.5,b.y+.5,b.z+.5];
     if(m!=='persp')return {proj:p=>{const q=sub(p,ctr);return [dot(q,r)*S,-dot(q,u)*S]},vis:n=>dot(n,c)>1e-6,sort:(p,q)=>dot(cc(q),f)-dot(cc(p),f)};
     const size=Math.max(g.A,g.B,maxH(g)),D=size*g.pe.d,cam=[ctr[0]+c[0]*D,ctr[1]+c[1]*D,ctr[2]+c[2]*D],dist=b=>{const v=sub(cc(b),cam);return dot(v,v)};
-    return {proj:p=>{const v=sub(p,cam),z=Math.max(dot(v,f),0.05);return [dot(v,r)/z*S*D/1.2,-dot(v,u)/z*S*D/1.2]},vis:(n,fc)=>dot(n,sub(cam,fc))>1e-6,sort:(p,q)=>dist(q)-dist(p)}}
-  function build(g){const {list,set}=cubes(g);if(!list.length)return '';const cam=camera(g);list.sort(cam.sort);
+    return {proj:p=>{const v=sub(p,cam),z=Math.max(dot(v,f),0.05);const L=S*size*1.4*Math.pow(g.pe.d/1.6,0.6);return [dot(v,r)/z*L,-dot(v,u)/z*L]},vis:(n,fc)=>dot(n,sub(cam,fc))>1e-6,sort:(p,q)=>dist(q)-dist(p)}}
+  function build(g,tight){const {list,set}=cubes(g);if(!list.length)return '';const cam=camera(g);list.sort(cam.sort);
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const polys=[];
     for(const b of list)for(const F of FACES){if(set.has((b.x+F.n[0])+','+(b.y+F.n[1])+','+(b.z+F.n[2])))continue;
       const fc=[b.x+.5+F.n[0]*.5,b.y+.5+F.n[1]*.5,b.z+.5+F.n[2]*.5];if(!cam.vis(F.n,fc))continue;
       const pts=F.v.map(v=>cam.proj([b.x+v[0],b.y+v[1],b.z+v[2]]));for(const p of pts){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}
       polys.push('<polygon points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="'+fillOf(F.n)+'"/>')}
+    if(g.mode==='persp'&&!tight){/* 畫面上用固定鏡頭：站越遠圖越小，走越近圖越大 */
+      const rc=camera(Object.assign({},g,{pe:Object.assign({},g.pe,{d:1.6})})),H=maxH(g);let a0=1e9,b0=1e9,a1=-1e9,b1=-1e9;
+      for(const x of [0,g.B])for(const y of [0,H])for(const z of [0,g.A]){const p=rc.proj([x,y,z]);a0=Math.min(a0,p[0]);b0=Math.min(b0,p[1]);a1=Math.max(a1,p[0]);b1=Math.max(b1,p[1])}
+      const cx=(x0+x1)/2,cy=(y0+y1)/2,hw=Math.max(x1-x0,a1-a0)/2,hh=Math.max(y1-y0,b1-b0)/2;x0=cx-hw;x1=cx+hw;y0=cy-hh;y1=cy+hh}
     const pad=6,vx=(x0-pad).toFixed(1),vy=(y0-pad).toFixed(1),w=(x1-x0+2*pad).toFixed(1),h=(y1-y0+2*pad).toFixed(1);
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vx+' '+vy+' '+w+' '+h+'" width="'+Math.round(w)+'" height="'+Math.round(h)+'">\n<rect x="'+vx+'" y="'+vy+'" width="'+w+'" height="'+h+'" fill="#FFFFFF"/>\n<g stroke="#000000" stroke-width="2" stroke-linejoin="round">\n'+polys.join('\n')+'\n</g>\n</svg>'}
   const svgFor=h=>build({A:h.length,B:h[0].length,h,mode:'oblique',ob:{ang:45,k:OBK}});
@@ -1219,8 +1223,8 @@ const cube=(()=>{
   $('#cZero').addEventListener('click',()=>{st.h=st.h.map(r=>r.map(()=>0));grid();render()});
   $('#cApply').addEventListener('click',()=>{if(apply(parse($('#cTxt').value)))toast('已套用矩陣')});
   document.querySelectorAll('input[name=cmode]').forEach(r=>r.addEventListener('change',()=>{st.mode=r.value;['oblique','iso','ortho','persp'].forEach(m=>$('#cc-'+m).hidden=m!==st.mode);render()}));
-  const bind=(id,o,k,fmt)=>{const el=$('#'+id),out=$('#'+id+'o');el.addEventListener('input',()=>{o[k]=+el.value;out.textContent=fmt(+el.value);render()})};
-  const deg=v=>v+'°';bind('obA',st.ob,'ang',deg);bind('obK',st.ob,'k',v=>v.toFixed(2));bind('orAz',st.or,'az',deg);bind('orEl',st.or,'el',deg);bind('peAz',st.pe,'az',deg);bind('peEl',st.pe,'el',deg);bind('peD',st.pe,'d',v=>v.toFixed(1));
+  const bind=(id,g,k,fmt)=>{const el=$('#'+id),out=$('#'+id+'o');el.addEventListener('input',()=>{st[g][k]=+el.value;out.textContent=fmt(+el.value);render()})};
+  const deg=v=>v+'°';bind('obA','ob','ang',deg);bind('obK','ob','k',v=>v.toFixed(2));bind('orAz','or','az',deg);bind('orEl','or','el',deg);bind('peAz','pe','az',deg);bind('peEl','pe','el',deg);bind('peD','pe','d',v=>v.toFixed(1));
   $('#isoL').addEventListener('click',()=>{st.iso=(st.iso+3)%4;render()});$('#isoR').addEventListener('click',()=>{st.iso=(st.iso+1)%4;render()});
   const setSl=(id,v,t)=>{$('#'+id).value=v;$('#'+id+'o').textContent=t};
   /* 快速視角（用生活化的說法） */
@@ -1258,9 +1262,9 @@ const cube=(()=>{
   ['pointerup','pointercancel'].forEach(t=>fig.addEventListener(t,()=>drag=null));
   $('#c3v').addEventListener('click',()=>{st.views=!st.views;$('#cViews').classList.toggle('on',st.views);$('#c3v').setAttribute('aria-expanded',st.views);$('#c3v').textContent=st.views?'收起三視圖':'三視圖';render()});
   const need=()=>{if(!total()){toast('沒有積木可匯出');return true}return false};
-  $('#cSvg').addEventListener('click',()=>{if(need())return;const s=build(st);code('立體圖 SVG 程式碼',s,'可直接存成 .svg；放進 Word 建議用「下載 PNG」。');copy(s,'已複製 SVG 程式碼')});
-  $('#cDlSvg').addEventListener('click',()=>{if(!need())download(new Blob([build(st)],{type:'image/svg+xml'}),'積木立體圖.svg')});
-  $('#cDlPng').addEventListener('click',()=>{if(!need())pngDownload(build(st),'積木立體圖.png')});
+  $('#cSvg').addEventListener('click',()=>{if(need())return;const s=build(st,true);code('立體圖 SVG 程式碼',s,'可直接存成 .svg；放進 Word 建議用「下載 PNG」。');copy(s,'已複製 SVG 程式碼')});
+  $('#cDlSvg').addEventListener('click',()=>{if(!need())download(new Blob([build(st,true)],{type:'image/svg+xml'}),'積木立體圖.svg')});
+  $('#cDlPng').addEventListener('click',()=>{if(!need())pngDownload(build(st,true),'積木立體圖.png')});
   $('#cGgbCopy').addEventListener('click',()=>{if(!need())copy(ggbOneLine(ggb()),'已複製！到 GeoGebra 3D 輸入列貼上，按一次 Enter')});
   $('#cGgb').addEventListener('click',()=>{if(!need())code('GeoGebra 3D 指令',ggb(),'這是逐行內容，方便檢查。要一次執行請按「複製 GGB 指令（一次貼上）」，到 GeoGebra 3D 輸入列貼上後按 Enter。座標：x 向右、y 向後、z 向上。')});
   $('#cCodeCopy').addEventListener('click',()=>copy($('#cCodeC').textContent));
