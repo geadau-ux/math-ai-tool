@@ -87,6 +87,15 @@ textarea:focus,.txt:focus,select:focus,.num:focus,.cell:focus{outline:3px solid 
 .drop input{display:none}
 .thumb{display:none;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:14px}
 .thumb.on{display:flex}
+.fx-how{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px;line-height:1.7}
+.fx-how u{text-decoration-color:var(--amber);text-decoration-thickness:3px;text-underline-offset:3px}
+.fx-box{display:grid;gap:8px}
+.fx-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fx-t{flex:0 0 100%;font-size:13.5px;font-weight:700;color:var(--mute)}
+.fx{min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px dashed var(--teal2);background:var(--panel);color:var(--ink);cursor:pointer;font-size:14px;text-align:start}
+.fx:hover{background:var(--soft)}
+.rules{margin:4px 0 0;padding-inline-start:1.2em;font-size:14.5px;line-height:1.7;color:var(--ink)}
+.rules li{margin-bottom:6px}.rules b{color:var(--teal2)}
 .fchip{display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 6px;border:1.5px solid var(--teal2);border-radius:10px;background:var(--soft);max-width:100%}
 .fchip img{width:44px;height:44px;object-fit:cover;border-radius:6px}
 .fchip b{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:6px;background:var(--teal);color:#fff;font-size:13px;padding:0 6px}
@@ -402,17 +411,28 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <div class="status" id="geoS" aria-live="polite"></div>
       </div>
       <div class="card" id="geoFix" hidden>
-        <h2><span class="n">2</span>需要調整嗎？</h2>
-        <label class="f"><span>告訴 AI 要改哪裡</span><input id="geoFixT" class="txt" placeholder="例如：把 D 點標在 AB 下方；加上 AC 的長度標示"></label>
-        <button class="btn" id="geoFixGo" type="button" style="margin-top:10px">依意見重新繪製</button>
+        <h2><span class="n">2</span>想再加東西或改一改？</h2>
+        <p class="fx-how">圖畫好之後，可以繼續用一般的話告訴 AI 您的畫圖需求：<strong>補上標示、多畫一條線、換數字、做成學生版</strong>都可以，不一定是圖畫錯了才用。<br>寫法：<strong>「哪一個東西」＋「要怎麼做」</strong>，例如「<u>BC 的長度</u> <u>改成 10 cm</u>」「<u>再加畫</u> <u>AB 的中線</u>」。一點寫一行。</p>
+        <label class="f"><span>您的畫圖需求</span><textarea id="geoFixT" style="min-height:96px" placeholder="例如：&#10;再加畫 AB 的中線 CM&#10;把 BC 改成 10 cm，其他不變&#10;做學生版：拿掉 ∠C 的度數，改成「？」"></textarea></label>
+        <button class="btn pri" id="geoFixGo" type="button" style="margin-top:10px;width:100%">依需求修改這張圖</button>
+        <p class="hint" style="margin:16px 0 4px">不知道怎麼寫？按下面的句子就會帶入輸入框，再把「＿」換成您的內容：</p>
+        <div class="fx-box">
+<div class="fx-g"><span class="fx-t">加東西上去</span><button type="button" class="fx" data-to="geoFixT" data-t="再加畫 ＿＿（例如：中線、角平分線、外接圓）">再加畫 ＿＿（例如：中線、角平分線、外接圓）</button><button type="button" class="fx" data-to="geoFixT" data-t="在 ＿＿ 上加一點 ＿，並連到 ＿">在 ＿＿ 上加一點 ＿，並連到 ＿</button><button type="button" class="fx" data-to="geoFixT" data-t="加上 ＿＿ 的長度標示：＿ cm">加上 ＿＿ 的長度標示：＿ cm</button><button type="button" class="fx" data-to="geoFixT" data-t="在 ∠＿＿＿ 畫角弧，標上 ＿°">在 ∠＿＿＿ 畫角弧，標上 ＿°</button><button type="button" class="fx" data-to="geoFixT" data-t="在 ＿ 點畫直角記號">在 ＿ 點畫直角記號</button><button type="button" class="fx" data-to="geoFixT" data-t="＿＿ 和 ＿＿ 一樣長，加上相同的斜線記號">＿＿ 和 ＿＿ 一樣長，加上相同的斜線記號</button></div>
+<div class="fx-g"><span class="fx-t">換數字、換形狀</span><button type="button" class="fx" data-to="geoFixT" data-t="把 ＿＿ 的長度改成 ＿ cm，其他不變">把 ＿＿ 的長度改成 ＿ cm，其他不變</button><button type="button" class="fx" data-to="geoFixT" data-t="改成 ＿＿ 三角形（例如：鈍角、正、等腰）">改成 ＿＿ 三角形（例如：鈍角、正、等腰）</button><button type="button" class="fx" data-to="geoFixT" data-t="依同樣條件再畫一個變化題：＿＿">依同樣條件再畫一個變化題：＿＿</button><button type="button" class="fx" data-to="geoFixT" data-t="把圖左右翻轉／旋轉 ＿°">把圖左右翻轉／旋轉 ＿°</button><button type="button" class="fx" data-to="geoFixT" data-t="比例調整：＿＿ 要是 ＿＿ 的 ＿ 倍">比例調整：＿＿ 要是 ＿＿ 的 ＿ 倍</button></div>
+<div class="fx-g"><span class="fx-t">考卷版本</span><button type="button" class="fx" data-to="geoFixT" data-t="做學生版：拿掉 ＿＿ 的數字，改成「？」">做學生版：拿掉 ＿＿ 的數字，改成「？」</button><button type="button" class="fx" data-to="geoFixT" data-t="做教師版：標出答案 ＿＿">做教師版：標出答案 ＿＿</button><button type="button" class="fx" data-to="geoFixT" data-t="把要學生求的角標成 x">把要學生求的角標成 x</button><button type="button" class="fx" data-to="geoFixT" data-t="圖形放大並置中，方便印在考卷上">圖形放大並置中，方便印在考卷上</button></div>
+<div class="fx-g"><span class="fx-t">樣式與強調</span><button type="button" class="fx" data-to="geoFixT" data-t="把 ∠＿＿＿ 用琥珀色強調">把 ∠＿＿＿ 用琥珀色強調</button><button type="button" class="fx" data-to="geoFixT" data-t="把 ＿＿ 的區域塗上淡灰色">把 ＿＿ 的區域塗上淡灰色</button><button type="button" class="fx" data-to="geoFixT" data-t="把 ＿＿ 改成虛線">把 ＿＿ 改成虛線</button><button type="button" class="fx" data-to="geoFixT" data-t="拿掉 ＿＿，畫面更簡潔">拿掉 ＿＿，畫面更簡潔</button><button type="button" class="fx" data-to="geoFixT" data-t="把頂點 ＿ 的字母移到圖形外面">把頂點 ＿ 的字母移到圖形外面</button></div>
+<div class="fx-g"><span class="fx-t">GeoGebra</span><button type="button" class="fx" data-to="geoFixT" data-t="讓 ＿ 點可以在 ＿＿ 上拖曳">讓 ＿ 點可以在 ＿＿ 上拖曳</button><button type="button" class="fx" data-to="geoFixT" data-t="加一個滑桿，可以調整 ＿＿">加一個滑桿，可以調整 ＿＿</button><button type="button" class="fx" data-to="geoFixT" data-t="GeoGebra 貼上後出現錯誤：＿＿">GeoGebra 貼上後出現錯誤：＿＿</button></div>
+        </div>
       </div>
       <div class="card">
-        <h2 style="font-size:16px">繪圖規範（已自動套用）</h2>
-        <ul class="tips hint" style="font-size:14px">
-          <li>只畫題目提到的頂點、長度、角度與條件，不自行加輔助線或格線。</li>
-          <li>白底黑線（2px）；題目指定的輔助線、高、中線用黑色虛線。</li>
-          <li>長度標在線段外側的標示線上；垂直、高、直角會畫直角記號。</li>
-          <li>GeoGebra 隱藏座標軸與格線；複製時自動整理成一行，貼上按一次 Enter 就能執行。</li>
+        <h2 style="font-size:16px">AI 畫圖時會自動遵守的規則</h2>
+        <ul class="rules">
+          <li><b>題目沒說的不畫</b>：題目沒提到高，就不會畫高；也不會加格線、座標或多餘的數字。</li>
+          <li><b>線條</b>：圖形外框用黑色實線；題目要求的高、中線、角平分線、延長線用黑色虛線。</li>
+          <li><b>長度</b>：數字寫在線段外側的標示線上（像 ├─ 6 cm ─┤），不會壓在邊上。</li>
+          <li><b>直角</b>：題目說「垂直」「高」或「直角」時，角落會畫一個小正方形記號。</li>
+          <li><b>相等與角度</b>：一樣長的邊畫相同的小斜線（／或／／）；題目給的角畫圓弧並寫上度數。</li>
+          <li><b>GeoGebra</b>：會隱藏座標軸和格線；按「複製 GGB 指令（一次貼上）」，貼到 GeoGebra 的輸入列按 Enter 就畫好。</li>
         </ul>
       </div>
     </div>
@@ -520,7 +540,13 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <div class="box warm" id="myNext" hidden>
           <h3>下一步要做什麼？</h3>
           <p style="margin:0 0 10px">以上是為您規劃的認知衝突教案與視覺輔助圖形。請問您希望<strong>針對教案內容進行修改調整</strong>，或是<strong>直接生成單頁滿版互動式網頁</strong>呢？</p>
-          <textarea id="myFixT" style="min-height:80px" placeholder="想修改的地方寫在這裡，例如：第一階段改用分披薩的情境；鞏固挑戰題增加一題"></textarea>
+          <p class="fx-how" style="margin-top:0">不一定是哪裡不好才修改：想換情境、加題目、調整難度都可以。用一句話寫出 <strong>「哪個部分」＋「要怎麼做」</strong>，一點寫一行。也可以按下面的句子帶入，再把「＿」換成您的內容：</p>
+          <div class="fx-box">
+<div class="fx-g"><span class="fx-t">情境與內容</span><button type="button" class="fx" data-to="myFixT" data-t="第一階段改用 ＿＿ 的生活情境">第一階段改用 ＿＿ 的生活情境</button><button type="button" class="fx" data-to="myFixT" data-t="改成適合 ＿＿ 年級的數字範圍">改成適合 ＿＿ 年級的數字範圍</button><button type="button" class="fx" data-to="myFixT" data-t="錯誤認知再多分析一種：學生常把 ＿＿ 當成 ＿＿">錯誤認知再多分析一種：學生常把 ＿＿ 當成 ＿＿</button></div>
+<div class="fx-g"><span class="fx-t">題目與提問</span><button type="button" class="fx" data-to="myFixT" data-t="鞏固挑戰題增加 ＿ 題，難度提高一點">鞏固挑戰題增加 ＿ 題，難度提高一點</button><button type="button" class="fx" data-to="myFixT" data-t="教師引導提問再多 ＿ 個，說法更口語">教師引導提問再多 ＿ 個，說法更口語</button><button type="button" class="fx" data-to="myFixT" data-t="每個階段標上建議時間，全部共 ＿ 分鐘">每個階段標上建議時間，全部共 ＿ 分鐘</button></div>
+<div class="fx-g"><span class="fx-t">圖形與互動</span><button type="button" class="fx" data-to="myFixT" data-t="視覺輔助圖形改畫 ＿＿（例如數線、分數條、面積圖）">視覺輔助圖形改畫 ＿＿（例如數線、分數條、面積圖）</button><button type="button" class="fx" data-to="myFixT" data-t="互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）">互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）</button></div>
+          </div>
+          <textarea id="myFixT" style="min-height:96px;margin-top:10px" placeholder="例如：&#10;第一階段改用分披薩的情境&#10;鞏固挑戰題增加 2 題"></textarea>
           <div class="row" style="margin-top:10px"><button class="btn" id="myFix" type="button">依意見修改教案</button><button class="btn warm" id="myWeb" type="button">直接生成互動式網頁</button></div>
           <div class="status" id="myS2" aria-live="polite"></div>
         </div>
@@ -996,6 +1022,13 @@ function ggbOneLine(src){const Q='"',lines=ggbLines(src).split('\n').filter(Bool
   const enc=l=>Q+l.split(Q).join(Q+' + UnicodeToLetter(34) + '+Q)+Q;
   return 'Execute({'+lines.map(enc).join(', ')+'})'}
 
+/* 送出前檢查：範例句裡的「＿」還沒換掉時，先提醒並選取 */
+function blankLeft(id){const ta=$('#'+id),i=ta.value.indexOf('＿');if(i<0)return false;let j=i;while(ta.value[j]==='＿')j++;
+  ta.focus();ta.setSelectionRange(i,j);toast('還有空格「＿」沒有填，已幫您選取，直接輸入就能替換');return true}
+/* 修改範例：按一下帶入句子，並自動選取第一個「＿」 */
+document.addEventListener('click',e=>{const b=e.target.closest('.fx');if(!b)return;const ta=$('#'+b.dataset.to);
+  const v=ta.value.replace(/\s+$/,'');ta.value=(v?v+'\n':'')+b.dataset.t.replace(/（例如：[^）]*）/g,'');ta.focus();
+  const i=ta.value.indexOf('＿',v.length);if(i>=0){let j=i;while(ta.value[j]==='＿')j++;ta.setSelectionRange(i,j)}});
 /* ================= ① 幾何繪圖助手 ================= */
 const geo={hist:[],res:null,img:picker('geo')};
 document.querySelectorAll('#geoEx .ex').forEach(b=>b.addEventListener('click',()=>{$('#geoQ').value=b.dataset.t;$('#geoQ').focus()}));
@@ -1005,11 +1038,12 @@ async function geoRun(fix){
   if(needKey())return;const q=$('#geoQ').value.trim();
   if(!fix&&!q&&!geo.img())return setStatus($('#geoS'),'err','請輸入題目文字，或上傳題目檔案（圖片、PDF、文字檔）。');
   if(fix&&!$('#geoFixT').value.trim())return toast('請先寫下要調整的地方');
+  if(fix&&blankLeft('geoFixT'))return;
   const btns=[$('#geoGo'),$('#geoFixGo')];btns.forEach(b=>b.disabled=true);
-  const stop=timerStatus($('#geoS'),fix?'正在依意見重新繪製':'正在計算座標並繪圖');
+  const stop=timerStatus($('#geoS'),fix?'正在依您的需求修改圖形':'正在計算座標並繪圖');
   try{
     if(!fix)geo.hist=[{role:'user',parts:userParts(q?'【老師輸入的題目】\n'+q+(geo.img()?'\n（另附檔案，請一併參考）':''):'【老師沒有輸入文字】請先辨識附件中的題目內容（題幹文字、數值、圖形條件），再依規範作圖。若附件有多題，請畫第一個需要配圖的題目，並在 tips 第一點說明你畫的是哪一題。',geo.img())}];
-    else geo.hist.push({role:'user',parts:[{text:'請依下列意見修改，並重新輸出完整 JSON（svg、ggb、tips）：\n'+$('#geoFixT').value.trim()}]});
+    else geo.hist.push({role:'user',parts:[{text:'老師對目前這張圖有新的畫圖需求（可能是補上標示、增加元素、更換數字或形狀、做成學生版／教師版、改變樣式，不一定是原圖畫錯）。請以目前的圖為基礎完成下列需求，其餘部分保持不變；新增的東西同樣遵守繪圖規範。完成後重新輸出完整 JSON（svg、ggb、tips），tips 第一點說明這次改了什麼：\n'+$('#geoFixT').value.trim()}]});
     const {text}=await gemini({system:$('#p-geo').textContent,contents:geo.hist,json:true,temp:0.3,note:stop.label});
     const o=parseJSON(text);const sv=cleanSvg(o.svg);if(!sv)throw new Error('AI 產生的 SVG 格式有誤，請再按一次。');
     if(viewable('geo').length&&$('#float').hidden)openFloat('geo',0);
@@ -1019,7 +1053,7 @@ async function geoRun(fix){
     $('#geoTips').innerHTML=geo.res.tips.map(t=>'<li>'+esc(t)+'</li>').join('')||'<li class="hint">（無）</li>';
     ['#geoCopySvg','#geoDlSvg','#geoDlPng','#geoCopyGgb','#geoCopyLines'].forEach(s=>$(s).disabled=false);
     $('#geoFix').hidden=false;if(fix)$('#geoFixT').value='';
-    setStatus($('#geoS'),'okc','完成（'+stop()+' 秒）。請檢查圖形是否符合題意，需要的話可在下方提出調整。')}
+    setStatus($('#geoS'),'okc','完成（'+stop()+' 秒）。請檢查圖形是否符合題意；還想加東西或換數字，可以在「想再加東西或改一改？」輸入需求。')}
   catch(err){stop();if(fix)geo.hist.pop();setStatus($('#geoS'),'err',err.message)}
   finally{btns.forEach(b=>b.disabled=false)}}
 $('#geoGo').addEventListener('click',()=>geoRun(false));
@@ -1162,7 +1196,7 @@ $('#myGo').addEventListener('click',async()=>{
     myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myWebCard').hidden=true;
     setStatus($('#myS'),'okc','完成（'+stop()+' 秒）。請看教案內容，最下方可以選擇修改或生成互動網頁。')}
   catch(err){stop();setStatus($('#myS'),'err',err.message)}finally{$('#myGo').disabled=false}});
-$('#myFix').addEventListener('click',async()=>{const f=$('#myFixT').value.trim();if(!f)return toast('請先在框內寫下想修改的地方');if(needKey())return;
+$('#myFix').addEventListener('click',async()=>{const f=$('#myFixT').value.trim();if(!f)return toast('請先在框內寫下想修改的地方');if(blankLeft('myFixT'))return;if(needKey())return;
   myth.hist.push({role:'user',parts:[{text:'請依下列意見修改教案，並完整輸出修改後的整份教案（保持相同的標題結構；若圖形條件改變，請同步更新視覺輔助圖形）：\n'+f}]});
   const bs=[$('#myFix'),$('#myWeb')];bs.forEach(b=>b.disabled=true);const stop=timerStatus($('#myS2'),'正在修改教案');
   try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7,limit:120,note:stop.label});myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myFixT').value='';
