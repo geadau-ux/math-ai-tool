@@ -149,17 +149,59 @@ ol.tips,ul.tips{margin:6px 0 0;padding-inline-start:1.3em}
 .tcard p{margin:0 0 8px;font-size:15px;color:var(--mute)}
 .tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--warm);color:var(--amber2);margin:2px 4px 2px 0}
 .go{color:var(--teal2);font-weight:700;font-size:15px}
+/* 區塊分色：輸入（白底＋左色條）、結果（淡色底＋上色條）、說明（淡黃便利貼） */
+.card.inp{border-inline-start:5px solid var(--tc,var(--teal))}
+.card.res{background:color-mix(in srgb,var(--tcs,var(--soft)) 60%,var(--panel));border-top:5px solid var(--tc,var(--teal))}
+.card.res .figbar{background:var(--tcs,var(--soft))}
+.card.res.r-ggb{--tc:#3D4AA8;--tcs:light-dark(#E9ECFB,#1B2148);--teal:#3D4AA8;--teal2:light-dark(#3D4AA8,#9DAAF2)}
+.card.res.r-tip{--tc:#C9961A;--tcs:light-dark(#FFF6DD,#2C2613);--teal2:light-dark(#8A5A00,#F7CF4F)}
+.card.res.r-ggb h3,.card.res.r-tip h3{color:var(--teal2)}
+.card.res pre{background:var(--panel)}
+.card.note{background:light-dark(#FFFAEA,#2A2412);border-color:light-dark(#EFDFA6,#4A3F1E);border-inline-start:6px solid #E8B21E}
+.card.note h2{color:light-dark(#7A5200,#F7CF4F)}
+/* 步驟分色：① 橘、② 玫瑰、③ 天藍（四個工具一致） */
+.card.inp.s1,.ctrl.s1{--sc:#C96A0A;--sb:light-dark(#FFF5EA,#2A1C0E)}
+.card.inp.s2,.ctrl.s2{--sc:#C2417A;--sb:light-dark(#FDF0F6,#2D1525)}
+.card.inp.s3,.ctrl.s3{--sc:#1F84C4;--sb:light-dark(#EDF6FD,#0E2232)}
+.card.inp.s1,.card.inp.s2,.card.inp.s3{background:var(--sb);border-color:color-mix(in srgb,var(--sc) 30%,transparent);border-inline-start:6px solid var(--sc)}
+.card.inp[class*=" s"]>h2,.ctrl[class*=" s"] .clab{color:light-dark(color-mix(in srgb,var(--sc) 78%,#000),color-mix(in srgb,var(--sc) 55%,#fff))}
+.card.inp[class*=" s"]>h2 .n,.ctrl[class*=" s"] .clab .n{background:var(--sc)}
+.ctrl[class*=" s"]{background:var(--sb)}
+.card.inp .fx-how{background:var(--panel)}
+.figcard .tools{background:light-dark(#F5F6FA,#141832)}
+/* 每個工具的代表色：首頁卡片與工具頁一致 */
+.tcard[data-go=geo],#v-geo{--tc:#0B7A7C;--tcl:light-dark(#0B7A7C,#56CFD1);--tcs:light-dark(#E2F4F4,#0F2B2C);--tc2:#F2A93B}
+.tcard[data-go=exam],#v-exam{--tc:#2F5BD3;--tcl:light-dark(#2F5BD3,#8AA8F6);--tcs:light-dark(#E7EEFF,#17234A);--tc2:#F2A93B}
+.tcard[data-go=myth],#v-myth{--tc:#6D3FC0;--tcl:light-dark(#6D3FC0,#BBA0F2);--tcs:light-dark(#F1EAFE,#25193F);--tc2:#E8B21E}
+.tcard[data-go=cube],#v-cube{--tc:#2B7D4F;--tcl:light-dark(#2B7D4F,#74CF99);--tcs:light-dark(#E4F4EA,#132A1D);--tc2:#E8B21E}
+#v-geo,#v-exam,#v-myth,#v-cube{--teal:var(--tc);--teal2:var(--tcl);--soft:var(--tcs)}
+.tcard{border-inline-start:6px solid var(--tc)}
+.tcard:hover{border-color:var(--tc)}
+.tcard .pic{background:var(--tcs);color:var(--tcl)}
+.tcard h3{color:var(--tcl)}
+.tcard .tag{background:var(--tcs);color:var(--tcl);font-weight:500}
+.tcard .go{color:var(--tcl)}
+.vtitle h1{color:var(--tcl,var(--ink))}
+nav button[data-go=geo][aria-current=page]{color:light-dark(#0B7A7C,#56CFD1);box-shadow:inset 0 4px 0 #0B7A7C}
+nav button[data-go=exam][aria-current=page]{color:light-dark(#2F5BD3,#8AA8F6);box-shadow:inset 0 4px 0 #2F5BD3}
+nav button[data-go=myth][aria-current=page]{color:light-dark(#6D3FC0,#BBA0F2);box-shadow:inset 0 4px 0 #6D3FC0}
+nav button[data-go=cube][aria-current=page]{color:light-dark(#2B7D4F,#74CF99);box-shadow:inset 0 4px 0 #2B7D4F}
+nav button[data-go]:not([data-go=home])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:7px;vertical-align:1px}
+nav button[data-go=geo]::before{background:#3FC1C3}nav button[data-go=exam]::before{background:#7C9CF2}nav button[data-go=myth]::before{background:#B28CF0}nav button[data-go=cube]::before{background:#6CCB92}
+
 /* geometry */
 .gprev{display:grid;place-items:center;padding:18px;min-height:340px}
 .gprev img{width:100%;max-width:640px;height:auto}
 /* exam */
-.types{display:grid;gap:6px;margin-top:4px}
-.trow{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px;align-items:center;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px;align-items:start}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:3px 4px 3px 8px;border:1.5px solid var(--line);border-radius:10px;min-height:44px}
 .trow.on{border-color:var(--teal2);background:var(--soft)}
-.trow label{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:500}
+.trow label{display:flex;gap:7px;align-items:center;cursor:pointer;font-weight:500;font-size:15px;white-space:nowrap}
 .trow input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
-.trow .num{width:84px}
-.trow .sub{grid-column:1/-1;display:none;font-size:14px;gap:8px;align-items:center}
+.trow .num{width:52px;min-height:34px;padding:2px 4px}
+.trow:not(.on) .num{opacity:.45}
+.trow .sub{grid-column:1/-1;display:none;font-size:13.5px;gap:6px;align-items:center;padding-bottom:3px}
+.trow .sub .num{width:46px}
 .trow.on .sub{display:flex}
 .num{min-height:40px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);font-size:16px;text-align:center;width:72px}
 .exdoc{padding:clamp(18px,3vw,36px);font-size:16px;line-height:1.75}
@@ -289,7 +331,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gT">
   <div class="gbox">
     <h2 id="gT">歡迎使用數學教學 AI 工具箱</h2>
-    <p class="hint" style="font-size:15.5px;margin:0">「幾何繪圖」「數學命題」「迷思教學」會用 <strong>您自己的 Google Gemini API 金鑰</strong> 產生內容。「積木立體圖」不需要金鑰。</p>
+    <p class="hint" style="font-size:15.5px;margin:0">「幾何繪圖助手」「數學命題 2.0」「數學迷思教學」會用 <strong>您自己的 Google Gemini API 金鑰</strong> 產生內容。「積木立體圖」不需要金鑰。</p>
     <p style="margin:16px 0 0;font-weight:700">還沒有金鑰嗎？只要三步驟，免費申請：</p>
     <ol class="gsteps">
       <li><span>開啟 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio 金鑰頁面</a>（aistudio.google.com/apikey），用 Google 帳號登入。</span></li>
@@ -302,7 +344,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <input id="gKey" class="txt" type="password" placeholder="貼上 AIza… 開頭的金鑰" spellcheck="false">
         <button type="button" class="btn" id="gShow">顯示</button>
       </div>
-      <label class="ck"><input type="checkbox" id="gRem"> 記住在這台電腦，下次不用再輸入（共用電腦請不要勾選）</label>
+      <label class="ck"><input type="checkbox" id="gRem"> 記住在這部電腦，下次不用再輸入（共用電腦請不要勾選）</label>
       <label for="model" style="display:block;font-weight:700;margin-top:14px">型號</label><select id="model" class="msel" style="margin-top:5px"><option value="">驗證金鑰後自動載入</option></select><p class="hint" style="margin-top:4px">建議用「自動選擇」：某個型號忙碌或額度用完時，會自動換下一個。</p>
       <p id="gMsg" class="status" aria-live="polite"></p>
       <div class="row" style="justify-content:space-between">
@@ -310,7 +352,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <button type="button" class="skip" id="gSkip">先略過，只用積木立體圖</button>
       </div>
     </form>
-    <p class="hint">金鑰只保存在您的瀏覽器，並且只直接傳送到 Google 的 API，不會傳到其他地方。隨時可以點右上角的「API 金鑰／型號」按鈕更換金鑰或型號。</p>
+    <p class="hint">金鑰只儲存在您的瀏覽器，並且只直接傳送到 Google 的 API，不會傳到其他地方。隨時可以點右上角的「API 金鑰／型號」按鈕更換金鑰或型號。</p>
   </div>
 </div>
 
@@ -367,17 +409,17 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   </div>
   <div class="cards">
     <button class="tcard" data-go="geo" type="button">
-      <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="24" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M12 42 L50 42 L31 7" fill="none" stroke="#111" stroke-width="2.2"/><path d="M12 42 L31 7" stroke="#2B379F" stroke-width="2.4"/></svg></span>
+      <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="24" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M12 42 L50 42 L31 7" fill="none" stroke="#111" stroke-width="2.2"/><path d="M12 42 L31 7" stroke="currentColor" stroke-width="2.4"/></svg></span>
       <span><h3>幾何繪圖助手</h3><p>貼上題幹，產出考卷用 SVG 圖與可拖曳的 GeoGebra 指令。</p>
       <span class="tag">三角形全等</span><span class="tag">相似形</span><span class="tag">圓形性質</span><span class="tag">面積</span><br><span class="go">開始畫圖 →</span></span>
     </button>
     <button class="tcard" data-go="exam" type="button">
-      <span class="pic"><svg width="56" height="62" viewBox="0 0 56 62" aria-hidden="true"><rect x="4" y="3" width="48" height="56" rx="5" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M13 17h30M13 27h30M13 37h20" stroke="#2B379F" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="47" r="7" fill="#E8B21E"/></svg></span>
+      <span class="pic"><svg width="56" height="62" viewBox="0 0 56 62" aria-hidden="true"><rect x="4" y="3" width="48" height="56" rx="5" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M13 17h30M13 27h30M13 37h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="47" r="7" fill="var(--tc2)"/></svg></span>
       <span><h3>數學命題 2.0</h3><p>輸入年級、評量目標、題型題數，產出含精確附圖與詳解的 Word 試卷。</p>
       <span class="tag">國小一～國中九</span><span class="tag">NAEP 標籤</span><span class="tag">.docx</span><br><span class="go">開始命題 →</span></span>
     </button>
     <button class="tcard" data-go="myth" type="button">
-      <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><path d="M31 6a17 17 0 0 0-10 31v7h20v-7A17 17 0 0 0 31 6z" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M23 51h16M25 57h12" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><path d="M24 22l14 10M38 22L24 32" stroke="#E8B21E" stroke-width="3" stroke-linecap="round"/></svg></span>
+      <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><path d="M31 6a17 17 0 0 0-10 31v7h20v-7A17 17 0 0 0 31 6z" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M23 51h16M25 57h12" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><path d="M24 22l14 10M38 22L24 32" stroke="var(--tc2)" stroke-width="3" stroke-linecap="round"/></svg></span>
       <span><h3>數學迷思教學</h3><p>診斷常見迷思，設計「知錯、能改、鞏固」教案，再一鍵生成互動教學網頁。</p>
       <span class="tag">可上傳學生作答</span><span class="tag">認知衝突</span><span class="tag">互動網頁</span><br><span class="go">開始設計 →</span></span>
     </button>
@@ -394,7 +436,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   <div class="vtitle"><h1>幾何繪圖助手</h1><p>把題幹變成考卷配圖與 GeoGebra 動態作圖</p><button class="btn reset" type="button" data-reset="geo">清除，重新開始</button></div>
   <div class="two">
     <div>
-      <div class="card">
+      <div class="card inp">
         <h2><span class="n">1</span>輸入題目</h2>
         <label class="f"><span>題幹或幾何描述 <span class="req">文字或檔案擇一</span></span>
           <textarea id="geoQ" placeholder="例如：△ABC 中，∠C＝90°，AC＝6 cm，BC＝8 cm，畫出斜邊 AB 上的高 CD。"></textarea></label>
@@ -410,7 +452,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <button class="btn pri big" id="geoGo" type="button" style="margin-top:14px">產生圖形與 GeoGebra 指令</button>
         <div class="status" id="geoS" aria-live="polite"></div>
       </div>
-      <div class="card" id="geoFix" hidden>
+      <div class="card inp" id="geoFix" hidden>
         <h2><span class="n">2</span>想再加東西或改一改？</h2>
         <p class="fx-how">圖畫好之後，可以繼續用一般的話告訴 AI 您的畫圖需求：<strong>補上標示、多畫一條線、換數字、做成學生版</strong>都可以，不一定是圖畫錯了才用。<br>寫法：<strong>「哪一個東西」＋「要怎麼做」</strong>，例如「<u>BC 的長度</u> <u>改成 10 cm</u>」「<u>再加畫</u> <u>AB 的中線</u>」。一點寫一行。</p>
         <label class="f"><span>您的畫圖需求</span><textarea id="geoFixT" style="min-height:96px" placeholder="例如：&#10;再加畫 AB 的中線 CM&#10;把 BC 改成 10 cm，其他不變&#10;做學生版：拿掉 ∠C 的度數，改成「？」"></textarea></label>
@@ -424,7 +466,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 <div class="fx-g"><span class="fx-t">GeoGebra</span><button type="button" class="fx" data-to="geoFixT" data-t="讓 ＿ 點可以在 ＿＿ 上拖曳">讓 ＿ 點可以在 ＿＿ 上拖曳</button><button type="button" class="fx" data-to="geoFixT" data-t="加一個滑桿，可以調整 ＿＿">加一個滑桿，可以調整 ＿＿</button><button type="button" class="fx" data-to="geoFixT" data-t="GeoGebra 貼上後出現錯誤：＿＿">GeoGebra 貼上後出現錯誤：＿＿</button></div>
         </div>
       </div>
-      <div class="card">
+      <div class="card note">
         <h2 style="font-size:16px">AI 畫圖時會自動遵守的規則</h2>
         <ul class="rules">
           <li><b>題目沒說的不畫</b>：題目沒提到高，就不會畫高；也不會加格線、座標或多餘的數字。</li>
@@ -445,13 +487,13 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         </div>
         <details style="padding:0 16px 14px"><summary>查看 SVG 程式碼</summary><pre><code id="geoSvgCode">（尚未產生）</code></pre></details>
       </div>
-      <div class="card res">
+      <div class="card res r-ggb">
         <h3 style="margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:17px">二、GeoGebra 動態作圖指令
           <span class="row"><button class="btn pri" id="geoCopyGgb" type="button" disabled>複製 GGB 指令（一次貼上）</button><button class="btn" id="geoCopyLines" type="button" disabled>複製逐行版</button><a class="btn" href="https://www.geogebra.org/classic" target="_blank" rel="noopener">開啟 GeoGebra</a></span></h3>
         <pre><code id="geoGgb">（尚未產生）</code></pre>
         <p class="hint"><strong>用法：</strong>按「複製 GGB 指令（一次貼上）」→ 開啟 GeoGebra → 在左側「輸入」列貼上 → 按一次 Enter，全部指令會依序執行。上方是逐行內容，方便檢查或一行一行修改；圓上的點可以拖曳觀察。</p>
       </div>
-      <div class="card res">
+      <div class="card res r-tip">
         <h3 style="margin:0 0 6px;font-size:17px">三、教學提示與參數微調說明</h3>
         <ul class="tips" id="geoTips"><li class="hint">產生後會在這裡說明圖中處理了哪些幾何條件。</li></ul>
       </div>
@@ -464,11 +506,11 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   <div class="vtitle"><h1>數學命題 2.0</h1><p>依 108 課綱出題，產出試題區＋詳解區的 Word 試卷</p><button class="btn reset" type="button" data-reset="exam">清除，重新開始</button></div>
   <div class="two">
     <div>
-      <div class="card">
+      <div class="card inp">
         <h2><span class="n">1</span>年級 <span class="req" style="font-size:13px">必填</span></h2>
         <select id="exG" aria-label="年級"></select>
       </div>
-      <div class="card">
+      <div class="card inp">
         <h2><span class="n">2</span>評量目標或學習內容 <span class="req" style="font-size:13px">文字或檔案擇一</span></h2>
         <input id="exObj" class="txt" placeholder="例如：分數的加減、比例、面積、一元一次方程式">
         <div class="row" style="margin-top:8px" id="exObjEx">
@@ -477,7 +519,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <label class="drop" id="exDrop"><strong>或上傳參考檔案</strong><br>課本頁面、講義、舊考卷（圖片、PDF、文字檔）<br>有上傳檔案時，評量目標可以不填<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="exImg"></label>
         <div class="thumb" id="exThumb"></div>
       </div>
-      <div class="card">
+      <div class="card inp">
         <h2><span class="n">3</span>題型與題數 <span class="req" style="font-size:13px">至少一種</span></h2>
         <div class="types" id="exTypes"></div>
         <p class="hint">共 <strong id="exTotal">0</strong> 題</p>
@@ -490,7 +532,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
     <div>
       <div class="card res" style="padding:0;overflow:hidden">
         <div class="figbar"><strong>試卷預覽</strong>
-          <div class="row"><button class="btn" type="button" data-cmp="ex" hidden>對照參考檔</button><button class="btn pri" id="exDocx" type="button" disabled>下載 Word (.docx)</button><button class="btn" id="exCopy" type="button" disabled>複製文字</button></div></div>
+          <div class="row"><button class="btn" type="button" data-cmp="ex" hidden>對照參考檔</button><button class="btn pri" id="exDocx" type="button" disabled>下載 Word（.docx）</button><button class="btn" id="exCopy" type="button" disabled>複製文字</button></div></div>
         <div id="exPrev" class="paper" style="border:0;border-radius:0">
           <div class="empty" style="color:#56635E"><svg width="70" height="84" viewBox="0 0 70 84" aria-hidden="true"><rect x="4" y="4" width="62" height="76" rx="6" fill="none" stroke="#A3AAC8" stroke-width="2.5" stroke-dasharray="6,5"/></svg><div><strong style="color:#111">試卷會出現在這裡</strong>填好年級、評量目標、題型與題數後，按「開始命題」。<br>第一部分是試題區，換頁後是詳解區。</div></div>
         </div>
@@ -504,7 +546,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   <div class="vtitle"><h1>數學迷思教學</h1><p>知錯 → 能改 → 鞏固，設計認知衝突教案與互動網頁</p><button class="btn reset" type="button" data-reset="myth">清除，重新開始</button></div>
   <div class="two">
     <div>
-      <div class="card">
+      <div class="card inp">
         <h2><span class="n">1</span>告訴我教學內容</h2>
         <p class="hint" style="margin-top:0">主題、學習內容指標或檔案，至少提供一項；資訊不完整時，AI 會依 108 課綱做合理假設。</p>
         <label class="f"><span>年級</span><select id="myG"></select></label>
@@ -522,7 +564,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <button class="btn pri big" id="myGo" type="button" style="margin-top:14px">產生教案與視覺輔助圖形</button>
         <div class="status" id="myS" aria-live="polite"></div>
       </div>
-      <div class="card">
+      <div class="card note">
         <h2 style="font-size:16px">流程說明</h2>
         <ol class="tips hint" style="font-size:14px">
           <li><strong>第一輪</strong>：產出完整教案文字（單元資訊、迷思分析、四階段教學設計）與視覺輔助圖形。</li>
@@ -533,13 +575,13 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
     <div>
       <div class="card res">
         <div class="row" style="justify-content:space-between"><strong style="font-size:17px">教案內容</strong>
-          <div class="row"><button class="btn warm" type="button" data-cmp="my" hidden>對照原圖</button><button class="btn" id="myCopy" type="button" disabled>複製文字</button><button class="btn" id="myMd" type="button" disabled>下載 .md</button><button class="btn" id="myDoc" type="button" disabled>下載 Word (.docx)</button></div></div>
+          <div class="row"><button class="btn warm" type="button" data-cmp="my" hidden>對照原圖</button><button class="btn" id="myCopy" type="button" disabled>複製文字</button><button class="btn" id="myMd" type="button" disabled>下載 .md</button><button class="btn" id="myDoc" type="button" disabled>下載 Word（.docx）</button></div></div>
         <div id="myOut" class="md" style="margin-top:12px">
           <div class="empty"><svg width="70" height="84" viewBox="0 0 62 62" aria-hidden="true"><path d="M31 6a17 17 0 0 0-10 31v7h20v-7A17 17 0 0 0 31 6z" fill="none" stroke="#A3AAC8" stroke-width="2.4" stroke-dasharray="5,4"/></svg><div><strong>教案會出現在這裡</strong>填好教學內容後，按「產生教案與視覺輔助圖形」。</div></div>
         </div>
         <div class="box warm" id="myNext" hidden>
           <h3>下一步要做什麼？</h3>
-          <p style="margin:0 0 10px">以上是為您規劃的認知衝突教案與視覺輔助圖形。請問您希望<strong>針對教案內容進行修改調整</strong>，或是<strong>直接生成單頁滿版互動式網頁</strong>呢？</p>
+          <p style="margin:0 0 10px">以上是為您規劃的認知衝突教案與視覺輔助圖形。請問您希望<strong>針對教案內容進行修改調整</strong>，或是<strong>直接生成單頁滿版互動網頁</strong>呢？</p>
           <p class="fx-how" style="margin-top:0">不一定是哪裡不好才修改：想換情境、加題目、調整難度都可以。用一句話寫出 <strong>「哪個部分」＋「要怎麼做」</strong>，一點寫一行。也可以按下面的句子帶入，再把「＿」換成您的內容：</p>
           <div class="fx-box">
 <div class="fx-g"><span class="fx-t">情境與內容</span><button type="button" class="fx" data-to="myFixT" data-t="第一階段改用 ＿＿ 的生活情境">第一階段改用 ＿＿ 的生活情境</button><button type="button" class="fx" data-to="myFixT" data-t="改成適合 ＿＿ 年級的數字範圍">改成適合 ＿＿ 年級的數字範圍</button><button type="button" class="fx" data-to="myFixT" data-t="錯誤認知再多分析一種：學生常把 ＿＿ 當成 ＿＿">錯誤認知再多分析一種：學生常把 ＿＿ 當成 ＿＿</button></div>
@@ -547,14 +589,14 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 <div class="fx-g"><span class="fx-t">圖形與互動</span><button type="button" class="fx" data-to="myFixT" data-t="視覺輔助圖形改畫 ＿＿（例如數線、分數條、面積圖）">視覺輔助圖形改畫 ＿＿（例如數線、分數條、面積圖）</button><button type="button" class="fx" data-to="myFixT" data-t="互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）">互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）</button></div>
           </div>
           <textarea id="myFixT" style="min-height:96px;margin-top:10px" placeholder="例如：&#10;第一階段改用分披薩的情境&#10;鞏固挑戰題增加 2 題"></textarea>
-          <div class="row" style="margin-top:10px"><button class="btn" id="myFix" type="button">依意見修改教案</button><button class="btn warm" id="myWeb" type="button">直接生成互動式網頁</button></div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="myFix" type="button">依意見修改教案</button><button class="btn warm" id="myWeb" type="button">直接生成互動網頁</button></div>
           <div class="status" id="myS2" aria-live="polite"></div>
         </div>
       </div>
       <div class="card res" id="myWebCard" hidden>
         <div class="row" style="justify-content:space-between"><strong style="font-size:17px">互動教學網頁</strong>
           <div class="row"><button class="btn pri" id="myWebOpen" type="button">新視窗全螢幕開啟</button><button class="btn" id="myWebDl" type="button">下載 HTML</button><button class="btn" id="myWebCopy" type="button">複製程式碼</button></div></div>
-        <p class="hint">下方是預覽；上課投影建議用「新視窗全螢幕開啟」。不滿意可以在上方寫修改意見後再按一次「直接生成互動式網頁」。</p>
+        <p class="hint">下方是預覽；上課投影建議用「新視窗全螢幕開啟」。不滿意可以在上方寫修改意見後再按一次「直接生成互動網頁」。</p>
         <iframe id="myFrame" class="webframe" sandbox="allow-scripts allow-modals allow-popups" title="互動教學網頁預覽"></iframe>
       </div>
     </div>
@@ -566,8 +608,8 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   <div class="vtitle"><h1>積木立體圖</h1><p>白色單位積木堆疊圖、三視圖與多種觀看角度（不需金鑰）</p><button class="btn reset" type="button" data-reset="cube">清除，重新開始</button></div>
   <div class="two">
     <div>
-      <div class="card">
-        <h2><span class="n">1</span>積木底面 (A)×(B)</h2>
+      <div class="card inp">
+        <h2><span class="n">1</span>積木底面 A × B</h2>
         <div class="row">
           <input id="cA" class="num" type="number" min="1" max="8" value="3" inputmode="numeric" aria-label="排數 A" style="width:72px;min-height:44px;font-size:18px">
           <span style="font-size:20px">×</span>
@@ -578,7 +620,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <div class="shapes" id="cShapes"><span class="plab">預設圖形：</span></div>
         <button class="btn warm" id="cRand" type="button" style="margin-top:10px;width:100%">隨機產生一個積木圖（大小、高度都隨機）</button>
       </div>
-      <div class="card">
+      <div class="card inp">
         <h2><span class="n">2</span>每格疊幾個</h2>
         <p class="hint" style="margin-top:0">把矩陣想成從上往下看的底面：上方是後排、下方是最前排。輸入 0～9。</p>
         <div class="mxwrap"><span class="mxlab">後</span><div class="grid" id="cMx"></div><span class="mxlab">前（面向觀看者）</span></div>
@@ -592,7 +634,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
       <div class="figbar"><span class="stat">積木共 <strong id="cCnt">0</strong> 個</span><span class="hint" style="margin:0" id="cHint"></span></div>
       <div class="cview">
         <div id="cFig"></div>
-      <div class="ctrl">
+      <div class="ctrl s3">
         <div class="ctop"><span class="clab"><span class="n">3</span>畫法與觀看角度</span>
           <div class="seg" role="radiogroup" aria-label="投影方式">
           <label><input type="radio" name="cmode" value="oblique" checked>考卷畫法</label>
@@ -1036,7 +1078,7 @@ $('#geoQ').addEventListener('input',()=>store('geo-q',$('#geoQ').value));
 async function geoRun(fix){
   if(needKey())return;const q=$('#geoQ').value.trim();
   if(!fix&&!q&&!geo.img())return setStatus($('#geoS'),'err','請輸入題目文字，或上傳題目檔案（圖片、PDF、文字檔）。');
-  if(fix&&!$('#geoFixT').value.trim())return toast('請先寫下要調整的地方');
+  if(fix&&!$('#geoFixT').value.trim())return toast('請先寫下您的畫圖需求');
   if(fix&&blankLeft('geoFixT'))return;
   const btns=[$('#geoGo'),$('#geoFixGo')];btns.forEach(b=>b.disabled=true);
   const stop=timerStatus($('#geoS'),fix?'正在依您的需求修改圖形':'正在計算座標並繪圖');
@@ -1070,7 +1112,7 @@ const TYPES=['單選題','是非題','填充題','配合題','計算題','應用
 $('#exTypes').innerHTML=TYPES.map((t,i)=>'<div class="trow" data-i="'+i+'"><label><input type="checkbox" data-t="'+t+'">'+t+'</label><input class="num" type="number" min="1" max="20" value="'+(i===0?4:i===2?3:2)+'" aria-label="'+t+'題數">'+
   (t==='題組題'?'<div class="sub">每題含 <input class="num" type="number" min="2" max="6" value="3" aria-label="每題子題數" id="exSub"> 子題</div>':'')+'</div>').join('');
 function exTotal(){let n=0;document.querySelectorAll('.trow').forEach(r=>{const on=r.querySelector('input[type=checkbox]').checked;r.classList.toggle('on',on);if(on)n+=Math.max(0,+r.querySelector('.num').value||0)});$('#exTotal').textContent=n;return n}
-$('#exTypes').addEventListener('input',exTotal);
+$('#exTypes').addEventListener('input',e=>{if(e.target.classList.contains('num')&&e.target.id!=='exSub'){const cb=e.target.closest('.trow').querySelector('input[type=checkbox]');if(!cb.checked)cb.checked=true}exTotal()});
 document.querySelectorAll('#exObjEx .ex').forEach(b=>b.addEventListener('click',()=>{$('#exObj').value=b.textContent;exCheck(true)}));
 (function(){try{const s=JSON.parse(read('exam-form')||'null');if(s){$('#exG').value=s.g||'';$('#exObj').value=s.o||'';(s.t||[]).forEach(x=>{const r=document.querySelector('.trow[data-i="'+x[0]+'"]');if(r){r.querySelector('input[type=checkbox]').checked=true;r.querySelector('.num').value=x[1]}})}
   else document.querySelector('.trow[data-i="0"] input[type=checkbox]').checked=true}catch(e){}exTotal()})();
@@ -1186,11 +1228,11 @@ function sectionize(el){const kids=[...el.childNodes];el.innerHTML='';let sec=nu
 function mythShow(){mdSvgs.length=0;$('#myOut').innerHTML=md(myth.text);sectionize($('#myOut'));math($('#myOut'));['#myCopy','#myMd','#myDoc'].forEach(s=>$(s).disabled=false);$('#myNext').hidden=false}
 $('#myGo').addEventListener('click',async()=>{
   const g=$('#myG').value,t=$('#myT').value.trim(),ind=$('#myI').value.trim(),img=myth.img();
-  if(!t&&!ind&&!img)return setStatus($('#myS'),'err','請至少輸入主題、學習內容指標，或上傳一張圖片。');
+  if(!t&&!ind&&!img)return setStatus($('#myS'),'err','請至少輸入主題、學習內容指標，或上傳一個檔案。');
   if(needKey())return;
   const user='年級：'+(g||'未提供')+'，主題：'+(t||'未提供')+'，學習內容指標：'+(ind||'未提供')+(img?'\n（老師上傳了 '+img.length+' 個檔案：'+img.map(f=>f.name).join('、')+'，請先完成「圖片辨識結果」）':'');
   myth.hist=[{role:'user',parts:userParts(user,img)}];
-  $('#myGo').disabled=true;const stop=timerStatus($('#myS'),img?'正在辨識圖片並設計教案':'正在分析迷思並設計教案');
+  $('#myGo').disabled=true;const stop=timerStatus($('#myS'),img?'正在辨識上傳的檔案並設計教案':'正在分析迷思並設計教案');
   try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7,limit:120,note:stop.label});
     myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myWebCard').hidden=true;
     setStatus($('#myS'),'okc','完成（'+stop()+' 秒）。請看教案內容，最下方可以選擇修改或生成互動網頁。')}
@@ -1199,7 +1241,7 @@ $('#myFix').addEventListener('click',async()=>{const f=$('#myFixT').value.trim()
   myth.hist.push({role:'user',parts:[{text:'請依下列意見修改教案，並完整輸出修改後的整份教案（保持相同的標題結構；若圖形條件改變，請同步更新視覺輔助圖形）：\n'+f}]});
   const bs=[$('#myFix'),$('#myWeb')];bs.forEach(b=>b.disabled=true);const stop=timerStatus($('#myS2'),'正在修改教案');
   try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7,limit:120,note:stop.label});myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myFixT').value='';
-    setStatus($('#myS2'),'okc','已修改完成（'+stop()+' 秒）。還需要繼續修改，或是直接生成互動式網頁？');$('#myOut').scrollIntoView({behavior:'smooth',block:'start'})}
+    setStatus($('#myS2'),'okc','已修改完成（'+stop()+' 秒）。還需要繼續修改，或是直接生成互動網頁？');$('#myOut').scrollIntoView({behavior:'smooth',block:'start'})}
   catch(err){stop();myth.hist.pop();setStatus($('#myS2'),'err',err.message)}finally{bs.forEach(b=>b.disabled=false)}});
 $('#myWeb').addEventListener('click',async()=>{if(!myth.text)return;if(needKey())return;
   const extra=$('#myFixT').value.trim();const bs=[$('#myFix'),$('#myWeb')];bs.forEach(b=>b.disabled=true);
@@ -1405,6 +1447,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');i
   clearTimeout(b._t);b.classList.remove('sure');b.textContent='清除，重新開始';stopAI();RESET[b.dataset.reset]();window.scrollTo(0,0);toast('已清除，可以重新開始')});
 
 /* ================= 啟動 ================= */
+document.querySelectorAll('.card.inp').forEach(c=>{const n=c.querySelector(':scope>h2 .n');if(n)c.classList.add('s'+n.textContent.trim())});
+
 show(location.hash.slice(1)||'home');
 const savedKey=read('gemini-key');
 if(savedKey){$('#gKey').value=savedKey;$('#gRem').checked=true;setStatus($('#gMsg'),'busy','正在用已記住的金鑰連線…');
