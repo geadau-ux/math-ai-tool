@@ -17,7 +17,7 @@
    COLOUR and TYPE: 深青 #2B379F 為主、琥珀 #E8B21E 強調、白紙；Noto Sans TC
    LAYOUT: 頂部品牌列＋工具分頁；首頁四張工具卡；工具頁左側步驟、右側結果 */
 :root{color-scheme:light dark;
---bg:light-dark(#ECEEF6,#0E1124);--panel:light-dark(#FFFFFF,#171B34);--ink:light-dark(#141833,#E8EAF6);
+--bg:light-dark(#E3E7F2,#0B0E1E);--panel:light-dark(#FFFFFF,#171B34);--ink:light-dark(#141833,#E8EAF6);
 --mute:light-dark(#575E7E,#A3A9C8);--line:light-dark(#D5D9EA,#2D345C);--teal:#2B379F;--teal2:light-dark(#2B379F,#9DB0FF);
 --amber:#F7CF4F;--amber2:light-dark(#8A5A00,#F7CF4F);--soft:light-dark(#E7EBFF,#1D2450);--warm:light-dark(#FFF7D9,#2D2712)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -59,7 +59,9 @@ nav button:hover:not([aria-current=page]){background:rgba(255,255,255,.12)}
 .vtitle p{margin:0;color:var(--mute);font-size:15px}
 .vtitle{align-items:center}.reset{margin-inline-start:auto;border-color:#E3B52A;color:var(--amber2)}.reset.sure{background:var(--amber);border-color:#E3B52A;color:#2B2100}
 .two{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:20px;align-items:start}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(20,24,51,.06),0 4px 14px rgba(20,24,51,.06)}
+.card.res{border-top:5px solid var(--teal)}
+.card.res.figcard{border-top-width:5px}
 .card+.card{margin-top:16px}
 h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:10px;line-height:1.3}
 h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-size:14px;flex:none}
@@ -154,8 +156,12 @@ ol.tips,ul.tips{margin:6px 0 0;padding-inline-start:1.3em}
 .exdoc{padding:clamp(18px,3vw,36px);font-size:16px;line-height:1.75}
 .exdoc h2{display:block;text-align:center;font-size:22px;margin:0 0 4px}
 .exdoc .meta{text-align:center;margin:0 0 4px}
-.exdoc .part{font-size:18px;font-weight:900;border-bottom:2px solid #111;padding-bottom:4px;margin:26px 0 12px}
-.exdoc .q{margin:0 0 22px;break-inside:avoid}
+.exdoc .part{font-size:18px;font-weight:900;margin:28px 0 14px;padding:8px 14px;border-radius:8px;background:#2B379F;color:#fff}
+.exdoc .part.p2{background:#8A5A00}
+.exdoc .q{margin:0 0 14px;padding:12px 14px;border:1px solid #DDE1EF;border-radius:10px;break-inside:avoid}
+.exdoc .q.sol{background:#FBF8EF;border-color:#EBDDB5}
+.exdoc .q.sum{background:#F3F5FB}
+.exdoc .qh{color:#2B379F}
 .exdoc .qh{font-weight:700}
 .exdoc .fig{text-align:center;margin:10px 0}
 .exdoc .fig img{width:min(340px,100%);height:auto}
@@ -166,9 +172,19 @@ ol.tips,ul.tips{margin:6px 0 0;padding-inline-start:1.3em}
 .missing.on{display:block}
 /* myth */
 .md{font-size:16px;line-height:1.75}
-.md h2{font-size:21px;margin:24px 0 8px;display:block;padding-bottom:4px;border-bottom:2px solid var(--line)}
-.md h2:first-child{margin-top:0}
-.md h3{font-size:18px;margin:18px 0 6px;color:var(--teal2)}
+.md h2{font-size:20px;margin:0 0 8px;display:block}
+.md h3{font-size:17px;margin:0 0 6px}
+.sec{--c:#8A93B8;background:light-dark(#F3F5FA,#191E37);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-inline-start:6px solid var(--c);border-radius:14px;padding:14px 16px 8px;margin:0 0 16px}
+.sec>h2{color:light-dark(color-mix(in srgb,var(--c) 75%,#000),color-mix(in srgb,var(--c) 60%,#fff))}
+.sec.s-info{--c:#2B379F;background:light-dark(#EEF1FF,#1A2150)}
+.sec.s-myth{--c:#D14343;background:light-dark(#FFF1F1,#311A1E)}
+.sec.s-design{--c:#C9961A;background:light-dark(#FFF8E3,#2C2613)}
+.sec.s-vis{--c:#2E9E5B;background:light-dark(#EEF9F2,#13291D)}
+.stage{--k:#2B379F;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--k);border-radius:10px;padding:10px 14px 4px;margin:10px 0 12px}
+.stage>h3{color:var(--k);display:flex;align-items:center;gap:8px}
+.stage>h3::before{content:attr(data-n);display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--k);color:#fff;font-size:13px}
+.stage.k1{--k:#D14343}.stage.k3{--k:#2E9E5B}
+.stage.k2{--k:light-dark(#2B6CD1,#5B8FE6)}.stage.k4{--k:light-dark(#7B4BC4,#9A72E0)}
 .md h4,.md h5{font-size:16px;margin:14px 0 4px}
 .md ul,.md ol{padding-inline-start:1.4em}
 .md table{border-collapse:collapse;margin:8px 0}.md td,.md th{border:1px solid var(--line);padding:6px 10px}
@@ -253,6 +269,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 .tsw button,.kpill,.badge{white-space:nowrap}
 @media(max-width:960px){.two,.hero{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.kline{display:none}.hsub{display:none}.hbar{padding-top:12px}.logo{width:54px;border-radius:12px}.brand{gap:10px}.brand b{font-size:22px;letter-spacing:.02em}.badge{font-size:13px;padding:3px 10px}.hright{width:100%}.tsw button{min-height:36px;padding:2px 10px;font-size:14px}.kpill{min-height:42px;padding:4px 14px;font-size:15px;margin-inline-start:auto}}
+@media(max-width:600px){.sec{padding:12px 10px 6px;border-inline-start-width:5px}.stage{padding:8px 10px 2px}.md ul,.md ol{padding-inline-start:1.1em}.exdoc .q{padding:10px}}
 @media(max-width:600px){.tcard{grid-template-columns:64px minmax(0,1fr)}.tcard .pic{width:64px;height:64px}.vrow{grid-template-columns:minmax(0,1fr)}.cell{width:40px;height:40px;font-size:17px}.msel{max-width:180px}}
 @media(prefers-reduced-motion:reduce){.tcard,#toast{transition:none}.tcard:hover{transform:none}}
 </style>
@@ -400,7 +417,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
       </div>
     </div>
     <div>
-      <div class="card" style="padding:0;overflow:hidden">
+      <div class="card res" style="padding:0;overflow:hidden">
         <div class="figbar"><strong>一、幾何圖形預覽與 SVG</strong>
           <div class="row"><button class="btn warm" type="button" data-cmp="geo" hidden>對照原圖</button><button class="btn" id="geoCopySvg" type="button" disabled>複製 SVG</button><button class="btn" id="geoDlSvg" type="button" disabled>下載 SVG</button><button class="btn" id="geoDlPng" type="button" disabled>下載 PNG</button></div></div>
         <div class="gprev" id="geoPrev" style="background:#fff">
@@ -408,13 +425,13 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         </div>
         <details style="padding:0 16px 14px"><summary>查看 SVG 程式碼</summary><pre><code id="geoSvgCode">（尚未產生）</code></pre></details>
       </div>
-      <div class="card">
+      <div class="card res">
         <h3 style="margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:17px">二、GeoGebra 動態作圖指令
           <span class="row"><button class="btn pri" id="geoCopyGgb" type="button" disabled>複製 GGB 指令（一次貼上）</button><button class="btn" id="geoCopyLines" type="button" disabled>複製逐行版</button><a class="btn" href="https://www.geogebra.org/classic" target="_blank" rel="noopener">開啟 GeoGebra</a></span></h3>
         <pre><code id="geoGgb">（尚未產生）</code></pre>
         <p class="hint"><strong>用法：</strong>按「複製 GGB 指令（一次貼上）」→ 開啟 GeoGebra → 在左側「輸入」列貼上 → 按一次 Enter，全部指令會依序執行。上方是逐行內容，方便檢查或一行一行修改；圓上的點可以拖曳觀察。</p>
       </div>
-      <div class="card">
+      <div class="card res">
         <h3 style="margin:0 0 6px;font-size:17px">三、教學提示與參數微調說明</h3>
         <ul class="tips" id="geoTips"><li class="hint">產生後會在這裡說明圖中處理了哪些幾何條件。</li></ul>
       </div>
@@ -451,7 +468,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
       <div class="status" id="exS" aria-live="polite"></div>
     </div>
     <div>
-      <div class="card" style="padding:0;overflow:hidden">
+      <div class="card res" style="padding:0;overflow:hidden">
         <div class="figbar"><strong>試卷預覽</strong>
           <div class="row"><button class="btn" type="button" data-cmp="ex" hidden>對照參考檔</button><button class="btn pri" id="exDocx" type="button" disabled>下載 Word (.docx)</button><button class="btn" id="exCopy" type="button" disabled>複製文字</button></div></div>
         <div id="exPrev" class="paper" style="border:0;border-radius:0">
@@ -494,7 +511,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
       </div>
     </div>
     <div>
-      <div class="card">
+      <div class="card res">
         <div class="row" style="justify-content:space-between"><strong style="font-size:17px">教案內容</strong>
           <div class="row"><button class="btn warm" type="button" data-cmp="my" hidden>對照原圖</button><button class="btn" id="myCopy" type="button" disabled>複製文字</button><button class="btn" id="myMd" type="button" disabled>下載 .md</button><button class="btn" id="myDoc" type="button" disabled>下載 Word (.docx)</button></div></div>
         <div id="myOut" class="md" style="margin-top:12px">
@@ -508,7 +525,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
           <div class="status" id="myS2" aria-live="polite"></div>
         </div>
       </div>
-      <div class="card" id="myWebCard" hidden>
+      <div class="card res" id="myWebCard" hidden>
         <div class="row" style="justify-content:space-between"><strong style="font-size:17px">互動教學網頁</strong>
           <div class="row"><button class="btn pri" id="myWebOpen" type="button">新視窗全螢幕開啟</button><button class="btn" id="myWebDl" type="button">下載 HTML</button><button class="btn" id="myWebCopy" type="button">複製程式碼</button></div></div>
         <p class="hint">下方是預覽；上課投影建議用「新視窗全螢幕開啟」。不滿意可以在上方寫修改意見後再按一次「直接生成互動式網頁」。</p>
@@ -545,7 +562,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
           <button class="btn" id="cApply" type="button" style="margin-top:8px">套用</button></details>
       </div>
     </div>
-    <div class="card figcard">
+    <div class="card res figcard">
       <div class="figbar"><span class="stat">積木共 <strong id="cCnt">0</strong> 個</span><span class="hint" style="margin:0" id="cHint"></span></div>
       <div class="cview">
         <div id="cFig"></div>
@@ -1058,11 +1075,11 @@ function counts(){const d=exam.data,n={概念理解:0,程序知識:0,應用解�
 function renderExam(){const d=exam.data,{n,k}=counts();
   let h='<div class="exdoc"><h2>'+esc(d.title||d.grade+' '+d.topic+' 數學評量卷')+'</h2><p class="meta">'+esc(d.grade)+'｜單元：'+esc(d.topic)+'</p><p class="meta">班級：＿＿＿ 座號：＿＿＿ 姓名：＿＿＿＿＿＿</p>';
   h+='<div class="part">第一部分：試題區</div>'+d.items.map((it,i)=>'<div class="q">'+qBody(it,i)+'<div class="tagline">'+esc(tagOf(it))+'</div></div>').join('');
-  h+='<div class="part">第二部分：詳解區</div>'+d.items.map((it,i)=>{const s=it.solution||{};return '<div class="q">'+qBody(it,i).replace('【第 '+(i+1)+' 題】','【第 '+(i+1)+' 題詳解】')+'<div class="tagline">'+esc(tagOf(it))+'</div><ul class="sol">'+
+  h+='<div class="part p2">第二部分：詳解區</div>'+d.items.map((it,i)=>{const s=it.solution||{};return '<div class="q sol">'+qBody(it,i).replace('【第 '+(i+1)+' 題】','【第 '+(i+1)+' 題詳解】')+'<div class="tagline">'+esc(tagOf(it))+'</div><ul class="sol">'+
     (s.steps||[]).map((x,j)=>'<li>'+stepName(j)+esc(String(x).replace(/^步驟[一二三四五六七八九十\d]+[：:]\s*/,''))+'</li>').join('')+
     '<li>概念說明：'+esc(s.concept||'')+'</li><li>容易錯誤：'+esc(s.mistakes||'')+'</li><li><strong>答案：'+esc(s.answer||'')+'</strong></li></ul></div>'}).join('');
-  h+='<div class="q"><div class="qh">【本份試卷能力分析】</div><table><tr>'+Object.keys(n).map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>'+Object.values(n).map(x=>'<td>'+x+' 題</td>').join('')+'</tr></table></div>';
-  h+='<div class="q"><div class="qh">【難度分布】</div><table><tr>'+Object.keys(k).map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>'+Object.values(k).map(x=>'<td>'+x+' 題</td>').join('')+'</tr></table></div></div>';
+  h+='<div class="q sum"><div class="qh">【本份試卷能力分析】</div><table><tr>'+Object.keys(n).map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>'+Object.values(n).map(x=>'<td>'+x+' 題</td>').join('')+'</tr></table></div>';
+  h+='<div class="q sum"><div class="qh">【難度分布】</div><table><tr>'+Object.keys(k).map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>'+Object.values(k).map(x=>'<td>'+x+' 題</td>').join('')+'</tr></table></div></div>';
   $('#exPrev').innerHTML=h}
 function examText(){const d=exam.data,{n,k}=counts(),L=[d.title||'',d.grade+'｜單元：'+d.topic,'班級：＿＿＿ 座號：＿＿＿ 姓名：＿＿＿＿＿＿','','第一部分：試題區',''];
   const q=(it,i,lab)=>{L.push(lab);L.push(it.stem||'');if(exam.figs[i])L.push('（附圖）');(it.subs||[]).forEach(x=>L.push(x));(it.options||[]).forEach(x=>L.push(x));L.push(tagOf(it))};
@@ -1125,7 +1142,15 @@ $('#exDocx').addEventListener('click',async()=>{const d=exam.data;if(!d)return;$
 const myth={hist:[],text:'',img:picker('my'),html:''};
 ['#myG'].forEach(s=>{$(s).add(new Option('（未指定，讓 AI 判斷）',''));GRADES.concat(['高中一年級','高中二年級','高中三年級']).forEach(g=>$(s).add(new Option(g+(g.startsWith('國中')?'（國'+'一二三'[GRADES.indexOf(g)-6]+'）':g.startsWith('高中')?'（高'+'一二三'['高中一年級,高中二年級,高中三年級'.split(',').indexOf(g)]+'）':''),g)))});
 document.querySelectorAll('#myEx .ex').forEach(b=>b.addEventListener('click',()=>{$('#myG').value=b.dataset.g;$('#myT').value=b.dataset.t;$('#myI').value=''}));
-function mythShow(){mdSvgs.length=0;$('#myOut').innerHTML=md(myth.text);math($('#myOut'));['#myCopy','#myMd','#myDoc'].forEach(s=>$(s).disabled=false);$('#myNext').hidden=false}
+function sectionize(el){const kids=[...el.childNodes];el.innerHTML='';let sec=null,stg=null;
+  const kind=t=>/圖片/.test(t)?'s-img':/單元|核心概念/.test(t)?'s-info':/迷思/.test(t)?'s-myth':/認知衝突|教學設計/.test(t)?'s-design':/視覺|圖形/.test(t)?'s-vis':'s-other';
+  const stage=t=>/知錯|第一階段/.test(t)?1:/能改|第二階段/.test(t)?2:/鞏固|第三階段/.test(t)?3:/互動|第四階段/.test(t)?4:0;
+  for(const n of kids){
+    if(n.nodeName==='H2'){sec=document.createElement('section');sec.className='sec '+kind(n.textContent);el.appendChild(sec);stg=null;sec.appendChild(n);continue}
+    if(n.nodeName==='H3'){const k=stage(n.textContent);stg=document.createElement('div');stg.className='stage'+(k?' k'+k:'');n.dataset.n=k||'•';(sec||el).appendChild(stg);stg.appendChild(n);continue}
+    if(n.nodeName==='HR')continue;
+    (stg||sec||el).appendChild(n)}}
+function mythShow(){mdSvgs.length=0;$('#myOut').innerHTML=md(myth.text);sectionize($('#myOut'));math($('#myOut'));['#myCopy','#myMd','#myDoc'].forEach(s=>$(s).disabled=false);$('#myNext').hidden=false}
 $('#myGo').addEventListener('click',async()=>{
   const g=$('#myG').value,t=$('#myT').value.trim(),ind=$('#myI').value.trim(),img=myth.img();
   if(!t&&!ind&&!img)return setStatus($('#myS'),'err','請至少輸入主題、學習內容指標，或上傳一張圖片。');
