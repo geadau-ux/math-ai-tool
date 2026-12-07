@@ -513,9 +513,8 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
       <div class="card inp">
         <h2><span class="n">2</span>評量目標或學習內容 <span class="req" style="font-size:13px">文字或檔案擇一</span></h2>
         <input id="exObj" class="txt" placeholder="例如：分數的加減、比例、面積、一元一次方程式">
-        <div class="row" style="margin-top:8px" id="exObjEx">
-          <button class="ex" type="button">分數的加減</button><button class="ex" type="button">長方體和正方體的體積</button><button class="ex" type="button">比與比值</button><button class="ex" type="button">一元一次方程式</button><button class="ex" type="button">三角形的全等性質</button>
-        </div>
+        <p class="hint" id="exExLab" style="margin:8px 0 4px">常見單元（先選年級，會換成該年級的單元）：</p>
+        <div class="row" id="exObjEx"></div>
         <label class="drop" id="exDrop"><strong>或上傳參考檔案</strong><br>課本頁面、講義、舊考卷（圖片、PDF、文字檔）<br>有上傳檔案時，評量目標可以不填<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="exImg"></label>
         <div class="thumb" id="exThumb"></div>
       </div>
@@ -552,13 +551,8 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <label class="f"><span>年級</span><select id="myG"></select></label>
         <label class="f"><span>主題</span><input id="myT" class="txt" placeholder="例如：小數的大小比較"></label>
         <label class="f"><span>學習內容指標（選填）</span><input id="myI" class="txt" placeholder="例如：N-4-6"></label>
-        <div class="row" style="margin-top:10px" id="myEx">
-          <button class="ex" type="button" data-g="國小四年級" data-t="小數的大小比較（0.25 與 0.3 哪個大）">小數大小</button>
-          <button class="ex" type="button" data-g="國小五年級" data-t="異分母分數的加法（1/2＋1/3）">分數加法</button>
-          <button class="ex" type="button" data-g="國小五年級" data-t="周長與面積的關係">周長與面積</button>
-          <button class="ex" type="button" data-g="國中七年級" data-t="負數的減法與絕對值">負數運算</button>
-          <button class="ex" type="button" data-g="國中八年級" data-t="(a＋b)² 的乘法公式">乘法公式</button>
-        </div>
+        <p class="hint" id="myExLab" style="margin:10px 0 4px">常見迷思主題：</p>
+        <div class="row" id="myEx"></div>
         <label class="drop" id="myDrop"><strong>上傳檔案</strong><br>題目、課本頁面、考卷或學生作答<br>圖片、PDF、文字檔都可以，可一次多個<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="myImg"></label>
         <div class="thumb" id="myThumb"></div>
         <button class="btn pri big" id="myGo" type="button" style="margin-top:14px">產生教案與視覺輔助圖形</button>
@@ -1113,9 +1107,43 @@ $('#exTypes').innerHTML=TYPES.map((t,i)=>'<div class="trow" data-i="'+i+'"><labe
   (t==='題組題'?'<div class="sub">每題含 <input class="num" type="number" min="2" max="6" value="3" aria-label="每題子題數" id="exSub"> 子題</div>':'')+'</div>').join('');
 function exTotal(){let n=0;document.querySelectorAll('.trow').forEach(r=>{const on=r.querySelector('input[type=checkbox]').checked;r.classList.toggle('on',on);if(on)n+=Math.max(0,+r.querySelector('.num').value||0)});$('#exTotal').textContent=n;return n}
 $('#exTypes').addEventListener('input',e=>{if(e.target.classList.contains('num')&&e.target.id!=='exSub'){const cb=e.target.closest('.trow').querySelector('input[type=checkbox]');if(!cb.checked)cb.checked=true}exTotal()});
-document.querySelectorAll('#exObjEx .ex').forEach(b=>b.addEventListener('click',()=>{$('#exObj').value=b.textContent;exCheck(true)}));
+/* 依年級連動的範例（依 108 課綱各年級學習內容整理） */
+const UNITS={
+ '國小一年級':['100 以內的數','10 以內的加法和減法','20 以內的加減','長度的直接比較','認識平面圖形','認識時刻（整點、半點）'],
+ '國小二年級':['1000 以內的數','二位數的加減（進位、退位）','九九乘法','長度（公分、公尺）','認識時間（幾點幾分）','平面圖形的邊與角'],
+ '國小三年級':['10000 以內的數','三位數的加減','乘法（二位數乘以一位數）','除法與餘數','同分母分數','一位小數','認識圓','時間、重量與容量'],
+ '國小四年級':['億以內的數與概數','多位數的乘法與除法','真分數、假分數與帶分數','二位小數','角度與量角器','三角形與四邊形','長方形和正方形的周長與面積','折線圖'],
+ '國小五年級':['因數與倍數','擴分、約分與通分','異分母分數的加減','分數乘法','小數乘法','三角形、平行四邊形與梯形的面積','長方體和正方體的體積','百分率'],
+ '國小六年級':['質數與質因數分解','最大公因數與最小公倍數','分數除法','小數除法','比與比值','速率','圓周率與圓面積','柱體的體積與表面積','縮圖與比例尺'],
+ '國中七年級':['負數與數線','整數的四則運算','指數律與科學記號','一元一次方程式','二元一次聯立方程式','直角坐標與二元一次方程式的圖形','比例式與正比、反比','一元一次不等式','線對稱與三視圖'],
+ '國中八年級':['乘法公式與多項式','平方根與根式運算','畢氏定理','因式分解','一元二次方程式','等差數列與等差級數','線性函數','三角形的全等性質','平行線與平行四邊形'],
+ '國中九年級':['相似形與比例','圓的性質（圓心角與圓周角）','三角形的外心、內心與重心','二次函數','統計（四分位數與盒狀圖）','機率','立體圖形']};
+const MYTHS={
+ '國小一年級':[['加減判斷','「多幾個」和「少幾個」的加減判斷'],['位值','十位和個位的位值（13 和 31）'],['長度比較','長度比較時起點沒有對齊']],
+ '國小二年級':[['進位退位','二位數加減的進位與退位'],['看時鐘','時鐘的長針與短針'],['乘法意義','乘法「幾個幾」的意義']],
+ '國小三年級':[['除法餘數','除法的餘數比除數大'],['分數意義','分數要等分（1/4 的意義）'],['周長','周長與邊長的計算']],
+ '國小四年級':[['小數大小','小數的大小比較（0.25 與 0.3 哪個大）'],['假分數','假分數與帶分數的互換'],['周長與面積','周長與面積的混淆'],['量角器','量角器內外圈刻度讀錯']],
+ '國小五年級':[['分數加法','異分母分數的加法（1/2＋1/3）'],['小數點位置','小數乘法積的小數點位置'],['三角形面積','三角形面積忘記除以 2'],['因數倍數','因數與倍數的混淆']],
+ '國小六年級':[['分數除法','分數除法為什麼要顛倒相乘'],['比與比值','比與比值的區別'],['圓的公式','圓周長與圓面積公式混淆'],['速率','速率的單位換算']],
+ '國中七年級':[['負數減法','負數的減法（減去負數）'],['去括號','去括號時的變號'],['移項','方程式移項時的變號'],['絕對值','絕對值的意義']],
+ '國中八年級':[['乘法公式','(a＋b)² 展開時漏掉 2ab'],['平方根','√(a²) 一定等於 a 嗎'],['畢氏定理','畢氏定理用錯斜邊'],['因式分解','因式分解與展開的混淆']],
+ '國中九年級':[['相似形','相似形的面積比與邊長比'],['圓周角','圓周角與圓心角的關係'],['機率','機率的「等可能」判斷'],['二次函數','二次函數圖形的開口與頂點']],
+ '高中一年級':[['數線與絕對值','絕對值不等式'],['多項式','多項式除法與餘式定理'],['指數對數','對數的運算性質']],
+ '高中二年級':[['三角函數','三角函數的定義與單位圓'],['向量','向量的加法與內積'],['數列','數列的遞迴關係']],
+ '高中三年級':[['排列組合','排列與組合的區別'],['機率','條件機率'],['極限','函數的極限']]};
+const MYTH_DEFAULT=[['國小四年級','小數大小','小數的大小比較（0.25 與 0.3 哪個大）'],['國小五年級','分數加法','異分母分數的加法（1/2＋1/3）'],['國小五年級','周長與面積','周長與面積的關係'],['國中七年級','負數運算','負數的減法與絕對值'],['國中八年級','乘法公式','(a＋b)² 的乘法公式']];
+function exExRender(){const g=$('#exG').value,list=UNITS[g]||['分數的加減','長方體和正方體的體積','比與比值','一元一次方程式','三角形的全等性質'];
+  $('#exExLab').textContent=g?g+'常見單元（按一下帶入）：':'常見單元（先選年級，會換成該年級的單元）：';
+  $('#exObjEx').innerHTML=list.map(t=>'<button class="ex" type="button">'+esc(t)+'</button>').join('')}
+function myExRender(){const g=$('#myG').value,list=MYTHS[g];
+  $('#myExLab').textContent=g?g+'常見迷思主題（按一下帶入）：':'常見迷思主題（先選年級，會換成該年級的主題）：';
+  $('#myEx').innerHTML=(list?list.map(x=>[g,x[0],x[1]]):MYTH_DEFAULT).map(x=>'<button class="ex" type="button" data-g="'+esc(x[0])+'" data-t="'+esc(x[2])+'">'+esc(x[1])+'</button>').join('')}
+$('#exObjEx').addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)return;$('#exObj').value=b.textContent;exCheck(true)});
+$('#exG').addEventListener('change',exExRender);
+
 (function(){try{const s=JSON.parse(read('exam-form')||'null');if(s){$('#exG').value=s.g||'';$('#exObj').value=s.o||'';(s.t||[]).forEach(x=>{const r=document.querySelector('.trow[data-i="'+x[0]+'"]');if(r){r.querySelector('input[type=checkbox]').checked=true;r.querySelector('.num').value=x[1]}})}
   else document.querySelector('.trow[data-i="0"] input[type=checkbox]').checked=true}catch(e){}exTotal()})();
+exExRender();
 function exSpec(){const t=[];document.querySelectorAll('.trow').forEach(r=>{if(r.querySelector('input[type=checkbox]').checked){const n=Math.max(0,+r.querySelector('.num').value||0);if(n)t.push([+r.dataset.i,n])}});return {g:$('#exG').value,o:$('#exObj').value.trim(),t}}
 function exCheck(quiet){const s=exSpec(),box=$('#exMiss');const miss=[];if(!s.g)miss.push('【年級】');if(!s.o&&!exFiles())miss.push('【評量目標或學習內容】（或上傳參考檔案）');if(!s.t.length)miss.push('【題型與題數】');
   if(quiet&&!box.classList.contains('on'))return miss.length===0;
@@ -1216,7 +1244,8 @@ $('#exDocx').addEventListener('click',async()=>{const d=exam.data;if(!d)return;$
 /* ================= ③ 數學迷思教學 ================= */
 const myth={hist:[],text:'',img:picker('my'),html:''};
 ['#myG'].forEach(s=>{$(s).add(new Option('（未指定，讓 AI 判斷）',''));GRADES.concat(['高中一年級','高中二年級','高中三年級']).forEach(g=>$(s).add(new Option(g+(g.startsWith('國中')?'（國'+'一二三'[GRADES.indexOf(g)-6]+'）':g.startsWith('高中')?'（高'+'一二三'['高中一年級,高中二年級,高中三年級'.split(',').indexOf(g)]+'）':''),g)))});
-document.querySelectorAll('#myEx .ex').forEach(b=>b.addEventListener('click',()=>{$('#myG').value=b.dataset.g;$('#myT').value=b.dataset.t;$('#myI').value=''}));
+$('#myEx').addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)return;if($('#myG').value!==b.dataset.g){$('#myG').value=b.dataset.g;myExRender()}$('#myT').value=b.dataset.t;$('#myI').value=''});
+$('#myG').addEventListener('change',myExRender);myExRender();
 function sectionize(el){const kids=[...el.childNodes];el.innerHTML='';let sec=null,stg=null;
   const kind=t=>/圖片/.test(t)?'s-img':/單元|核心概念/.test(t)?'s-info':/迷思/.test(t)?'s-myth':/認知衝突|教學設計/.test(t)?'s-design':/視覺|圖形/.test(t)?'s-vis':'s-other';
   const stage=t=>/知錯|第一階段/.test(t)?1:/能改|第二階段/.test(t)?2:/鞏固|第三階段/.test(t)?3:/互動|第四階段/.test(t)?4:0;
@@ -1436,10 +1465,10 @@ const RESET={
     ['#geoCopySvg','#geoDlSvg','#geoDlPng','#geoCopyGgb','#geoCopyLines'].forEach(x=>$(x).disabled=true);setStatus($('#geoS'));$('#geoQ').focus()},
   exam(){$('#exG').value='';$('#exObj').value='';$('#exX').value='';exFiles.clear();store('exam-form',null);
     document.querySelectorAll('.trow').forEach(r=>{const i=+r.dataset.i;r.querySelector('input[type=checkbox]').checked=i===0;r.querySelector('.num').value=i===0?4:i===2?3:2});
-    if($('#exSub'))$('#exSub').value=3;exTotal();$('#exMiss').classList.remove('on');exam.data=null;exam.figs=[];$('#exPrev').innerHTML=blank.exPrev;
+    if($('#exSub'))$('#exSub').value=3;exTotal();exExRender();$('#exMiss').classList.remove('on');exam.data=null;exam.figs=[];$('#exPrev').innerHTML=blank.exPrev;
     ['#exDocx','#exCopy'].forEach(x=>$(x).disabled=true);setStatus($('#exS'));$('#exG').focus()},
   myth(){$('#myG').value='';$('#myT').value='';$('#myI').value='';$('#myFixT').value='';myth.img.clear();myth.hist=[];myth.text='';myth.html='';
-    $('#myOut').innerHTML=blank.myOut;$('#myNext').hidden=true;$('#myWebCard').hidden=true;$('#myFrame').srcdoc='';
+    myExRender();$('#myOut').innerHTML=blank.myOut;$('#myNext').hidden=true;$('#myWebCard').hidden=true;$('#myFrame').srcdoc='';
     ['#myCopy','#myMd','#myDoc'].forEach(x=>$(x).disabled=true);setStatus($('#myS'));setStatus($('#myS2'));$('#myT').focus()},
   cube(){cube.reset()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;
