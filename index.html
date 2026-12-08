@@ -539,7 +539,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
       </div>
       <div class="card res r-ggb">
         <h3 style="margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:17px">二、GeoGebra 動態作圖指令
-          <span class="row"><button class="btn pri" id="geoCopyGgb" type="button" disabled>複製 GGB 指令（一次貼上）</button><button class="btn" id="geoCopyLines" type="button" disabled>複製逐行版</button><a class="btn" href="https://www.geogebra.org/classic" target="_blank" rel="noopener">開啟 GeoGebra</a></span></h3>
+          <span class="row"><button class="btn pri" id="geoCopyGgb" type="button" disabled>複製 GGB 指令（一次貼上）</button><button class="btn" id="geoCopyLines" type="button" disabled title="GeoGebra 輸入列一次只能貼一行，逐行版只能一行一行貼">複製逐行版（一行一行貼）</button><a class="btn" href="https://www.geogebra.org/classic" target="_blank" rel="noopener">開啟 GeoGebra</a></span></h3>
         <pre><code id="geoGgb">（尚未產生）</code></pre>
         <p class="hint"><strong>用法：</strong>按「複製 GGB 指令（一次貼上）」→ 開啟 GeoGebra → 在左側「輸入」列貼上 → 按一次 Enter，全部指令會依序執行。上方是逐行內容，方便檢查或一行一行修改；圓上的點可以拖曳觀察。</p>
       </div>
@@ -1519,7 +1519,7 @@ const cube=(()=>{
       if(Math.random()<0.6)m=m.map((row,i)=>row.map(v=>v?Math.max(1,Math.min(4,v+(A-1-i)-1)):0));
       t=m.flat().reduce((a,b)=>a+b,0)}while(t<4||t>30);
     apply(m);document.querySelectorAll('#cShapes .pv').forEach(y=>y.setAttribute('aria-pressed','false'));toast('隨機產生 '+m.length+'×'+m[0].length+'，共 '+t+' 個積木')});
-  function code(t,c,h){$('#cCodeT').textContent=t;$('#cCodeC').textContent=c;$('#cCodeH').textContent=h||'';$('#cCode').classList.add('on')}
+  function code(t,c,h,isGgb){$('#cCodeT').textContent=t;$('#cCodeC').textContent=c;$('#cCodeH').textContent=h||'';$('#cCode').classList.add('on');$('#cCode').dataset.ggb=isGgb?'1':'';$('#cCodeCopy').textContent=isGgb?'複製（一次貼上版）':'複製';$('#cCodeCopy').classList.toggle('pri',!!isGgb)}
   $('#cMk').addEventListener('click',()=>resize(+$('#cA').value,+$('#cB').value));
   ['#cA','#cB'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')resize(+$('#cA').value,+$('#cB').value)}));
   $('#cMx').addEventListener('input',e=>{const c=e.target;if(!c.dataset.i)return;let v=parseInt(c.value,10);if(isNaN(v))v=0;v=Math.min(9,Math.max(0,v));if(c.value!==''&&String(v)!==c.value)c.value=v;st.h[+c.dataset.i][+c.dataset.j]=v;render()});
@@ -1572,8 +1572,8 @@ const cube=(()=>{
   $('#cDlSvg').addEventListener('click',()=>{if(!need())download(new Blob([build(st,true)],{type:'image/svg+xml'}),'積木立體圖.svg')});
   $('#cDlPng').addEventListener('click',()=>{if(!need())pngDownload(build(st,true),'積木立體圖.png')});
   $('#cGgbCopy').addEventListener('click',()=>{if(!need())copy(ggbOneLine(ggb()),'已複製！到 GeoGebra 3D 輸入列貼上，按一次 Enter')});
-  $('#cGgb').addEventListener('click',()=>{if(!need())code('GeoGebra 3D 指令',ggb(),'這是逐行內容，方便檢查。要一次執行請按「複製 GGB 指令（一次貼上）」，到 GeoGebra 3D 輸入列貼上後按 Enter。座標：x 向右、y 向後、z 向上。')});
-  $('#cCodeCopy').addEventListener('click',()=>copy($('#cCodeC').textContent));
+  $('#cGgb').addEventListener('click',()=>{if(!need())code('GeoGebra 3D 指令（逐行檢視）',ggb(),'下方是逐行內容，只供檢查。按「複製（一次貼上版）」會自動整理成一行，到 GeoGebra 3D 的輸入列貼上後按一次 Enter 即可。座標：x 向右、y 向後、z 向上。',true)});
+  $('#cCodeCopy').addEventListener('click',()=>{if($('#cCode').dataset.ggb)copy(ggbOneLine($('#cCodeC').textContent),'已複製！到 GeoGebra 3D 輸入列貼上，按一次 Enter');else copy($('#cCodeC').textContent)});
   $('#cV').addEventListener('click',()=>{const s=sheet();code('三視圖 SVG 程式碼',s);copy(s,'已複製三視圖 SVG')});
   $('#cDlV').addEventListener('click',()=>pngDownload(sheet(),'三視圖.png'));
   try{const m=JSON.parse(read('cube-matrix')||'null');if(Array.isArray(m)&&m.length&&m.every(Array.isArray))apply(m.map(r=>r.map(v=>+v||0)));else{grid();render()}}catch(e){grid();render()}
