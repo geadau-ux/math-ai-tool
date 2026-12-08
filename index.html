@@ -780,6 +780,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 - 僅當題幹明確提及輔助線、高、中線、角平分線或延長線時才繪製，使用黑色虛線 stroke-dasharray="5,5" stroke-width="1.5"。
 - 重點突顯色：只在需要強調特定角、圓心角或面積區域時使用深青色 #0F766E 或琥珀橘 #D97706。
 - 不可使用 <script>、<foreignObject>、外部圖片、外部字型或連結。
+- SVG 必須是合法格式：屬性值都加雙引號、每個標籤都要關閉，度數、乘號等符號直接寫 °、× 等字元，不要用 &deg;、&nbsp; 這類寫法。
 
 【3. 符號與文字標註】
 - 頂點命名：只標題目出現的大寫英文字母，font-family="sans-serif" font-size="16" font-weight="bold"，文字自動向外偏移頂點 12～15px，嚴禁與線段重疊。
@@ -787,6 +788,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 - 直角記號：題目提到「垂直」「高」或「直角三角形」時，在該頂點內側畫邊長 12 的正方形直角符號。
 - 等長記號：等長線段在中點加單斜線或雙斜線。等角或指定角度用圓弧標示，度數寫在弧線旁清楚處；未提及的角不顯示數值。
 - 依題目數字計算座標，長度比例與角度必須正確，圖形置中並留邊界，所有文字都在畫布內。
+- 文字排版：每段文字都不可與其他文字或圖形線條重疊，文字之間上下至少留 10px；中文字寬約等於字級，請先估算文字寬度再決定位置，所有文字都要完整落在畫布內；長的說明句（例如「結論：……」）不要放進圖裡，圖中只放短標籤。
 
 【4. GeoGebra 指令規範】
 - 畫面純淨化：前兩行為 ShowAxes(false) 與 ShowGrid(false)；自動產生的輔助物件、未提及的標籤或額外線段一律用 SetVisibleInView(物件, 1, false) 或 ShowLabel(物件, false) 隱藏。
@@ -835,7 +837,7 @@ SetColor(β, "Teal")
 
 【精確附圖】凡題目涉及幾何圖形、長度、面積、角度、座標平面、統計圖、線段圖或比例圖，都要附圖：
 - 積木或正方體堆疊圖：figure 寫 {"kind":"cubes","matrix":[[…],[…]]}，矩陣由上到下為後排到前排、由左到右為由左到右，數字為該位置疊放的正方體個數，網頁會自動精確繪製。
-- 其他圖：figure 寫 {"kind":"svg","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\" width=\"400\" height=\"300\">…</svg>"}。白底、黑線 stroke-width 2；依題目數值計算座標，長度、面積、角度、圓心角與扇形比例必須與題目數字 100% 相符（30° 就畫 30°，2:1 不可畫成 1:1）；標上頂點字母、尺寸數值與單位（cm、m、°）、刻度、直角記號或角弧、座標軸；文字用 font-family="sans-serif"；圖中不可洩漏答案；不可使用 script、foreignObject 或外部圖片。
+- 其他圖：figure 寫 {"kind":"svg","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\" width=\"400\" height=\"300\">…</svg>"}。白底、黑線 stroke-width 2；依題目數值計算座標，長度、面積、角度、圓心角與扇形比例必須與題目數字 100% 相符（30° 就畫 30°，2:1 不可畫成 1:1）；標上頂點字母、尺寸數值與單位（cm、m、°）、刻度、直角記號或角弧、座標軸；文字用 font-family="sans-serif"；文字排版：每段文字都不可與其他文字或圖形線條重疊，文字之間上下至少留 10px；中文字寬約等於字級，請先估算文字寬度再決定位置，所有文字都要完整落在畫布內；長的說明句（例如「結論：……」）不要放進圖裡，圖中只放短標籤。圖中不可洩漏答案；不可使用 script、foreignObject 或外部圖片；SVG 必須是合法格式：屬性值都加雙引號、每個標籤都要關閉，度數、乘號等符號直接寫 °、× 等字元，不要用 &deg;、&nbsp; 這類寫法。
 - 不需要圖的題目 figure 為 null。
 
 【題型格式】依老師指定的題型與題數出題，依題型順序排列：
@@ -858,7 +860,7 @@ SetColor(β, "Teal")
 - 若老師上傳圖片（題目、課本頁面、考卷或學生作答），必須先辨識圖片內容（題目文字、算式、圖形資訊與學生作答步驟），確認評量目標與對應單元後，再進行迷思分析與教學設計。
 - 若資訊不完整，先依圖片或最可能的 108 課綱內容提出合理假設並完成教學設計，在最後用一句話提示可補充的條件。
 - 學習內容指標只寫你確定的課綱條目代碼；不確定時寫內容描述，不要編造代碼。
-- 視覺輔助圖形：若單元需要幾何圖形、函數圖形、數線或分數條對照圖，在「## 📊 視覺輔助圖形」下用 ```svg 程式碼區塊提供 1～2 張完整 SVG（含 xmlns，viewBox 寬 400～600，白底，黑色線條，重點用 #0F766E 或 #D97706，文字 font-family="sans-serif"，不可用 script 或外部資源），每張圖後用一句話說明它在哪個階段使用；若不需要圖形，仍保留該標題並寫「本單元概念無需特殊幾何或函數圖形輔助，故省略繪圖。」
+- 視覺輔助圖形：若單元需要幾何圖形、函數圖形、數線或分數條對照圖，在「## 📊 視覺輔助圖形」下用 ```svg 程式碼區塊提供 1～2 張完整 SVG（含 xmlns，viewBox 寬 400～600，白底，黑色線條，重點用 #0F766E 或 #D97706，文字 font-family="sans-serif"，不可用 script 或外部資源；SVG 必須是合法格式：屬性值都加雙引號、每個標籤都要關閉，度數、乘號等符號直接寫 °、× 等字元，不要用 &deg;、&nbsp; 這類寫法。），每張圖後用一句話說明它在哪個階段使用（結論、說明文字寫在這句話裡，不要放進圖中）；文字排版：每段文字都不可與其他文字或圖形線條重疊，文字之間上下至少留 10px；中文字寬約等於字級，請先估算文字寬度再決定位置，所有文字都要完整落在畫布內；長的說明句（例如「結論：……」）不要放進圖裡，圖中只放短標籤。若不需要圖形，仍保留該標題並寫「本單元概念無需特殊幾何或函數圖形輔助，故省略繪圖。」
 
 輸出時必須逐項完整保留下列所有 ##、### 標題與粗體欄位名稱，不可改寫標題、合併或省略任何區塊（「## 🖼️ 圖片辨識結果」只在老師有上傳圖片時出現，沒有圖片時直接從「## 📌 單元資訊與核心概念」開始）：
 
@@ -927,16 +929,50 @@ function timerStatus(el,label){let s=0;setStatus(el,'busy','');el.innerHTML='<sp
   const id=setInterval(()=>{s++;paint()},1000);const stop=()=>{clearInterval(id);return s};stop.label=t=>{label=t;paint()};return stop}
 
 /* SVG 清理：移除程式碼、補上尺寸，只以圖片方式顯示 */
-function cleanSvg(src){const m=String(src||'').match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;
-  let s=m[0];if(!/<svg[^>]*\sxmlns=/i.test(s))s=s.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
+/* 把網頁專用的符號寫法（&deg; &nbsp; &times; …）換成一般字元；落單的 & 改成 &amp; */
+function fixEntities(s){const keep={amp:1,lt:1,gt:1,quot:1,apos:1};
+  s=s.replace(/&([a-zA-Z][a-zA-Z0-9]{1,30});/g,(m,n)=>{if(keep[n])return m;const t=document.createElement('textarea');t.innerHTML=m;return t.value===m?'':t.value.replace(/&/g,'&amp;').replace(/</g,'&lt;')});
+  return s.replace(/&(?!(?:#\d+|#x[0-9a-fA-F]+|amp|lt|gt|quot|apos);)/g,'&amp;')}
+function cleanSvg(src){const m=String(src||'').replace(/\\"/g,'"').match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;
+  let s=fixEntities(m[0]);if(!/<svg[^>]*\sxmlns=/i.test(s))s=s.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
   if(/xlink:/.test(s)&&!/xmlns:xlink=/.test(s))s=s.replace(/<svg/i,'<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
-  const doc=new DOMParser().parseFromString(s,'image/svg+xml');const svg=doc.documentElement;
-  if(!svg||svg.nodeName.toLowerCase()!=='svg'||doc.getElementsByTagName('parsererror').length)return null;
+  let doc=new DOMParser().parseFromString(s,'image/svg+xml'),svg=doc.documentElement;
+  if(!svg||svg.nodeName.toLowerCase()!=='svg'||doc.getElementsByTagName('parsererror').length){
+    /* 嚴格格式讀不了時，改用寬鬆的網頁解析器讀（可容忍少了引號、沒關閉的標籤等小錯） */
+    const hd=new DOMParser().parseFromString('<!doctype html><body>'+fixEntities(m[0]),'text/html');svg=hd.querySelector('svg');if(!svg)return null}
   svg.querySelectorAll('script,foreignObject,iframe,image').forEach(n=>n.remove());
-  svg.querySelectorAll('*').forEach(n=>{[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||(/href$/i.test(a.name)&&!/^#/.test(a.value)))n.removeAttribute(a.name)})});
-  const vb=(svg.getAttribute('viewBox')||'0 0 400 300').split(/[\s,]+/).map(Number);
-  if(!svg.getAttribute('width')||/%/.test(svg.getAttribute('width'))){svg.setAttribute('width',vb[2]||400);svg.setAttribute('height',vb[3]||300)}
-  return new XMLSerializer().serializeToString(svg)}
+  [svg,...svg.querySelectorAll('*')].forEach(n=>{[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||!/^[A-Za-z_][\w:.-]*$/.test(a.name)||(/href$/i.test(a.name)&&!/^#/.test(a.value)))n.removeAttribute(a.name)})});
+  /* 圖裡至少要有線條、圖形或文字，否則當作沒畫好 */
+  if(!svg.querySelector('line,polyline,polygon,path,circle,ellipse,text')&&svg.querySelectorAll('rect').length<2)return null;
+  /* 尺寸讀不到或不合理時，改用合理的預設，最後再依實際內容調整畫布 */
+  const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
+  let vb=(svg.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+  const vbOk=vb.length===4&&vb.every(isFinite)&&vb[2]>0&&vb[3]>0;
+  let W=num(svg.getAttribute('width')),H=num(svg.getAttribute('height'));
+  if(/%/.test(svg.getAttribute('width')||''))W=0;if(/%/.test(svg.getAttribute('height')||''))H=0;
+  if(!vbOk){svg.setAttribute('viewBox','0 0 '+(W||400)+' '+(H||300));svg.setAttribute('data-fit','1');vb=[0,0,W||400,H||300]}
+  if(!W||!H){svg.setAttribute('width',vb[2]);svg.setAttribute('height',vb[3])}
+  return fixOverlap(new XMLSerializer().serializeToString(svg))}
+/* 文字重疊自動修正：實際量出每段文字的位置，重疊就往下移，畫布不夠就加大 */
+function fixOverlap(src){let host;try{
+  host=document.createElement('div');host.style.cssText='position:absolute;left:-10000px;top:0;visibility:hidden;width:800px';host.innerHTML=src;document.body.appendChild(host);
+  const svg=host.querySelector('svg');if(!svg)return src;let changed=false;
+  const shift=(t,dy)=>{[t,...t.querySelectorAll('tspan')].forEach(n=>{const y=n.getAttribute('y');if(y!=null&&!isNaN(parseFloat(y)))n.setAttribute('y',(parseFloat(y)+dy).toFixed(1))})};
+  const texts=[...svg.querySelectorAll('text')].filter(t=>t.getAttribute('y')!=null&&!t.closest('[transform]')&&(t.textContent||'').trim());
+  const placed=[];
+  texts.map(t=>({t,b:t.getBBox()})).sort((a,b)=>a.b.y-b.b.y||a.b.x-b.b.x).forEach(o=>{let b=o.t.getBBox(),g=0;
+    while(g++<25){const hit=placed.find(p=>b.x<p.x+p.width-1&&b.x+b.width>p.x+1&&b.y<p.y+p.height-1&&b.y+b.height>p.y+1);if(!hit)break;
+      shift(o.t,hit.y+hit.height+6-b.y);changed=true;b=o.t.getBBox()}
+    placed.push(b)});
+  if(svg.getAttribute('data-fit')){svg.removeAttribute('data-fit');const bb=svg.getBBox();if(bb.width>0&&bb.height>0){const p=12;svg.setAttribute('viewBox',[bb.x-p,bb.y-p,bb.width+2*p,bb.height+2*p].map(v=>+v.toFixed(1)).join(' '));svg.setAttribute('width',Math.round(bb.width+2*p));svg.setAttribute('height',Math.round(bb.height+2*p));changed=true}}
+  const vb=(svg.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+  if(vb.length===4&&vb.every(n=>!isNaN(n))&&vb[2]>0&&vb[3]>0){const all=svg.getBBox(),[x,y,w,h]=vb,pad=8;
+    const x1=Math.min(x,all.x-pad),y1=Math.min(y,all.y-pad),x2=Math.max(x+w,all.x+all.width+pad),y2=Math.max(y+h,all.y+all.height+pad);
+    if(x1<x-.5||y1<y-.5||x2>x+w+.5||y2>y+h+.5){const nw=x2-x1,nh=y2-y1,ow=parseFloat(svg.getAttribute('width'))||w,r=ow/w;
+      svg.querySelectorAll(':scope>rect').forEach(rc=>{const rw=parseFloat(rc.getAttribute('width')),rh=parseFloat(rc.getAttribute('height'));
+        if((rc.getAttribute('width')==='100%')||(rw>=w*.98&&rh>=h*.98)){rc.setAttribute('x',x1);rc.setAttribute('y',y1);rc.setAttribute('width',nw);rc.setAttribute('height',nh)}});
+      svg.setAttribute('viewBox',[x1,y1,nw,nh].map(v=>+v.toFixed(1)).join(' '));svg.setAttribute('width',Math.round(nw*r));svg.setAttribute('height',Math.round(nh*r));changed=true}}
+  return changed?new XMLSerializer().serializeToString(svg):src}catch(e){return src}finally{if(host)host.remove()}}
 const svgUrl=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 function svgSize(s){const tag=(s.match(/<svg[^>]*>/)||[''])[0];return [+(tag.match(/\swidth="([\d.]+)/)||[0,400])[1],+(tag.match(/\sheight="([\d.]+)/)||[0,300])[1]]}
 function toCanvas(svg,scale){return new Promise((res,rej)=>{const [w,h]=svgSize(svg);const img=new Image();
@@ -1139,6 +1175,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('.fx');if(!b)retu
 /* 結果區：產生中的等待畫面；失敗時還原 */
 function showLoading(el,title,sub){const prev=el.innerHTML;el.innerHTML='<div class="loading"><div class="spin" aria-hidden="true"></div><strong>'+title+'</strong><span>'+sub+'</span></div>';return ()=>{el.innerHTML=prev}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-try=geo]');if(!b)return;$('#geoQ').value=b.dataset.t;store('geo-q',b.dataset.t);$('#geoQ').scrollIntoView({behavior:'smooth',block:'center'});$('#geoGo').click()});
+/* 幾何回覆的寬鬆解析：欄位名稱不同、沒有照 JSON 格式時也盡量取出圖與指令 */
+function parseGeo(text){let o={};try{o=parseJSON(text)}catch(e){o={}}
+  const find=(x,re)=>{if(typeof x==='string')return re.test(x)?x:null;if(x&&typeof x==='object'){for(const k in x){const r=find(x[k],re);if(r)return r}}return null};
+  const svg=(typeof o.svg==='string'&&o.svg)||find(o,/<svg/i)||((String(text).match(/<svg[\s\S]*<\/svg>/i)||[])[0])||'';
+  let ggb=o.ggb||o.GGB||o.geogebra||'';if(!ggb){for(const m of String(text).matchAll(/```([a-zA-Z]*)[ \t]*\n([\s\S]*?)```/g)){if(!/<svg/i.test(m[2])&&m[2].trim()){ggb=m[2];if(/ggb|geogebra/i.test(m[1]))break}}}
+  const tips=Array.isArray(o.tips)?o.tips:Array.isArray(o.tip)?o.tip:[];return {svg,ggb,tips}}
 /* ================= ① 幾何繪圖助手 ================= */
 const geo={hist:[],res:null,img:picker('geo')};
 document.querySelectorAll('#geoEx .ex').forEach(b=>b.addEventListener('click',()=>{$('#geoQ').value=b.dataset.t;$('#geoQ').focus()}));
@@ -1155,8 +1197,13 @@ async function geoRun(fix){
   try{
     if(!fix)geo.hist=[{role:'user',parts:userParts(q?'【老師輸入的題目】\n'+q+(geo.img()?'\n（另附檔案，請一併參考）':''):'【老師沒有輸入文字】請先辨識附件中的題目內容（題幹文字、數值、圖形條件），再依規範作圖。若附件有多題，請畫第一個需要配圖的題目，並在 tips 第一點說明你畫的是哪一題。',geo.img())}];
     else geo.hist.push({role:'user',parts:[{text:'老師對目前這張圖有新的畫圖需求（可能是補上標示、增加元素、更換數字或形狀、做成學生版／教師版、改變樣式，不一定是原圖畫錯）。請以目前的圖為基礎完成下列需求，其餘部分保持不變；新增的東西同樣遵守繪圖規範。完成後重新輸出完整 JSON（svg、ggb、tips），tips 第一點說明這次改了什麼：\n'+$('#geoFixT').value.trim()}]});
-    const {text}=await gemini({system:$('#p-geo').textContent,contents:geo.hist,json:true,temp:0.3,note:stop.label});
-    const o=parseJSON(text);const sv=cleanSvg(o.svg);if(!sv)throw new Error('AI 產生的 SVG 格式有誤，請再按一次。');
+    let text,o,sv;
+    for(let k=0;k<2&&!sv;k++){
+      const con=k?geo.hist.concat([{role:'model',parts:[{text}]},{role:'user',parts:[{text:'上一次的 SVG 無法顯示。請重新輸出同一張圖：完整、合法的 SVG（屬性都加引號、標籤都要關閉、度數直接寫 ° 不要用 &deg; 這類寫法），並照原本的 JSON 格式輸出 svg、ggb、tips。'}]}]):geo.hist;
+      if(k)stop.label('圖的格式有小問題，自動請 AI 重畫一次');
+      ({text}=await gemini({system:$('#p-geo').textContent,contents:con,json:true,temp:0.3,note:stop.label}));
+      o=parseGeo(text);sv=cleanSvg(o.svg)}
+    if(!sv)throw new Error('AI 兩次都沒有畫出可以顯示的圖。請再按一次，或把題目寫得更具體一點（例如寫出邊長、角度）。');
     if(viewable('geo').length&&$('#float').hidden)openFloat('geo',0);
     geo.hist.push({role:'model',parts:[{text}]});geo.res={svg:sv,ggb:ggbLines(o.ggb),tips:Array.isArray(o.tips)?o.tips:[]};
     $('#geoPrev').innerHTML='<img alt="幾何圖形預覽" src="'+svgUrl(sv)+'">';
