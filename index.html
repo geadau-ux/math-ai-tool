@@ -788,11 +788,13 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 - 直角記號：題目提到「垂直」「高」或「直角三角形」時，在該頂點內側畫邊長 12 的正方形直角符號。
 - 等長記號：等長線段在中點加單斜線或雙斜線。等角或指定角度用圓弧標示，度數寫在弧線旁清楚處；未提及的角不顯示數值。
 - 依題目數字計算座標，長度比例與角度必須正確，圖形置中並留邊界，所有文字都在畫布內。
+- 橫向與直向必須用同一個比例尺（例如 1 cm＝20px，橫的 12 cm 畫 240px、直的 5 cm 就畫 100px），不可為了填滿畫布而單方向拉長或壓扁。
 - 文字排版：每段文字都不可與其他文字或圖形線條重疊，文字之間上下至少留 10px；中文字寬約等於字級，請先估算文字寬度再決定位置，所有文字都要完整落在畫布內；長的說明句（例如「結論：……」）不要放進圖裡，圖中只放短標籤。
 
 【4. GeoGebra 指令規範】
 - 畫面純淨化：前兩行為 ShowAxes(false) 與 ShowGrid(false)；自動產生的輔助物件、未提及的標籤或額外線段一律用 SetVisibleInView(物件, 1, false) 或 ShowLabel(物件, false) 隱藏。
 - 座標基準化：圓形題目以圓心 O=(0, 0)、半徑 5 為基準（題目未提及圓心 O 時隱藏點 O）；三角形與多邊形底邊置於水平線上，頂點座標取整數或簡單根式。
+- 比例 1：1：頂點座標必須是題目的真實長度（例如邊長 5、12、13 的直角三角形：A = (0, 0)、B = (12, 0)、C = (0, 5)），不可為了畫面好看而單方向放大或縮小；不要用四個數字的 ZoomIn 改變畫面長寬，網頁會自動在最後加上 SetAxesRatio(1, 1) 讓 x、y 軸比例一致。
 - 動態連動性：圓周角、圓心角或動點問題使用 Point(c) 或 Point(Segment(...)) 讓點可在路徑上拖曳。
 - 語法純淨度：每一行只放一條標準 GeoGebra 英文指令，不加任何註解、分號或行號；每個物件都先命名再使用（例如 poly1 = Polygon(A, B, C)），讓老師貼入指令列即可一次執行成功。
 - 只使用 GeoGebra 確實存在的指令，樣式請用：SetColor、SetLineThickness、SetLineStyle（虛線用 SetLineStyle(物件, 1)）、SetFilling、ShowLabel、SetVisibleInView、SetCaption、SetLabelMode。
@@ -837,7 +839,7 @@ SetColor(β, "Teal")
 
 【精確附圖】凡題目涉及幾何圖形、長度、面積、角度、座標平面、統計圖、線段圖或比例圖，都要附圖：
 - 積木或正方體堆疊圖：figure 寫 {"kind":"cubes","matrix":[[…],[…]]}，矩陣由上到下為後排到前排、由左到右為由左到右，數字為該位置疊放的正方體個數，網頁會自動精確繪製。
-- 其他圖：figure 寫 {"kind":"svg","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\" width=\"400\" height=\"300\">…</svg>"}。白底、黑線 stroke-width 2；依題目數值計算座標，長度、面積、角度、圓心角與扇形比例必須與題目數字 100% 相符（30° 就畫 30°，2:1 不可畫成 1:1）；標上頂點字母、尺寸數值與單位（cm、m、°）、刻度、直角記號或角弧、座標軸；文字用 font-family="sans-serif"；文字排版：每段文字都不可與其他文字或圖形線條重疊，文字之間上下至少留 10px；中文字寬約等於字級，請先估算文字寬度再決定位置，所有文字都要完整落在畫布內；長的說明句（例如「結論：……」）不要放進圖裡，圖中只放短標籤。圖中不可洩漏答案；不可使用 script、foreignObject 或外部圖片；SVG 必須是合法格式：屬性值都加雙引號、每個標籤都要關閉，度數、乘號等符號直接寫 °、× 等字元，不要用 &deg;、&nbsp; 這類寫法。
+- 其他圖：figure 寫 {"kind":"svg","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\" width=\"400\" height=\"300\">…</svg>"}。白底、黑線 stroke-width 2；依題目數值計算座標，橫向與直向用同一個比例尺，長度、面積、角度、圓心角與扇形比例必須與題目數字 100% 相符（30° 就畫 30°，2:1 不可畫成 1:1）；標上頂點字母、尺寸數值與單位（cm、m、°）、刻度、直角記號或角弧、座標軸；文字用 font-family="sans-serif"；文字排版：每段文字都不可與其他文字或圖形線條重疊，文字之間上下至少留 10px；中文字寬約等於字級，請先估算文字寬度再決定位置，所有文字都要完整落在畫布內；長的說明句（例如「結論：……」）不要放進圖裡，圖中只放短標籤。圖中不可洩漏答案；不可使用 script、foreignObject 或外部圖片；SVG 必須是合法格式：屬性值都加雙引號、每個標籤都要關閉，度數、乘號等符號直接寫 °、× 等字元，不要用 &deg;、&nbsp; 這類寫法。
 - 不需要圖的題目 figure 為 null。
 
 【題型格式】依老師指定的題型與題數出題，依題型順序排列：
@@ -1175,6 +1177,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.fx');if(!b)retu
 /* 結果區：產生中的等待畫面；失敗時還原 */
 function showLoading(el,title,sub){const prev=el.innerHTML;el.innerHTML='<div class="loading"><div class="spin" aria-hidden="true"></div><strong>'+title+'</strong><span>'+sub+'</span></div>';return ()=>{el.innerHTML=prev}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-try=geo]');if(!b)return;$('#geoQ').value=b.dataset.t;store('geo-q',b.dataset.t);$('#geoQ').scrollIntoView({behavior:'smooth',block:'center'});$('#geoGo').click()});
+/* GGB 指令最後一律加上 SetAxesRatio(1, 1)，避免 x、y 軸比例不同把圖拉歪 */
+function ggbRatio(t){const lines=String(t||'').split('\n').filter(l=>l.trim()&&!/^SetAxesRatio\s*\(/i.test(l.trim()));if(!lines.length)return '';lines.push('SetAxesRatio(1, 1)');return lines.join('\n')}
 /* 幾何回覆的寬鬆解析：欄位名稱不同、沒有照 JSON 格式時也盡量取出圖與指令 */
 function parseGeo(text){let o={};try{o=parseJSON(text)}catch(e){o={}}
   const find=(x,re)=>{if(typeof x==='string')return re.test(x)?x:null;if(x&&typeof x==='object'){for(const k in x){const r=find(x[k],re);if(r)return r}}return null};
@@ -1205,7 +1209,7 @@ async function geoRun(fix){
       o=parseGeo(text);sv=cleanSvg(o.svg)}
     if(!sv)throw new Error('AI 兩次都沒有畫出可以顯示的圖。請再按一次，或把題目寫得更具體一點（例如寫出邊長、角度）。');
     if(viewable('geo').length&&$('#float').hidden)openFloat('geo',0);
-    geo.hist.push({role:'model',parts:[{text}]});geo.res={svg:sv,ggb:ggbLines(o.ggb),tips:Array.isArray(o.tips)?o.tips:[]};
+    geo.hist.push({role:'model',parts:[{text}]});geo.res={svg:sv,ggb:ggbRatio(ggbLines(o.ggb)),tips:Array.isArray(o.tips)?o.tips:[]};
     $('#geoPrev').innerHTML='<img alt="幾何圖形預覽" src="'+svgUrl(sv)+'">';
     $('#geoSvgCode').textContent=sv;$('#geoGgb').textContent=geo.res.ggb||'（AI 沒有產生指令，請再試一次）';
     $('#geoTips').innerHTML=geo.res.tips.map(t=>'<li>'+esc(t)+'</li>').join('')||'<li class="hint">（無）</li>';
