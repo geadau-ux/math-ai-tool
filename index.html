@@ -372,6 +372,11 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 .foot{background:linear-gradient(100deg,#1E2775 0%,#2B379F 55%,#3547B5 100%);color:#fff;padding:20px max(3vw,14px);text-align:center;margin-top:12px}
 .foot p{margin:0 auto;max-width:1100px;font-size:15px;line-height:1.7}
 .foot strong{color:#F7CF4F}
+.foot .flink{margin:2px 0 6px}
+.foot .flink a{color:#8FD8FF;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.foot .flink a:hover{color:#fff}
+.foot .flink a:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+.foot .fdesc{display:inline-block;margin-inline-start:8px;font-size:13.5px;color:rgba(255,255,255,.75)}
 .foot .fmain{font-weight:700;font-size:16px;margin-bottom:4px}
 .foot .fsub{font-size:13px;color:rgba(255,255,255,.75);margin-top:4px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:90vw}
@@ -787,6 +792,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <footer class="foot">
   <p class="fmain">數學老師的 AI 助教・優履工作室研發</p>
+  <p class="flink">延伸工具：<a href="https://geadau-ux.github.io/vlm-md/" target="_blank" rel="noopener">VLM魔法棒｜Prompt 與 Markdown 工作台<span aria-hidden="true"> ↗</span></a><span class="fdesc">把考卷、講義轉成結構化題庫</span></p>
   <p><strong>加注：</strong>本網站原始指令及構想源自（台北市李孟柔校長於115-1203數學北區座談會分享資料）</p>
 </footer>
 <div id="hov" aria-hidden="true"><img alt=""><small>點一下可開啟浮動對照視窗</small></div>
