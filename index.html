@@ -86,6 +86,15 @@ textarea:focus,.txt:focus,select:focus,.num:focus,.cell:focus{outline:3px solid 
 .drop input{display:none}
 .thumb{display:none;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:14px}
 .thumb.on{display:flex}
+textarea.paste{min-height:120px;font-size:15px;line-height:1.6}
+.pcount{margin:4px 0 0;font-size:13px;text-align:end;min-height:18px}
+.webopt{margin-top:14px;padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:grid;gap:10px}
+.webopt-h{margin:0;font-weight:900;font-size:15.5px}
+.webopt-g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.webopt-g span{font-size:14px;color:var(--mute);line-height:1.5}
+.btn.claude{background:#C96442;border-color:#C96442;color:#fff;font-weight:700}
+.btn.claude:hover{filter:brightness(1.08)}
+@media(max-width:600px){.webopt-g{grid-template-columns:minmax(0,1fr)}}
 .fx-how{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px;line-height:1.7}
 .fx-how u{text-decoration-color:var(--amber);text-decoration-thickness:3px;text-underline-offset:3px}
 .fx-box{display:grid;gap:8px}
@@ -561,12 +570,14 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <select id="exG" aria-label="年級"></select>
       </div>
       <div class="card inp">
-        <h2><span class="n">2</span>評量目標或學習內容 <span class="req" style="font-size:13px">文字或檔案擇一</span></h2>
+        <h2><span class="n">2</span>評量目標或學習內容 <span class="req" style="font-size:13px">輸入、貼上文字或檔案擇一</span></h2>
         <input id="exObj" class="txt" placeholder="例如：分數的加減、比例、面積、一元一次方程式">
         <p class="hint" id="exExLab" style="margin:8px 0 4px">常見單元（先選年級，會換成該年級的單元）：</p>
         <div class="row" id="exObjEx"></div>
-        <label class="drop" id="exDrop"><strong>或上傳參考檔案</strong><br>課本頁面、講義、舊考卷（圖片、PDF、文字檔）<br>有上傳檔案時，評量目標可以不填<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="exImg"></label>
+        <label class="drop" id="exDrop"><strong>或上傳參考檔案</strong><br>課本頁面、講義、舊考卷（圖片、PDF、文字檔）<br>有上傳檔案或貼上文字時，評量目標可以不填<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="exImg"></label>
         <div class="thumb" id="exThumb"></div>
+        <label class="f"><span>或貼上參考文字</span><textarea id="exP" class="paste" placeholder="可以直接貼上課本段落、講義內容或舊考卷的題目文字；&#10;AI 會依這些內容的範圍與風格出新題（不會照抄原題）。"></textarea></label>
+        <p class="hint pcount" id="exPc"></p>
       </div>
       <div class="card inp">
         <h2><span class="n">3</span>題型與題數 <span class="req" style="font-size:13px">至少一種</span></h2>
@@ -598,15 +609,17 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ 破除數學迷思 ============ -->
 <section class="view" id="v-myth">
-  <div class="vtitle"><h1>破除數學迷思</h1><p>找出學生的迷思，依「引發衝突 → 澄清概念 → 練習檢核」設計教案與互動網頁</p><button class="btn reset" type="button" data-reset="myth">清除，重新開始</button></div>
+  <div class="vtitle"><h1>破除數學迷思</h1><p>找出學生的迷思，設計「引發衝突 → 澄清概念 → 練習檢核」教案，再做成上課用的互動網頁</p><button class="btn reset" type="button" data-reset="myth">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card inp">
         <h2><span class="n">1</span>告訴我教學內容</h2>
-        <p class="hint" style="margin-top:0">主題、學習內容指標或檔案，至少提供一項；資訊不完整時，AI 會依 108 課綱做合理假設。</p>
+        <p class="hint" style="margin-top:0">主題、學習內容指標、貼上的文字或檔案，至少提供一項；資訊不完整時，AI 會依 108 課綱做合理假設。</p>
         <label class="f"><span>年級</span><select id="myG"></select></label>
         <label class="f"><span>主題</span><input id="myT" class="txt" placeholder="例如：小數的大小比較"></label>
         <label class="f"><span>學習內容指標（選填）</span><input id="myI" class="txt" placeholder="例如：N-4-6"></label>
+        <label class="f"><span>貼上文字素材（選填）</span><textarea id="myP" class="paste" placeholder="可以直接貼上：&#10;・題目或整份考卷的文字&#10;・學生的作答過程或錯誤答案&#10;・課本、講義的段落&#10;AI 會從這些內容找出迷思並設計教案。"></textarea></label>
+        <p class="hint pcount" id="myPc"></p>
         <p class="hint" id="myExLab" style="margin:10px 0 4px">常見迷思主題：</p>
         <div class="row" id="myEx"></div>
         <label class="drop" id="myDrop"><strong>上傳檔案</strong><br>題目、課本頁面、考卷或學生作答<br>圖片、PDF、文字檔都可以，可一次多個<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="myImg"></label>
@@ -646,7 +659,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         </div>
         <div class="box warm" id="myNext" hidden>
           <h3>下一步要做什麼？</h3>
-          <p style="margin:0 0 10px">以上是為您規劃的認知衝突教案與視覺輔助圖形。請問您希望<strong>針對教案內容進行修改調整</strong>，或是<strong>直接生成單頁滿版互動網頁</strong>呢？</p>
+          <p style="margin:0 0 10px">以上是為您規劃的認知衝突教案與視覺輔助圖形。請問您希望<strong>針對教案內容進行修改調整</strong>，或是<strong>直接做成單頁滿版的互動網頁</strong>呢？</p>
           <p class="fx-how" style="margin-top:0">不一定是哪裡不好才修改：想換情境、加題目、調整難度都可以。用一句話寫出 <strong>「哪個部分」＋「要怎麼做」</strong>，一點寫一行。也可以按下面的句子帶入，再把「＿」換成您的內容：</p>
           <div class="fx-box">
 <div class="fx-g"><span class="fx-t">情境與內容</span><button type="button" class="fx" data-to="myFixT" data-t="第一階段改用 ＿＿ 的生活情境">第一階段改用 ＿＿ 的生活情境</button><button type="button" class="fx" data-to="myFixT" data-t="改成適合 ＿＿ 年級的數字範圍">改成適合 ＿＿ 年級的數字範圍</button><button type="button" class="fx" data-to="myFixT" data-t="錯誤認知再多分析一種：學生常把 ＿＿ 當成 ＿＿">錯誤認知再多分析一種：學生常把 ＿＿ 當成 ＿＿</button></div>
@@ -654,7 +667,11 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 <div class="fx-g"><span class="fx-t">圖形與互動</span><button type="button" class="fx" data-to="myFixT" data-t="視覺輔助圖形改畫 ＿＿（例如數線、分數條、面積圖）">視覺輔助圖形改畫 ＿＿（例如數線、分數條、面積圖）</button><button type="button" class="fx" data-to="myFixT" data-t="互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）">互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）</button></div>
           </div>
           <textarea id="myFixT" style="min-height:96px;margin-top:10px" placeholder="例如：&#10;第一階段改用分披薩的情境&#10;練習檢核題增加 2 題"></textarea>
-          <div class="row" style="margin-top:10px"><button class="btn" id="myFix" type="button">依意見修改教案</button><button class="btn warm" id="myWeb" type="button">直接生成互動網頁</button></div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="myFix" type="button">依意見修改教案</button></div>
+          <div class="webopt"><p class="webopt-h">做成互動網頁（二選一）</p>
+            <div class="webopt-g"><button class="btn warm" id="myWeb" type="button">用 Gemini 在這裡產生</button><span>用您的 Gemini 金鑰，直接在下方預覽、下載。</span></div>
+            <div class="webopt-g"><button class="btn claude" id="myClaude" type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.6L21 9.5l-5.4 4.1L17.6 21 12 17l-5.6 4 2-7.4L3 9.5l6.8-.9z" fill="currentColor"/></svg>交給 Claude 製作</button><span>開啟 Claude（需登入 Claude 帳號），把教案和網頁規範一起交給 Claude 做成可預覽、可分享的網頁。</span></div>
+          </div>
           <div class="status" id="myS2" aria-live="polite"></div>
         </div>
       </div>
@@ -1272,10 +1289,10 @@ $('#exG').addEventListener('change',exExRender);
   else document.querySelector('.trow[data-i="0"] input[type=checkbox]').checked=true}catch(e){}exTotal()})();
 exExRender();
 function exSpec(){const t=[];document.querySelectorAll('.trow').forEach(r=>{if(r.querySelector('input[type=checkbox]').checked){const n=Math.max(0,+r.querySelector('.num').value||0);if(n)t.push([+r.dataset.i,n])}});return {g:$('#exG').value,o:$('#exObj').value.trim(),t}}
-function exCheck(quiet){const s=exSpec(),box=$('#exMiss');const miss=[];if(!s.g)miss.push('【年級】');if(!s.o&&!exFiles())miss.push('【評量目標或學習內容】（或上傳參考檔案）');if(!s.t.length)miss.push('【題型與題數】');
+function exCheck(quiet){const s=exSpec(),box=$('#exMiss');const miss=[];if(!s.g)miss.push('【年級】');if(!s.o&&!exFiles()&&!$('#exP').value.trim())miss.push('【評量目標或學習內容】（或上傳檔案、貼上參考文字）');if(!s.t.length)miss.push('【題型與題數】');
   if(quiet&&!box.classList.contains('on'))return miss.length===0;
   if(!miss.length){box.classList.remove('on');return true}
-  const got=[];if(s.g)got.push('年級：'+s.g);if(s.o)got.push('評量目標：'+s.o);if(exFiles())got.push('參考檔案 '+exFiles().length+' 個');if(s.t.length)got.push('題型：'+s.t.map(x=>TYPES[x[0]]+' '+x[1]+' 題').join('、'));
+  const got=[];if(s.g)got.push('年級：'+s.g);if(s.o)got.push('評量目標：'+s.o);if(exFiles())got.push('參考檔案 '+exFiles().length+' 個');if($('#exP').value.trim())got.push('貼上的參考文字');if(s.t.length)got.push('題型：'+s.t.map(x=>TYPES[x[0]]+' '+x[1]+' 題').join('、'));
   box.innerHTML=(got.length?'目前已收到 '+esc(got.join('；'))+'。<br>':'')+'還需要請您補充 <strong>'+miss.join('、')+'</strong>，補齊後我就馬上開始命題。';box.classList.add('on');return false}
 ['#exG','#exObj'].forEach(s=>$(s).addEventListener('input',()=>exCheck(true)));$('#exTypes').addEventListener('change',()=>exCheck(true));
 const exam={data:null,figs:[]};const exFiles=picker('ex');$('#exThumb').addEventListener('click',()=>setTimeout(()=>exCheck(true),0));$('#exImg').addEventListener('change',()=>setTimeout(()=>exCheck(true),300));
@@ -1285,7 +1302,7 @@ $('#exGo').addEventListener('click',async()=>{
   if(!exCheck(false))return;if(needKey())return;
   const s=exSpec();store('exam-form',JSON.stringify(s));
   const types=s.t.map(x=>TYPES[x[0]]+' '+x[1]+' 題'+(TYPES[x[0]]==='題組題'?'（每題含 '+(+$('#exSub').value||3)+' 子題）':'')).join('、');
-  const fs=exFiles();const user='【詢問年級】'+s.g+'\n【評量目標或學習內容】'+(s.o||'（未填寫，請依附件內容判斷單元與評量目標）')+(fs?'\n【參考檔案】'+fs.map(f=>f.name).join('、')+'：請依檔案的單元範圍、數字範圍與題目風格命題，不要直接照抄原題':'')+'\n【題型與題數】'+types+'（共 '+s.t.reduce((a,x)=>a+x[1],0)+' 題）'+($('#exX').value.trim()?'\n【其他要求】'+$('#exX').value.trim():'');
+  const fs=exFiles();const user='【詢問年級】'+s.g+'\n【評量目標或學習內容】'+(s.o||'（未填寫，請依參考內容判斷單元與評量目標）')+($('#exP').value.trim()?'\n【老師貼上的參考文字】請依其單元範圍、數字範圍與題目風格命題，不要直接照抄原題：\n'+$('#exP').value.trim().slice(0,30000):'')+(fs?'\n【參考檔案】'+fs.map(f=>f.name).join('、')+'：請依檔案的單元範圍、數字範圍與題目風格命題，不要直接照抄原題':'')+'\n【題型與題數】'+types+'（共 '+s.t.reduce((a,x)=>a+x[1],0)+' 題）'+($('#exX').value.trim()?'\n【其他要求】'+$('#exX').value.trim():'');
   $('#exGo').disabled=true;const stop=timerStatus($('#exS'),'正在命題與驗算答案');const undo=showLoading($('#exPrev'),'AI 正在出題並驗算答案…','通常需要 20～60 秒；題數越多越久');
   try{const {text,cut}=await gemini({system:$('#p-exam').textContent,contents:[{role:'user',parts:userParts(user,fs)}],json:true,temp:0.5,limit:150,note:stop.label});
     const d=parseJSON(text);if(!Array.isArray(d.items)||!d.items.length)throw new Error('AI 沒有產生題目，請再按一次。');
@@ -1383,10 +1400,10 @@ function sectionize(el){const kids=[...el.childNodes];el.innerHTML='';let sec=nu
     (stg||sec||el).appendChild(n)}}
 function mythShow(){mdSvgs.length=0;$('#myOut').innerHTML=md(myth.text);sectionize($('#myOut'));math($('#myOut'));['#myCopy','#myMd','#myDoc'].forEach(s=>$(s).disabled=false);$('#myNext').hidden=false}
 $('#myGo').addEventListener('click',async()=>{
-  const g=$('#myG').value,t=$('#myT').value.trim(),ind=$('#myI').value.trim(),img=myth.img();
-  if(!t&&!ind&&!img)return setStatus($('#myS'),'err','請至少輸入主題、學習內容指標，或上傳一個檔案。');
+  const g=$('#myG').value,t=$('#myT').value.trim(),ind=$('#myI').value.trim(),img=myth.img(),pt=$('#myP').value.trim();
+  if(!t&&!ind&&!img&&!pt)return setStatus($('#myS'),'err','請至少輸入主題、學習內容指標、貼上文字素材，或上傳一個檔案。');
   if(needKey())return;
-  const user='年級：'+(g||'未提供')+'，主題：'+(t||'未提供')+'，學習內容指標：'+(ind||'未提供')+(img?'\n（老師上傳了 '+img.length+' 個檔案：'+img.map(f=>f.name).join('、')+'，請先完成「圖片辨識結果」）':'');
+  const user='年級：'+(g||'未提供')+'，主題：'+(t||'未提供')+'，學習內容指標：'+(ind||'未提供')+(pt?'\n\n【老師貼上的文字素材】（可能是題目、學生作答或課本內容，請先從中找出評量目標與學生可能的迷思）\n'+pt.slice(0,30000)+'\n':'')+(img?'\n（老師上傳了 '+img.length+' 個檔案：'+img.map(f=>f.name).join('、')+'，請先完成「圖片辨識結果」）':'');
   myth.hist=[{role:'user',parts:userParts(user,img)}];
   $('#myGo').disabled=true;const stop=timerStatus($('#myS'),img?'正在辨識上傳的檔案並設計教案':'正在分析迷思並設計教案');const undo=showLoading($('#myOut'),img?'AI 正在辨識檔案並設計教案…':'AI 正在分析迷思並設計教案…','通常需要 20～60 秒');$('#myNext').hidden=true;
   try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7,limit:120,note:stop.label});
@@ -1584,18 +1601,35 @@ const cube=(()=>{
   return {render,svgFor,reset};
 })();
 
+/* 貼上文字素材：字數提示；在單行欄位貼上長文時，自動改放到素材框 */
+function pasteBox(ta,cnt){const u=()=>{const n=ta.value.trim().length;cnt.textContent=n?'已貼上 '+n+' 字'+(n>30000?'（超過 30000 字，只會使用前 30000 字）':''):''};ta.addEventListener('input',u);u();return u}
+const myPu=pasteBox($('#myP'),$('#myPc')),exPu=pasteBox($('#exP'),$('#exPc'));
+[['#myT','#myP',myPu],['#exObj','#exP',exPu]].forEach(([inp,ta,u])=>$(inp).addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');
+  if(t&&(t.length>40||/\n/.test(t.trim()))){e.preventDefault();const box=$(ta);box.value=(box.value.trim()?box.value.trim()+'\n\n':'')+t.trim();u();box.dispatchEvent(new Event('input'));
+    toast('內容比較長，已自動放進下方的文字素材框');box.focus();box.scrollIntoView({behavior:'smooth',block:'center'})}}));
+$('#exP').addEventListener('input',()=>exCheck(true));
+/* 交給 Claude 製作：複製完整指令到剪貼簿，並開啟 Claude（內容不長時直接帶入輸入框） */
+$('#myClaude').addEventListener('click',()=>{if(!myth.text)return toast('請先產生教案');
+  const extra=$('#myFixT').value.trim();
+  const prompt='請幫我把下面這份「破除數學迷思」教案，做成一個上課用的單頁互動網頁（請直接做成可以預覽的 HTML 網頁）。\n\n【網頁設計規範】\n'+$('#p-web').textContent.replace(/^你是[^。]*。/,'').trim()+
+    (extra?'\n\n【老師的額外要求】\n'+extra:'')+'\n\n【定案教案】\n'+myth.text;
+  const short=encodeURIComponent(prompt).length<12000;
+  const url='https://claude.ai/new'+(short?'?q='+encodeURIComponent(prompt):'');
+  const w=window.open(url,'_blank');
+  copy(prompt,'').then(ok=>{setStatus($('#myS2'),'okc',(ok?'完整指令已複製到剪貼簿。':'')+(short?'Claude 的輸入框應該已帶入內容，檢查後按送出即可；若是空的，請按 Cmd＋V（Windows：Ctrl＋V）貼上。':'教案比較長，請在 Claude 的輸入框按 Cmd＋V（Windows：Ctrl＋V）貼上後送出。'))});
+  if(!w)toast('瀏覽器擋住了新分頁，請允許彈出視窗，或自行開啟 claude.ai 後貼上')});
 /* ================= 清除，重新開始 ================= */
 const blank={};['geoPrev','geoTips','exPrev','myOut'].forEach(id=>blank[id]=$('#'+id).innerHTML);
 const RESET={
   geo(){$('#geoQ').value='';store('geo-q',null);geo.img.clear();geo.hist=[];geo.res=null;$('#geoFixT').value='';$('#geoFix').hidden=true;
     $('#geoPrev').innerHTML=blank.geoPrev;$('#geoTips').innerHTML=blank.geoTips;$('#geoSvgCode').textContent='（尚未產生）';$('#geoGgb').textContent='（尚未產生）';
     ['#geoCopySvg','#geoDlSvg','#geoDlPng','#geoCopyGgb','#geoCopyLines'].forEach(x=>$(x).disabled=true);setStatus($('#geoS'));$('#geoQ').focus()},
-  exam(){$('#exG').value='';$('#exObj').value='';$('#exX').value='';exFiles.clear();store('exam-form',null);
+  exam(){$('#exG').value='';$('#exObj').value='';$('#exP').value='';exPu();$('#exX').value='';exFiles.clear();store('exam-form',null);
     document.querySelectorAll('.trow').forEach(r=>{const i=+r.dataset.i;r.querySelector('input[type=checkbox]').checked=i===0;r.querySelector('.num').value=i===0?4:i===2?3:2});
     if($('#exSub'))$('#exSub').value=3;exTotal();exExRender();$('#exMiss').classList.remove('on');exam.data=null;exam.figs=[];$('#exPrev').innerHTML=blank.exPrev;
     ['#exDocx','#exCopy'].forEach(x=>$(x).disabled=true);setStatus($('#exS'));$('#exG').focus()},
   myth(){$('#myG').value='';$('#myT').value='';$('#myI').value='';$('#myFixT').value='';myth.img.clear();myth.hist=[];myth.text='';myth.html='';
-    myExRender();$('#myOut').innerHTML=blank.myOut;$('#myNext').hidden=true;$('#myWebCard').hidden=true;$('#myFrame').srcdoc='';
+    myExRender();$('#myP').value='';myPu();$('#myOut').innerHTML=blank.myOut;$('#myNext').hidden=true;$('#myWebCard').hidden=true;$('#myFrame').srcdoc='';
     ['#myCopy','#myMd','#myDoc'].forEach(x=>$(x).disabled=true);setStatus($('#myS'));setStatus($('#myS2'));$('#myT').focus()},
   cube(){cube.reset()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;
