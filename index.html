@@ -81,9 +81,23 @@ label.f>span{display:block;font-size:14.5px;font-weight:700;margin-bottom:5px}
 textarea,.txt,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px}
 textarea{min-height:120px;resize:vertical;line-height:1.55}
 textarea:focus,.txt:focus,select:focus,.num:focus,.cell:focus{outline:3px solid color-mix(in srgb,var(--teal2) 40%,transparent);border-color:var(--teal2)}
-.drop{margin-top:12px;border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;cursor:pointer;color:var(--mute);font-size:14.5px;display:block}
-.drop:hover,.drop.over{border-color:var(--teal2);background:var(--soft)}
-.drop input{display:none}
+
+
+.drop{margin-top:14px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;text-align:start;cursor:pointer;
+  border:2px dashed var(--tc,var(--teal));border-radius:14px;padding:14px 16px;background:var(--panel);color:var(--ink);box-shadow:0 2px 6px rgba(20,24,51,.06);transition:background .15s}
+.drop:hover,.drop.over{background:var(--tcs,var(--soft));border-style:solid}
+.drop:focus-within{outline:3px solid color-mix(in srgb,var(--tc,var(--teal)) 45%,transparent);outline-offset:2px}
+.drop.has{border-style:solid}
+.dico{width:52px;height:52px;border-radius:14px;background:var(--tcs,var(--soft));color:var(--tcl,var(--teal2));display:grid;place-items:center}
+.dtx{display:grid;gap:3px}
+.dtx strong{font-size:16.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dtx em{font-style:normal;font-size:12.5px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.dtx>span{font-size:14px;color:var(--mute);line-height:1.55}
+.dtx .dhint{font-size:13px}
+.dbtn{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--tc,var(--teal));color:#fff;font-weight:700;white-space:nowrap}
+@media(max-width:600px){.drop{grid-template-columns:44px minmax(0,1fr)}.dico{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.drop{transition:none}}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .thumb{display:none;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:14px}
 .thumb.on{display:flex}
 textarea.paste{min-height:120px;font-size:15px;line-height:1.6}
@@ -125,7 +139,7 @@ textarea.paste{min-height:120px;font-size:15px;line-height:1.6}
 .fbody img{display:block;max-width:none}
 .fbody iframe{width:100%;height:100%;border:0}
 .fnote{font-size:12.5px;color:var(--mute);padding:4px 10px;border-top:1px solid var(--line)}
-.drop.has{border-style:solid;border-color:var(--teal2)}
+
 .status{margin-top:12px;font-size:15px;min-height:24px}
 .busy{color:var(--amber2);font-weight:500}
 .err{color:#C2410C;font-weight:500}
@@ -492,7 +506,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
           <button class="ex" type="button" data-t="平行四邊形 ABCD，底 AB＝10 cm，高 6 cm，畫出由 D 到 AB 的高 DE。">平行四邊形面積</button>
           <button class="ex" type="button" data-t="△ABC 與 △DEF 中，AB＝DE、∠B＝∠E、BC＝EF，標示對應相等的邊與角（SAS 全等）。">SAS 全等</button>
         </div>
-        <label class="drop" id="geoDrop"><strong>或上傳題目檔案</strong><br>圖片、PDF、文字檔都可以，可一次多個<br>點這裡選擇或拖進來；不填文字也能直接產生<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="geoImg"></label>
+        <label class="drop" id="geoDrop"><span class="dico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="dtx"><strong>上傳題目檔案<em>選填</em></strong><span>圖片、PDF、文字檔都可以，可一次多個；不填文字也能直接產生</span><span class="dhint">或直接把檔案拖進這個框</span></span><span class="dbtn">選擇檔案（可多選）</span><input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="geoImg"></label>
         <div class="thumb" id="geoThumb"></div>
         <button class="btn pri big" id="geoGo" type="button" style="margin-top:14px">產生圖形與 GeoGebra 指令</button>
         <div class="status" id="geoS" aria-live="polite"></div>
@@ -574,7 +588,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <input id="exObj" class="txt" placeholder="例如：分數的加減、比例、面積、一元一次方程式">
         <p class="hint" id="exExLab" style="margin:8px 0 4px">常見單元（先選年級，會換成該年級的單元）：</p>
         <div class="row" id="exObjEx"></div>
-        <label class="drop" id="exDrop"><strong>或上傳參考檔案</strong><br>課本頁面、講義、舊考卷（圖片、PDF、文字檔）<br>有上傳檔案或貼上文字時，評量目標可以不填<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="exImg"></label>
+        <label class="drop" id="exDrop"><span class="dico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="dtx"><strong>上傳參考檔案<em>選填</em></strong><span>課本頁面、講義、舊考卷（圖片、PDF、文字檔）；有上傳檔案或貼上文字時，評量目標可以不填</span><span class="dhint">或直接把檔案拖進這個框</span></span><span class="dbtn">選擇檔案（可多選）</span><input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="exImg"></label>
         <div class="thumb" id="exThumb"></div>
         <label class="f"><span>或貼上參考文字</span><textarea id="exP" class="paste" placeholder="可以直接貼上課本段落、講義內容或舊考卷的題目文字；&#10;AI 會依這些內容的範圍與風格出新題（不會照抄原題）。"></textarea></label>
         <p class="hint pcount" id="exPc"></p>
@@ -622,7 +636,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <p class="hint pcount" id="myPc"></p>
         <p class="hint" id="myExLab" style="margin:10px 0 4px">常見迷思主題：</p>
         <div class="row" id="myEx"></div>
-        <label class="drop" id="myDrop"><strong>上傳檔案</strong><br>題目、課本頁面、考卷或學生作答<br>圖片、PDF、文字檔都可以，可一次多個<input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="myImg"></label>
+        <label class="drop" id="myDrop"><span class="dico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="dtx"><strong>上傳題目或學生作答<em>選填</em></strong><span>題目、課本頁面、考卷或學生作答；圖片、PDF、文字檔都可以，可一次多個</span><span class="dhint">或直接把檔案拖進這個框</span></span><span class="dbtn">選擇檔案（可多選）</span><input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="myImg"></label>
         <div class="thumb" id="myThumb"></div>
         <button class="btn pri big" id="myGo" type="button" style="margin-top:14px">產生教案與視覺輔助圖形</button>
         <div class="status" id="myS" aria-live="polite"></div>
