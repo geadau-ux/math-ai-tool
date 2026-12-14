@@ -401,7 +401,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gT">
   <div class="gbox">
     <h2 id="gT">歡迎使用數學教學 AI 工具箱</h2>
-    <p class="hint" style="font-size:15.5px;margin:0">「診斷教學應用」「幾何繪圖助手」「數學命題 2.0」會用 <strong>您自己的 Google Gemini API 金鑰</strong> 產生內容。「積木立體圖」不需要金鑰。</p>
+    <p class="hint" style="font-size:15.5px;margin:0">「診斷教學應用」「幾何繪圖助手」「評量命題助手」會用 <strong>您自己的 Google Gemini API 金鑰</strong> 產生內容。「積木立體圖」不需要金鑰。</p>
     <p style="margin:16px 0 0;font-weight:700">還沒有金鑰嗎？只要三步驟，免費申請：</p>
     <ol class="gsteps">
       <li><span>開啟 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio 金鑰頁面</a>（aistudio.google.com/apikey），用 Google 帳號登入。</span></li>
@@ -442,7 +442,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
     <button data-go="myth" type="button">診斷教學應用</button>
     <button data-go="geo" type="button">幾何繪圖助手</button>
     <button data-go="cube" type="button">積木立體圖</button>
-    <button data-go="exam" type="button">數學命題 2.0</button>
+    <button data-go="exam" type="button">評量命題助手</button>
   </nav>
   <p class="kline" id="kStat">尚未設定 API 金鑰</p>
 </header>
@@ -494,7 +494,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
     </button>
     <button class="tcard" data-go="exam" type="button">
       <span class="pic"><svg width="56" height="62" viewBox="0 0 56 62" aria-hidden="true"><rect x="4" y="3" width="48" height="56" rx="5" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M13 17h30M13 27h30M13 37h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="47" r="7" fill="var(--tc2)"/></svg></span>
-      <span><span class="kick">④ 出題評量</span><h3>數學命題 2.0</h3><p>輸入年級、評量目標、題型題數，產出含精確附圖與詳解的 Word 試卷。</p>
+      <span><span class="kick">④ 出題評量</span><h3>評量命題助手</h3><p>輸入年級、評量目標、題型題數，產出含精確附圖與詳解的 Word 試卷。</p>
       <span class="tag">國小一～國中九</span><span class="tag">NAEP 標籤</span><span class="tag">.docx</span><br><span class="go">開始命題 →</span></span>
     </button>
 </div>
@@ -586,9 +586,9 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   </div>
 </section>
 
-<!-- ============ ② 數學命題 2.0 ============ -->
+<!-- ============ ② 評量命題助手 ============ -->
 <section class="view" id="v-exam">
-  <div class="vtitle"><h1>數學命題 2.0</h1><p>依 108 課綱出題，產出試題區＋詳解區的 Word 試卷</p><button class="btn reset" type="button" data-reset="exam">清除，重新開始</button></div>
+  <div class="vtitle"><h1>評量命題助手</h1><p>依 108 課綱出題，產出試題區＋詳解區的 Word 試卷</p><button class="btn reset" type="button" data-reset="exam">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card inp">
@@ -1277,7 +1277,7 @@ $('#geoDlPng').addEventListener('click',()=>pngDownload(geo.res.svg,'幾何圖�
 $('#geoCopyGgb').addEventListener('click',()=>copy(ggbOneLine(geo.res.ggb),'已複製！到 GeoGebra 輸入列貼上，按一次 Enter'));
 $('#geoCopyLines').addEventListener('click',()=>copy(geo.res.ggb,'已複製逐行指令（GeoGebra 輸入列一次只能貼一行）'));
 
-/* ================= ② 數學命題 2.0 ================= */
+/* ================= ② 評量命題助手 ================= */
 const GRADES=['國小一年級','國小二年級','國小三年級','國小四年級','國小五年級','國小六年級','國中七年級','國中八年級','國中九年級'];
 $('#exG').add(new Option('請選擇年級',''));GRADES.forEach(g=>$('#exG').add(new Option(g+(g.startsWith('國中')?'（國'+'一二三'[GRADES.indexOf(g)-6]+'）':''),g)));
 const TYPES=['單選題','是非題','填充題','配合題','計算題','應用題','素養題','題組題'];
