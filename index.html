@@ -401,7 +401,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gT">
   <div class="gbox">
     <h2 id="gT">歡迎使用數學教學 AI 工具箱</h2>
-    <p class="hint" style="font-size:15.5px;margin:0">「破除數學迷思」「幾何繪圖助手」「數學命題 2.0」會用 <strong>您自己的 Google Gemini API 金鑰</strong> 產生內容。「積木立體圖」不需要金鑰。</p>
+    <p class="hint" style="font-size:15.5px;margin:0">「診斷教學應用」「幾何繪圖助手」「數學命題 2.0」會用 <strong>您自己的 Google Gemini API 金鑰</strong> 產生內容。「積木立體圖」不需要金鑰。</p>
     <p style="margin:16px 0 0;font-weight:700">還沒有金鑰嗎？只要三步驟，免費申請：</p>
     <ol class="gsteps">
       <li><span>開啟 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio 金鑰頁面</a>（aistudio.google.com/apikey），用 Google 帳號登入。</span></li>
@@ -439,7 +439,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   </div>
   <nav aria-label="工具">
     <button data-go="home" type="button">首頁</button>
-    <button data-go="myth" type="button">破除數學迷思</button>
+    <button data-go="myth" type="button">診斷教學應用</button>
     <button data-go="geo" type="button">幾何繪圖助手</button>
     <button data-go="cube" type="button">積木立體圖</button>
     <button data-go="exam" type="button">數學命題 2.0</button>
@@ -479,7 +479,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   <div class="cards">
     <button class="tcard" data-go="myth" type="button">
       <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><path d="M31 6a17 17 0 0 0-10 31v7h20v-7A17 17 0 0 0 31 6z" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M23 51h16M25 57h12" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><path d="M24 22l14 10M38 22L24 32" stroke="var(--tc2)" stroke-width="3" stroke-linecap="round"/></svg></span>
-      <span><span class="kick">① 設計教學</span><h3>破除數學迷思</h3><p>診斷常見迷思，依「引發認知衝突 → 討論解決衝突 → 鞏固應用」設計教案，再一鍵產生互動教學網頁。</p>
+      <span><span class="kick">① 設計教學</span><h3>診斷教學應用</h3><p>診斷常見迷思，依「引發認知衝突 → 討論解決衝突 → 鞏固應用」設計教案，再一鍵產生互動教學網頁。</p>
       <span class="tag">可上傳學生作答</span><span class="tag">認知衝突</span><span class="tag">互動網頁</span><br><span class="go">開始設計 →</span></span>
     </button>
     <button class="tcard" data-go="geo" type="button">
@@ -633,9 +633,9 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   </div>
 </section>
 
-<!-- ============ 破除數學迷思 ============ -->
+<!-- ============ 診斷教學應用 ============ -->
 <section class="view" id="v-myth">
-  <div class="vtitle"><h1>破除數學迷思</h1><p>找出學生的迷思，設計「引發認知衝突 → 討論解決衝突 → 鞏固應用」教案，再做成上課用的互動網頁</p><button class="btn reset" type="button" data-reset="myth">清除，重新開始</button></div>
+  <div class="vtitle"><h1>診斷教學應用</h1><p>找出學生的迷思，設計「引發認知衝突 → 討論解決衝突 → 鞏固應用」教案，再做成上課用的互動網頁</p><button class="btn reset" type="button" data-reset="myth">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card inp">
@@ -1419,7 +1419,7 @@ $('#exDocx').addEventListener('click',async()=>{const d=exam.data;if(!d)return;$
     download(pkg,safeName(d.grade)+'_'+safeName(d.topic)+'_數學評量卷.docx');toast('Word 試卷已下載')}
   catch(err){toast('Word 產生失敗：'+err.message)}finally{$('#exDocx').disabled=false}});
 
-/* ================= 破除數學迷思 ================= */
+/* ================= 診斷教學應用 ================= */
 const myth={hist:[],text:'',img:picker('my'),html:''};
 ['#myG'].forEach(s=>{$(s).add(new Option('（未指定，讓 AI 判斷）',''));GRADES.concat(['高中一年級','高中二年級','高中三年級']).forEach(g=>$(s).add(new Option(g+(g.startsWith('國中')?'（國'+'一二三'[GRADES.indexOf(g)-6]+'）':g.startsWith('高中')?'（高'+'一二三'['高中一年級,高中二年級,高中三年級'.split(',').indexOf(g)]+'）':''),g)))});
 $('#myEx').addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)return;if($('#myG').value!==b.dataset.g){$('#myG').value=b.dataset.g;myExRender()}$('#myT').value=b.dataset.t;$('#myI').value=''});
@@ -1460,10 +1460,10 @@ $('#myWeb').addEventListener('click',async()=>{if(!myth.text)return;if(needKey()
     setStatus($('#myS2'),'okc','網頁已生成（'+stop()+' 秒）'+(cut?'，但內容可能被截斷，建議再生成一次。':'。'));$('#myWebCard').scrollIntoView({behavior:'smooth',block:'start'})}
   catch(err){stop();setStatus($('#myS2'),'err',err.message)}finally{bs.forEach(b=>b.disabled=false)}});
 $('#myWebOpen').addEventListener('click',()=>{const w=window.open(URL.createObjectURL(new Blob([myth.html],{type:'text/html'})),'_blank');if(!w)toast('瀏覽器擋住了新視窗，請改用「下載 HTML」')});
-$('#myWebDl').addEventListener('click',()=>download(new Blob([myth.html],{type:'text/html'}),safeName($('#myT').value||'破除數學迷思')+'_互動教學網頁.html'));
+$('#myWebDl').addEventListener('click',()=>download(new Blob([myth.html],{type:'text/html'}),safeName($('#myT').value||'診斷教學應用')+'_互動教學網頁.html'));
 $('#myWebCopy').addEventListener('click',()=>copy(myth.html,'已複製網頁程式碼'));
 $('#myCopy').addEventListener('click',()=>copy(myth.text,'已複製教案文字'));
-$('#myMd').addEventListener('click',()=>download(new Blob([myth.text],{type:'text/markdown;charset=utf-8'}),safeName($('#myT').value||'破除數學迷思')+'_教案.md'));
+$('#myMd').addEventListener('click',()=>download(new Blob([myth.text],{type:'text/markdown;charset=utf-8'}),safeName($('#myT').value||'診斷教學應用')+'_教案.md'));
 function texPlain(x){return x.replace(/\^\s*\{?\s*\\circ\s*\}?/g,'°').replace(/\\left|\\right/g,'').replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'$1/$2').replace(/\\sqrt\{([^{}]+)\}/g,'√($1)').replace(/\\text\{([^{}]*)\}/g,'$1')
   .replace(/\\times/g,'×').replace(/\\div/g,'÷').replace(/\\cdot/g,'·').replace(/\\leq?/g,'≤').replace(/\\geq?/g,'≥').replace(/\\neq/g,'≠').replace(/\\pi/g,'π')
   .replace(/\\angle/g,'∠').replace(/\\triangle/g,'△').replace(/\\circ/g,'°').replace(/\^\{?2\}?/g,'²').replace(/\^\{?3\}?/g,'³').replace(/\\left|\\right/g,'').replace(/[{}]/g,'').replace(/\\/g,'').replace(/([∠×÷·≤≥≠△])\s+/g,'$1').replace(/\s+([×÷])/g,'$1')}
@@ -1482,7 +1482,7 @@ async function mdDocx(text){picId=0;const media=[],rels=[];let b='',code=null,la
     if((m=line.match(/^>\s?(.*)/))){b+=wp('　'+clean(m[1]),{color:'555555'});continue}
     b+=wp(clean(line))}
   return docxPackage(b,rels,media)}
-$('#myDoc').addEventListener('click',async()=>{try{download(await mdDocx(myth.text),safeName($('#myT').value||'破除數學迷思')+'_教案.docx');toast('Word 教案已下載')}catch(e){toast('Word 產生失敗：'+e.message)}});
+$('#myDoc').addEventListener('click',async()=>{try{download(await mdDocx(myth.text),safeName($('#myT').value||'診斷教學應用')+'_教案.docx');toast('Word 教案已下載')}catch(e){toast('Word 產生失敗：'+e.message)}});
 
 /* ================= ④ 積木立體圖 ================= */
 const cube=(()=>{
@@ -1645,7 +1645,7 @@ $('#exP').addEventListener('input',()=>exCheck(true));
 /* 交給 Claude 製作：複製完整指令到剪貼簿，並開啟 Claude（內容不長時直接帶入輸入框） */
 $('#myClaude').addEventListener('click',()=>{if(!myth.text)return toast('請先產生教案');
   const extra=$('#myFixT').value.trim();
-  const prompt='請幫我把下面這份「破除數學迷思」教案，做成一個上課用的單頁互動網頁（請直接做成可以預覽的 HTML 網頁）。\n\n【網頁設計規範】\n'+$('#p-web').textContent.replace(/^你是[^。]*。/,'').trim()+
+  const prompt='請幫我把下面這份「診斷教學應用」教案，做成一個上課用的單頁互動網頁（請直接做成可以預覽的 HTML 網頁）。\n\n【網頁設計規範】\n'+$('#p-web').textContent.replace(/^你是[^。]*。/,'').trim()+
     (extra?'\n\n【老師的額外要求】\n'+extra:'')+'\n\n【定案教案】\n'+myth.text;
   const short=encodeURIComponent(prompt).length<12000;
   const url='https://claude.ai/new'+(short?'?q='+encodeURIComponent(prompt):'');
