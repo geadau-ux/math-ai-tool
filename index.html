@@ -90,6 +90,11 @@ label.f>span{display:block;font-size:14.5px;font-weight:700;margin-bottom:5px}
 .endrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .endrow>strong{min-width:7.5em;font-size:15.5px}
 .ptitle{margin:0 0 10px;font-size:18px;color:var(--tcl);display:flex;align-items:center;gap:4px}
+.blk{margin-top:6px;font-size:14px;line-height:1.6;border-radius:10px;padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.blk.ok{background:light-dark(#E9F7EE,#12291B);color:light-dark(#1E6B3E,#7FD6A0)}
+.blk.warn{background:light-dark(#FFF4DA,#2E2410);color:light-dark(#7A4B00,#F7CF4F)}
+.blk button{font:inherit;font-weight:700;font-size:13px;border:1.5px solid currentColor;background:var(--panel);color:inherit;border-radius:999px;padding:1px 10px;cursor:pointer}
+.blk span{font-size:13px;opacity:.85}
 .req.opt{background:var(--bg);color:var(--mute);border-color:var(--line)}
 .card.res.fb{padding:0;overflow:hidden}
 .card.res.fb>.figbar strong{font-size:17px}
@@ -466,7 +471,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   body.fit .foot p{margin:0;max-width:none;font-size:13px;line-height:1.5}
   body.fit .foot .fmain{font-size:13px;margin:0}
   body.fit .foot .fdesc{display:none}
-  body.fit #toast{bottom:56px}
+  body.fit #toast{top:118px;bottom:auto}
 }
 
 @media(min-width:1100px){.hright{flex-wrap:nowrap}.hbar{flex-wrap:nowrap}}
@@ -1376,13 +1381,28 @@ function ggbOneLine(src){const Q='"',lines=ggbLines(src).split('\n').filter(Bool
   const enc=l=>Q+l.split(Q).join(Q+' + UnicodeToLetter(34) + '+Q)+Q;
   return 'Execute({'+lines.map(enc).join(', ')+'})'}
 
-/* 送出前檢查：範例句裡的「＿」還沒換掉時，先提醒並選取 */
-function blankLeft(id){const ta=$('#'+id),i=ta.value.indexOf('＿');if(i<0)return false;let j=i;while(ta.value[j]==='＿')j++;
-  ta.focus();ta.setSelectionRange(i,j);toast('還有空格「＿」沒有填，已幫您選取，直接輸入就能替換');return true}
+/* 空格檢查：「＿」兩旁都沒有文字，才算「還沒填」；旁邊已經打了字（例如「＿運動會＿」），剩下的「＿」送出前自動拿掉 */
+const isC=ch=>!!ch&&/[\p{L}\p{N}]/u.test(ch);
+function blankScan(v){const out=[];v.replace(/＿+/g,(m,o)=>{if(!isC(v[o-1])&&!isC(v[o+m.length]))out.push([o,o+m.length]);return m});return out}
+const lineOf=(v,o)=>v.slice(0,o).split('\n').length;
+function pickBlank(ta,k){const u=blankScan(ta.value);if(!u[k])return;ta.focus();ta.setSelectionRange(u[k][0],u[k][1])}
+function blankNote(ta){let p=ta.nextElementSibling;if(!p||!p.classList.contains('blk')){p=document.createElement('div');p.className='blk';p.setAttribute('aria-live','polite');ta.insertAdjacentElement('afterend',p);
+    p.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pickBlank(ta,+b.dataset.k)})}
+  const v=ta.value,u=blankScan(v);
+  if(!v.trim()){p.hidden=true;return}p.hidden=false;
+  if(!u.length){p.className='blk ok';p.innerHTML='✔ 空格都填好了，可以送出。';return}
+  p.className='blk warn';
+  p.innerHTML='還有 <b>'+u.length+'</b> 個空格要填：'+u.map((x,k)=>{const n=lineOf(v,x[0]);const ln=v.split('\n')[n-1].trim();return '<button type="button" data-k="'+k+'" title="'+esc(ln)+'">第 '+n+' 行</button>'}).join('')+'<span>按一下就會選取該空格；用不到的句子，整行刪掉即可。</span>'}
+/* 送出前檢查：還有沒填的空格就選取它並提醒；只剩黏在文字旁的「＿」就自動清掉 */
+function blankLeft(id){const ta=$('#'+id),u=blankScan(ta.value);
+  if(!u.length){if(ta.value.includes('＿'))ta.value=ta.value.replace(/＿+/g,'').replace(/[ 　]{2,}/g,' ');blankNote(ta);return false}
+  ta.focus();ta.setSelectionRange(u[0][0],u[0][1]);blankNote(ta);
+  toast('第 '+lineOf(ta.value,u[0][0])+' 行還有空格沒填（共 '+u.length+' 個），已幫您選取，直接輸入就能替換');return true}
+['geoFixT','myFixT'].forEach(id=>{const ta=$('#'+id);if(ta){ta.addEventListener('input',()=>blankNote(ta));blankNote(ta)}});
 /* 修改範例：按一下帶入句子，並自動選取第一個「＿」 */
 document.addEventListener('click',e=>{const b=e.target.closest('.fx');if(!b)return;const ta=$('#'+b.dataset.to);
   const v=ta.value.replace(/\s+$/,'');ta.value=(v?v+'\n':'')+b.dataset.t.replace(/（例如：[^）]*）/g,'');ta.focus();
-  const i=ta.value.indexOf('＿',v.length);if(i>=0){let j=i;while(ta.value[j]==='＿')j++;ta.setSelectionRange(i,j)}});
+  const i=ta.value.indexOf('＿',v.length);if(i>=0){let j=i;while(ta.value[j]==='＿')j++;ta.setSelectionRange(i,j)}blankNote(ta)});
 /* 結果區：產生中的等待畫面；失敗時還原 */
 function showLoading(el,title,sub){const prev=el.innerHTML;el.innerHTML='<div class="loading"><div class="spin" aria-hidden="true"></div><strong>'+title+'</strong><span>'+sub+'</span></div>';return ()=>{el.innerHTML=prev}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-try=geo]');if(!b)return;$('#geoQ').value=b.dataset.t;store('geo-q',b.dataset.t);$('#geoQ').scrollIntoView({behavior:'smooth',block:'center'});$('#geoGo').click()});
@@ -1423,7 +1443,7 @@ async function geoRun(fix){
     $('#geoSvgCode').textContent=sv;$('#geoGgb').textContent=geo.res.ggb||'（AI 沒有產生指令，請再試一次）';
     $('#geoTips').innerHTML=geo.res.tips.map(t=>'<li>'+esc(t)+'</li>').join('')||'<li class="hint">（無）</li>';
     ['#geoCopySvg','#geoDlSvg','#geoDlPng','#geoCopyGgb','#geoCopyLines'].forEach(s=>$(s).disabled=false);
-    $('#geoFix').hidden=false;if(fix)$('#geoFixT').value='';
+    $('#geoFix').hidden=false;if(fix){$('#geoFixT').value='';blankNote($('#geoFixT'))}
     setStatus($('#geoS'),'okc','完成（'+stop()+' 秒）。請檢查圖形是否符合題意；還想加東西或換數字，可以在「想再加東西或改一改？」輸入需求。')}
   catch(err){stop();undo();if(fix)geo.hist.pop();setStatus($('#geoS'),'err',err.message)}
   finally{btns.forEach(b=>b.disabled=false)}}
@@ -1609,10 +1629,10 @@ $('#myGo').addEventListener('click',async()=>{
     myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myWebCard').hidden=true;myTab('out');
     setStatus($('#myS'),'okc','完成（'+stop()+' 秒）。請看教案內容，看完可以直接下載；想修改或做成互動網頁，請用右邊的分頁（選用）。')}
   catch(err){stop();undo();if(myth.text)$('#myNext').hidden=false;setStatus($('#myS'),'err',err.message)}finally{$('#myGo').disabled=false}});
-$('#myFix').addEventListener('click',async()=>{const f=$('#myFixT').value.trim();if(!f)return toast('請先在框內寫下想修改的地方');if(blankLeft('myFixT'))return;if(needKey())return;
+$('#myFix').addEventListener('click',async()=>{if(!$('#myFixT').value.trim())return toast('請先在框內寫下想修改的地方');if(blankLeft('myFixT'))return;const f=$('#myFixT').value.trim();if(needKey())return;
   myth.hist.push({role:'user',parts:[{text:'請依下列意見修改教案，並完整輸出修改後的整份教案（保持相同的標題結構；若圖形條件改變，請同步更新教學圖示）：\n'+f}]});
   const bs=[$('#myFix'),$('#myWeb')];bs.forEach(b=>b.disabled=true);const stop=timerStatus($('#myS2'),'正在修改教案');
-  try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7,limit:120,note:stop.label});myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myFixT').value='';
+  try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7,limit:120,note:stop.label});myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myFixT').value='';blankNote($('#myFixT'));
     setStatus($('#myS2'),'okc','已修改完成（'+stop()+' 秒）。還想再改，可以回到「修改教案」；也可以「做成互動網頁」。');myTab('out');toast('教案已修改完成')}
   catch(err){stop();myth.hist.pop();setStatus($('#myS2'),'err',err.message)}finally{bs.forEach(b=>b.disabled=false)}});
 $('#myWeb').addEventListener('click',async()=>{if(!myth.text)return;if(needKey())return;
@@ -1833,7 +1853,7 @@ const RESET={
   cube(){cube.reset()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='確定清除？再按一次';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('sure');b.textContent='清除，重新開始'},3500);return}
-  clearTimeout(b._t);b.classList.remove('sure');b.textContent='清除，重新開始';stopAI();RESET[b.dataset.reset]();window.scrollTo(0,0);document.querySelectorAll('.view.on .two>*,.view.on .ctrl').forEach(x=>x.scrollTop=0);toast('已清除，可以重新開始')});
+  clearTimeout(b._t);b.classList.remove('sure');b.textContent='清除，重新開始';stopAI();RESET[b.dataset.reset]();['geoFixT','myFixT'].forEach(id=>blankNote($('#'+id)));window.scrollTo(0,0);document.querySelectorAll('.view.on .two>*,.view.on .ctrl').forEach(x=>x.scrollTop=0);toast('已清除，可以重新開始')});
 
 /* ================= 啟動 ================= */
 document.querySelectorAll('.card.inp').forEach(c=>{const n=c.querySelector(':scope>h2 .n');if(n)c.classList.add('s'+n.textContent.trim())});
