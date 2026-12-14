@@ -159,8 +159,10 @@ textarea.paste{min-height:120px;font-size:15px;line-height:1.6}
 .lg::before{content:attr(data-n);position:absolute;inset-inline-start:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
 .stg4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 .stg4 i{font-style:normal;font-weight:700;font-size:16px;color:var(--k);background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--k);border-radius:10px;padding:8px 10px;display:grid;gap:2px}
+.stg-src{display:block!important;grid-column:1/-1;margin-top:8px;font-size:13px;color:var(--mute)}
 .stg4 small{font-weight:400;font-size:13px;color:var(--mute);line-height:1.5}
 @media(max-width:700px){.leg2{grid-template-columns:minmax(0,1fr)}.stg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.stg4{grid-template-columns:minmax(0,1fr)}}
 .emp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center;padding:20px;width:100%;color:#2A2F45;text-align:start}
 .emp-fig{margin:0;background:#fff;border:1px dashed #C4C9DD;border-radius:12px;padding:10px;text-align:center}
 .emp-fig svg{width:100%;height:auto;max-height:280px}
@@ -477,7 +479,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   <div class="cards">
     <button class="tcard" data-go="myth" type="button">
       <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><path d="M31 6a17 17 0 0 0-10 31v7h20v-7A17 17 0 0 0 31 6z" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M23 51h16M25 57h12" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><path d="M24 22l14 10M38 22L24 32" stroke="var(--tc2)" stroke-width="3" stroke-linecap="round"/></svg></span>
-      <span><span class="kick">① 設計教學</span><h3>破除數學迷思</h3><p>診斷常見迷思，依「引發衝突 → 澄清概念 → 練習檢核」設計教案，再一鍵產生互動教學網頁。</p>
+      <span><span class="kick">① 設計教學</span><h3>破除數學迷思</h3><p>診斷常見迷思，依「引發認知衝突 → 討論解決衝突 → 鞏固應用」設計教案，再一鍵產生互動教學網頁。</p>
       <span class="tag">可上傳學生作答</span><span class="tag">認知衝突</span><span class="tag">互動網頁</span><br><span class="go">開始設計 →</span></span>
     </button>
     <button class="tcard" data-go="geo" type="button">
@@ -633,7 +635,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ 破除數學迷思 ============ -->
 <section class="view" id="v-myth">
-  <div class="vtitle"><h1>破除數學迷思</h1><p>找出學生的迷思，設計「引發衝突 → 澄清概念 → 練習檢核」教案，再做成上課用的互動網頁</p><button class="btn reset" type="button" data-reset="myth">清除，重新開始</button></div>
+  <div class="vtitle"><h1>破除數學迷思</h1><p>找出學生的迷思，設計「引發認知衝突 → 討論解決衝突 → 鞏固應用」教案，再做成上課用的互動網頁</p><button class="btn reset" type="button" data-reset="myth">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card inp">
@@ -654,7 +656,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
       <div class="card note">
         <h2 style="font-size:16px">流程說明</h2>
         <ol class="tips hint" style="font-size:14px">
-          <li><strong>第一輪</strong>：產出完整教案文字（單元資訊、迷思分析、四階段教學設計）與視覺輔助圖形。</li>
+          <li><strong>第一輪</strong>：產出完整教案文字（單元資訊、迷思分析、三階段教學設計與互動教材）與視覺輔助圖形。</li>
           <li><strong>第二輪</strong>：您可以提出修改意見；或做成「單頁滿版、免捲動、左右雙欄」的互動教學網頁，可用 Gemini 在這裡產生，或交給 Claude 製作。</li>
         </ol>
       </div>
@@ -674,8 +676,8 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
                 <div class="lg" style="--c:#8A93B8" data-n="1"><b>🖼️ 圖片辨識結果</b><span>有上傳檔案時才會出現：辨識題目與學生作答，推斷評量目標。</span></div>
                 <div class="lg" style="--c:#2B379F" data-n="2"><b>📌 單元資訊與核心概念</b><span>對應年級、108 課綱學習內容，以及這個單元最重要的概念。</span></div>
                 <div class="lg wide" style="--c:#D14343" data-n="3"><b>❌ 常見迷思概念分析</b><span>學生常見的錯誤想法，以及為什麼會這樣想。</span></div>
-                <div class="lg wide" style="--c:#C9961A" data-n="4"><b>⚡ 認知衝突教學設計（四個階段）</b>
-                  <span class="stg4"><i style="--k:#D14343">1 引發衝突<small>讓學生發現自己的想法有矛盾</small></i><i style="--k:#2B6CD1">2 澄清概念<small>引導學生建立正確概念</small></i><i style="--k:#2E9E5B">3 練習檢核<small>用新題目確認真的學會</small></i><i style="--k:#7B4BC4">4 互動教材<small>設計可操作的互動練習</small></i></span></div>
+                <div class="lg wide" style="--c:#C9961A" data-n="4"><b>⚡ 認知衝突教學設計（三個階段＋互動教材）</b>
+                  <span class="stg4"><i style="--k:#D14343">1 引發認知衝突<small>設計問題，讓迷思產生矛盾或得出不合理的結果</small></i><i style="--k:#2B6CD1">2 討論解決衝突<small>學生討論、比較不同想法，教師引導重建正確概念</small></i><i style="--k:#2E9E5B">3 鞏固應用<small>用新題目或新情境練習應用，確認概念已經穩定</small></i><i style="--k:#7B4BC4">延伸 互動教材<small>把三個階段做成可操作的互動練習</small></i></span><span class="stg-src">理論依據：英國諾丁漢大學 Shell Centre 的 Alan Bell、Malcolm Swan 等人提出的診斷教學（Diagnostic Teaching）</span></div>
                 <div class="lg wide" style="--c:#2E9E5B" data-n="5"><b>📊 視覺輔助圖形</b><span>上課可用的圖（數線、分數條、幾何圖等），可下載 PNG。</span></div>
               </div>
             </div>
@@ -687,10 +689,10 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
           <p class="fx-how" style="margin-top:0">不一定是哪裡不好才修改：想換情境、加題目、調整難度都可以。用一句話寫出 <strong>「哪個部分」＋「要怎麼做」</strong>，一點寫一行。也可以按下面的句子帶入，再把「＿」換成您的內容：</p>
           <div class="fx-box">
 <div class="fx-g"><span class="fx-t">情境與內容</span><button type="button" class="fx" data-to="myFixT" data-t="第一階段改用 ＿＿ 的生活情境">第一階段改用 ＿＿ 的生活情境</button><button type="button" class="fx" data-to="myFixT" data-t="改成適合 ＿＿ 年級的數字範圍">改成適合 ＿＿ 年級的數字範圍</button><button type="button" class="fx" data-to="myFixT" data-t="錯誤認知再多分析一種：學生常把 ＿＿ 當成 ＿＿">錯誤認知再多分析一種：學生常把 ＿＿ 當成 ＿＿</button></div>
-<div class="fx-g"><span class="fx-t">題目與提問</span><button type="button" class="fx" data-to="myFixT" data-t="練習檢核題增加 ＿ 題，難度提高一點">練習檢核題增加 ＿ 題，難度提高一點</button><button type="button" class="fx" data-to="myFixT" data-t="教師引導提問再多 ＿ 個，說法更口語">教師引導提問再多 ＿ 個，說法更口語</button><button type="button" class="fx" data-to="myFixT" data-t="每個階段標上建議時間，全部共 ＿ 分鐘">每個階段標上建議時間，全部共 ＿ 分鐘</button></div>
+<div class="fx-g"><span class="fx-t">題目與提問</span><button type="button" class="fx" data-to="myFixT" data-t="鞏固應用題增加 ＿ 題，難度提高一點">鞏固應用題增加 ＿ 題，難度提高一點</button><button type="button" class="fx" data-to="myFixT" data-t="教師引導提問再多 ＿ 個，說法更口語">教師引導提問再多 ＿ 個，說法更口語</button><button type="button" class="fx" data-to="myFixT" data-t="每個階段標上建議時間，全部共 ＿ 分鐘">每個階段標上建議時間，全部共 ＿ 分鐘</button></div>
 <div class="fx-g"><span class="fx-t">圖形與互動</span><button type="button" class="fx" data-to="myFixT" data-t="視覺輔助圖形改畫 ＿＿（例如數線、分數條、面積圖）">視覺輔助圖形改畫 ＿＿（例如數線、分數條、面積圖）</button><button type="button" class="fx" data-to="myFixT" data-t="互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）">互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）</button></div>
           </div>
-          <textarea id="myFixT" style="min-height:96px;margin-top:10px" placeholder="例如：&#10;第一階段改用分披薩的情境&#10;練習檢核題增加 2 題"></textarea>
+          <textarea id="myFixT" style="min-height:96px;margin-top:10px" placeholder="例如：&#10;第一階段改用分披薩的情境&#10;鞏固應用題增加 2 題"></textarea>
           <div class="row" style="margin-top:10px"><button class="btn" id="myFix" type="button">依意見修改教案</button></div>
           <div class="webopt"><p class="webopt-h">做成互動網頁（二選一）</p>
             <div class="webopt-g"><button class="btn warm" id="myWeb" type="button">用 Gemini 在這裡產生</button><span>用您的 Gemini 金鑰，直接在下方預覽、下載。</span></div>
@@ -900,7 +902,8 @@ SetColor(β, "Teal")
 
 <script type="text/plain" id="p-myth">你是精通臺灣 108 課綱的資深數學教學設計專家，熟悉國小至高中數學教材教法。嚴格使用繁體中文與臺灣慣用數學術語，說明清晰白話、結構分明。數學分數與算式優先使用 LaTeX，行內用 $…$（例如 $\frac{a}{b}$），獨立算式用 $$…$$。
 
-任務：依老師提供的年級、主題、學習內容指標或上傳的圖片，對齊臺灣 108 課綱與《數學領域課程手冊》對應內容，剖析學生最常犯的迷思概念與認知成因，設計「引發衝突、澄清概念、練習檢核」三階段的認知衝突教案，並設計第四階段的互動教材。
+任務：依老師提供的年級、主題、學習內容指標或上傳的圖片，對齊臺灣 108 課綱與《數學領域課程手冊》對應內容，剖析學生最常犯的迷思概念與認知成因，依英國諾丁漢大學 Shell Centre（Alan Bell、Malcolm Swan 等人）的診斷教學理論，設計「引發認知衝突、討論解決衝突、鞏固應用」三階段的認知衝突教案，並延伸設計互動教材。
+- 三個階段的精神：①引發認知衝突（Cognitive conflict）：設計問題，讓學生的迷思概念產生矛盾或得出不合理的結果；②討論解決衝突（Resolution through discussion）：讓學生討論、比較不同想法，由教師引導重建正確概念；③鞏固應用（Consolidation）：用新的題目或情境練習和應用，確認概念已經穩定。
 - 若老師上傳圖片（題目、課本頁面、考卷或學生作答），必須先辨識圖片內容（題目文字、算式、圖形資訊與學生作答步驟），確認評量目標與對應單元後，再進行迷思分析與教學設計。
 - 若資訊不完整，先依圖片或最可能的 108 課綱內容提出合理假設並完成教學設計，在最後用一句話提示可補充的條件。
 - 學習內容指標只寫你確定的課綱條目代碼；不確定時寫內容描述，不要編造代碼。
@@ -922,24 +925,25 @@ SetColor(β, "Teal")
 - **錯誤原因剖析**：
 
 ## ⚡ 認知衝突教學設計
-### 第一階段：引發衝突（讓學生發現自己的想法有矛盾）
+### 第一階段：引發認知衝突（讓迷思產生矛盾或得出不合理的結果）
 - **情境設計／佈題**：
 - **預期學生錯誤反應**：
 - **認知衝突點**：
-### 第二階段：澄清概念（引導學生建立正確概念）
+### 第二階段：討論解決衝突（學生討論比較，教師引導重建正確概念）
+- **小組討論任務**：（讓學生比較、辯證不同的想法）
 - **教師引導提問**：
-- **概念修正與操作步驟**：
-### 第三階段：練習檢核（用新題目確認真的學會）
-- **檢核挑戰題**：
-- **解題關鍵、正確解答與測驗重點**：
-### 第四階段：互動教材設計
-- **互動操作與測驗機制**：
+- **概念重建與操作步驟**：
+### 第三階段：鞏固應用（用新的題目或情境，確認概念已經穩定）
+- **鞏固應用題**：（至少一題換新情境）
+- **解題關鍵、正確解答與檢核重點**：
+### 延伸：互動教材設計
+- **互動操作與測驗機制**：（對應上面三個階段）
 
 ## 📊 視覺輔助圖形
 
 不要在文末詢問下一步，網頁會自動提供修改或生成互動網頁的選項。</script>
 
-<script type="text/plain" id="p-web">你是資深數學教學設計師兼前端工程師。請依老師定案的認知衝突教案，製作一個繁體中文的單頁互動式教學網頁，整合「第一階段：引發衝突」的認知衝突實驗、「第二階段：澄清概念」的互動操作與「第三階段：練習檢核」的即時診斷測驗。
+<script type="text/plain" id="p-web">你是資深數學教學設計師兼前端工程師。請依老師定案的認知衝突教案，製作一個繁體中文的單頁互動式教學網頁，整合「第一階段：引發認知衝突」的認知衝突實驗（讓學生的迷思得出矛盾或不合理的結果）、「第二階段：討論解決衝突」的比較討論與互動操作（呈現不同想法並引導重建正確概念），以及「第三階段：鞏固應用」的新情境練習與即時診斷。階段切換頁籤請一律使用「引發認知衝突」「討論解決衝突」「鞏固應用」這三個名稱。
 
 必須嚴格遵守「單頁滿版視窗（一頁免捲動）」設計規範：
 1. 強制單屏高度限制（100vh Zero-Scroll Layout）：外層統一採用 h-screen overflow-hidden flex flex-col 滿版架構（可以在 head 載入 Tailwind CDN：https://cdn.tailwindcss.com），把頂部導覽列、階段切換頁籤與主要互動區精準容納在單一畫面高度內，無論課堂投影或平板操作，每個階段與題目都在一頁內完整呈現、不需要上下捲動。
@@ -1422,7 +1426,7 @@ $('#myEx').addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)re
 $('#myG').addEventListener('change',myExRender);myExRender();
 function sectionize(el){const kids=[...el.childNodes];el.innerHTML='';let sec=null,stg=null;
   const kind=t=>/圖片/.test(t)?'s-img':/單元|核心概念/.test(t)?'s-info':/迷思/.test(t)?'s-myth':/認知衝突|教學設計/.test(t)?'s-design':/視覺|圖形/.test(t)?'s-vis':'s-other';
-  const stage=t=>/第一階段|引發衝突|知錯/.test(t)?1:/第二階段|澄清概念|能改/.test(t)?2:/第三階段|練習檢核|鞏固/.test(t)?3:/第四階段|互動/.test(t)?4:0;
+  const stage=t=>/第一階段|引發認知衝突|引發衝突|知錯/.test(t)?1:/第二階段|討論解決衝突|澄清概念|能改/.test(t)?2:/第三階段|鞏固應用|練習檢核|鞏固/.test(t)?3:/延伸|第四階段|互動/.test(t)?4:0;
   for(const n of kids){
     if(n.nodeName==='H2'){sec=document.createElement('section');sec.className='sec '+kind(n.textContent);el.appendChild(sec);stg=null;sec.appendChild(n);continue}
     if(n.nodeName==='H3'){const k=stage(n.textContent);stg=document.createElement('div');stg.className='stage'+(k?' k'+k:'');n.dataset.n=k||'•';(sec||el).appendChild(stg);stg.appendChild(n);continue}
