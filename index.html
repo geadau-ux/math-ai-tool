@@ -101,6 +101,8 @@ label.f>span{display:block;font-size:14.5px;font-weight:700;margin-bottom:5px}
 .conflict dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0 0 12px}
 .conflict dt{font-weight:700;color:var(--mute);white-space:nowrap}.conflict dd{margin:0}
 .conflict p{margin:0 0 10px}
+.foot .fsep{margin:0 8px;opacity:.6}
+@media(max-width:700px){.foot .ftool{display:block;margin-top:4px}.foot .fsep{display:none}}
 .req.opt{background:var(--bg);color:var(--mute);border-color:var(--line)}
 .card.res.fb{padding:0;overflow:hidden}
 .card.res.fb>.figbar strong{font-size:17px}
@@ -947,7 +949,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <footer class="foot">
   <p class="fmain">數學老師的 AI 助教・優履工作室研發</p>
-  <p class="flink">延伸工具：<a href="https://geadau-ux.github.io/vlm-md/" target="_blank" rel="noopener">VLM魔法棒｜Prompt 與 Markdown 工作台<span aria-hidden="true"> ↗</span></a><span class="fdesc">把考卷、講義轉成結構化題庫</span></p>
+  <p class="flink">延伸工具：<span class="ftool"><a href="https://geadau-ux.github.io/vlm-md/" target="_blank" rel="noopener">VLM魔法棒｜Prompt 與 Markdown 工作台<span aria-hidden="true"> ↗</span></a><span class="fdesc">把考卷、講義轉成結構化題庫</span></span><span class="fsep" aria-hidden="true">｜</span><span class="ftool"><a href="https://teacher-helper-bots.netlify.app/" target="_blank" rel="noopener">教師教學好幫手<span aria-hidden="true"> ↗</span></a><span class="fdesc">設計課程、提出好問題的 AI 小幫手</span></span></p>
   <p><strong>加注：</strong>本網站原始指令及構想源自（台北市李孟柔校長於115-1203數學北區座談會分享資料）</p>
 </footer>
 <div id="hov" aria-hidden="true"><img alt=""><small>點一下可開啟浮動對照視窗</small></div>
