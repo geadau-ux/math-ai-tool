@@ -78,11 +78,29 @@ h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radiu
 label.f{display:block;margin-top:12px}
 label.f>span{display:block;font-size:14.5px;font-weight:700;margin-bottom:5px}
 .req{display:inline-flex;align-items:center;vertical-align:2px;margin-inline-start:6px;font-size:12.5px!important;font-weight:700;line-height:1.6;padding:1px 9px;border-radius:999px;background:light-dark(#FFF1C9,#3A2E0E);color:light-dark(#8A5A00,#F7CF4F);border:1px solid light-dark(#EFD27A,#5A4615);white-space:nowrap}
+.btn.dl{display:inline-grid;justify-items:center;line-height:1.25;padding:6px 14px;gap:1px}
+.btn.dl small{font-size:12px;font-weight:500;opacity:.78;white-space:nowrap}
+.rtabs{display:flex;flex-wrap:wrap;gap:4px}
+.rtabs button{border:1px solid transparent;background:transparent;border-radius:10px;padding:7px 14px;font:inherit;font-weight:700;font-size:15.5px;color:var(--mute);cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.rtabs button em{font-style:normal;font-size:11.5px;font-weight:700;padding:0 7px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mute)}
+.rtabs button[aria-selected=true]{background:var(--panel);color:var(--tcl);border-color:color-mix(in srgb,var(--tc) 40%,transparent);box-shadow:0 1px 3px rgba(20,24,51,.08)}
+.rtabs button:not([disabled]):not([aria-selected=true]):hover{background:color-mix(in srgb,var(--panel) 60%,transparent);color:var(--ink)}
+.rtabs button[disabled]{opacity:.45;cursor:not-allowed}
+.endbar{margin-top:18px;border:1px solid color-mix(in srgb,var(--tc) 30%,var(--line));background:color-mix(in srgb,var(--tcs) 70%,var(--panel));border-radius:14px;padding:12px 16px;display:grid;gap:10px}
+.endrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.endrow>strong{min-width:7.5em;font-size:15.5px}
+.ptitle{margin:0 0 10px;font-size:18px;color:var(--tcl);display:flex;align-items:center;gap:4px}
 .req.opt{background:var(--bg);color:var(--mute);border-color:var(--line)}
 .card.res.fb{padding:0;overflow:hidden}
 .card.res.fb>.figbar strong{font-size:17px}
 .rbody{padding:14px 16px 16px}
-details.card.note>summary{cursor:pointer;font-weight:900;font-size:16px;color:light-dark(#7A5200,#F7CF4F);list-style-position:inside}
+details.card.note{padding:12px 18px}
+details.card.note>summary{cursor:pointer;font-weight:900;font-size:16px;color:light-dark(#7A5200,#F7CF4F);list-style:none;display:flex;align-items:center;gap:8px}
+details.card.note>summary::-webkit-details-marker{display:none}
+details.card.note>summary::before{content:'';width:0;height:0;border-style:solid;border-width:6px 0 6px 9px;border-color:transparent transparent transparent currentColor;transition:transform .15s}
+details.card.note[open]>summary::before{transform:rotate(90deg)}
+details.card.note>summary::after{content:'點一下展開';margin-inline-start:auto;font-size:13px;font-weight:500;color:var(--mute)}
+details.card.note[open]>summary::after{content:'收合'}
 details.card.note[open]>summary{margin-bottom:8px}
 details.card.note{margin-top:16px}
 .card.res.r-ggb .figbar strong,.card.res.r-tip .figbar strong{color:var(--teal2)}
@@ -648,7 +666,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
     <div>
       <div class="card res fb">
         <div class="figbar"><strong>一、幾何圖形預覽與 SVG</strong>
-          <div class="row"><button class="btn warm" type="button" data-cmp="geo" hidden>對照原圖</button><button class="btn" id="geoCopySvg" type="button" disabled>複製 SVG</button><button class="btn" id="geoDlSvg" type="button" disabled>下載 SVG</button><button class="btn" id="geoDlPng" type="button" disabled>下載 PNG</button></div></div>
+          <div class="row"><button class="btn warm" type="button" data-cmp="geo" hidden>對照原圖</button><button class="btn dl pri" id="geoDlPng" type="button" disabled title="下載圖片檔，最適合直接插入 Word 考卷或簡報"><span>下載 PNG</span><small>貼進 Word、簡報</small></button><button class="btn dl" id="geoDlSvg" type="button" disabled title="下載向量圖，放大不失真，可用繪圖軟體再編輯"><span>下載 SVG</span><small>放大也不模糊</small></button><button class="btn dl" id="geoCopySvg" type="button" disabled title="複製 SVG 程式碼，可貼進網頁或其他程式"><span>複製 SVG</span><small>網頁、程式用</small></button></div></div>
         <div class="gprev" id="geoPrev" style="background:#fff">
           <div class="emp">
             <figure class="emp-fig"><svg viewBox="0 0 400 290" role="img" aria-label="範例：直角三角形 ABC 與斜邊上的高 CD"><rect width="400" height="290" fill="#fff"/>
@@ -717,7 +735,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
     <div>
       <div class="card res fb">
         <div class="figbar"><strong>試卷預覽</strong>
-          <div class="row"><button class="btn" type="button" data-cmp="ex" hidden>對照參考檔</button><button class="btn pri" id="exDocx" type="button" disabled>下載 Word（.docx）</button><button class="btn" id="exCopy" type="button" disabled>複製文字</button></div></div>
+          <div class="row"><button class="btn" type="button" data-cmp="ex" hidden>對照參考檔</button><button class="btn dl pri" id="exDocx" type="button" disabled title="下載 Word 檔（.docx）：前面是試題區，換頁後是詳解區"><span>下載 Word</span><small>試題＋詳解，可編輯列印</small></button><button class="btn dl" id="exCopy" type="button" disabled title="複製整份試卷的文字（不含圖）"><span>複製文字</span><small>貼到其他文件</small></button></div></div>
         <div id="exPrev" class="paper" style="border:0;border-radius:0">
           <div class="emp">
             <figure class="emp-fig"><svg viewBox="0 0 240 300" role="img" aria-label="試卷版面示意"><rect x="10" y="6" width="220" height="288" rx="8" fill="#fff" stroke="#CBD0E6" stroke-width="2"/><rect x="60" y="20" width="120" height="10" rx="5" fill="#141833"/><rect x="80" y="36" width="80" height="6" rx="3" fill="#C4C9DD"/><rect x="24" y="54" width="192" height="16" rx="4" fill="#2B379F"/><g fill="none" stroke="#DDE1EF"><rect x="24" y="78" width="192" height="52" rx="6"/><rect x="24" y="136" width="192" height="36" rx="6"/></g><path d="M120 92 l20 30 h-40z" fill="none" stroke="#111" stroke-width="1.5"/><g fill="#C4C9DD"><rect x="32" y="86" width="60" height="5" rx="2"/><rect x="32" y="144" width="110" height="5" rx="2"/><rect x="32" y="154" width="80" height="5" rx="2"/></g><rect x="24" y="182" width="192" height="16" rx="4" fill="#8A5A00"/><rect x="24" y="206" width="192" height="76" rx="6" fill="#FBF8EF" stroke="#EBDDB5"/><g fill="#D8CDA8"><rect x="32" y="216" width="120" height="5" rx="2"/><rect x="32" y="228" width="150" height="5" rx="2"/><rect x="32" y="240" width="90" height="5" rx="2"/></g></svg><figcaption>試卷版面：試題區（藍）→ 換頁 → 詳解區（褐）</figcaption></figure>
@@ -743,7 +761,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <label class="f"><span>主題</span><input id="myT" class="txt" placeholder="例如：小數的大小比較"></label>
         <p class="hint" id="myExLab" style="margin:8px 0 4px">常見迷思主題：</p>
         <div class="row" id="myEx"></div>
-        <label class="f"><span>學習內容指標（選填）</span><input id="myI" class="txt" placeholder="例如：N-4-6"></label>
+        <label class="f"><span>課綱代碼（選填）</span><input id="myI" class="txt" placeholder="例如：N-4-7、n-II-9"></label>
       </div>
       <div class="card inp">
         <h2><span class="n">2</span>學生的迷思素材 <span class="req opt">選填</span></h2>
@@ -753,65 +771,77 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         <label class="f"><span>或貼上文字</span><textarea id="myP" class="paste" placeholder="例如：題目、考卷文字、學生的作答過程或錯誤答案、課本或講義段落"></textarea></label>
         <p class="hint pcount" id="myPc"></p>
       </div>
-      <p class="hint" style="margin:12px 2px 0">① 的主題（或學習內容指標）與 ② 的迷思素材，至少提供一項；資訊不完整時，AI 會依 108 課綱做合理假設。</p>
-      <button class="btn pri big" id="myGo" type="button" style="margin-top:10px">產生教案與視覺輔助圖形</button>
+      <p class="hint" style="margin:12px 2px 0">① 的主題（或課綱代碼）與 ② 的迷思素材，至少提供一項；資訊不完整時，AI 會依 108 課綱做合理假設。</p>
+      <button class="btn pri big" id="myGo" type="button" style="margin-top:10px">產生教案與教學圖示</button>
       <div class="status" id="myS" aria-live="polite"></div>
       <details class="card note">
         <summary>流程說明</summary>
         <ol class="tips hint" style="font-size:14px">
-          <li><strong>第一輪</strong>：產出完整教案文字（單元資訊、迷思分析、三階段教學設計與互動教材）與視覺輔助圖形。</li>
+          <li><strong>第一輪</strong>：產出完整教案文字（單元與學習重點、學生的迷思概念、三階段教學活動與互動教材）與教學圖示。</li>
           <li><strong>第二輪</strong>：您可以提出修改意見；或做成「單頁滿版、免捲動、左右雙欄」的互動教學網頁，可用 Gemini 在這裡產生，或交給 Claude 製作。</li>
         </ol>
       </details>
     </div>
     <div>
-      <div class="card res fb">
-        <div class="figbar"><strong>教案內容</strong>
-          <div class="row"><button class="btn warm" type="button" data-cmp="my" hidden>對照原圖</button><button class="btn" id="myCopy" type="button" disabled>複製文字</button><button class="btn" id="myMd" type="button" disabled>下載 .md</button><button class="btn" id="myDoc" type="button" disabled>下載 Word（.docx）</button></div></div>
+      <div class="card res fb" id="myCard">
+        <div class="figbar">
+          <div class="rtabs" role="tablist" aria-label="結果分頁">
+            <button type="button" role="tab" data-tab="out" aria-selected="true">教案內容</button>
+            <button type="button" role="tab" data-tab="fix" aria-selected="false" disabled>修改教案<em>選用</em></button>
+            <button type="button" role="tab" data-tab="web" aria-selected="false" disabled>互動網頁<em>選用</em></button>
+          </div>
+          <div class="row"><button class="btn warm" type="button" data-cmp="my" hidden>對照原圖</button><button class="btn dl pri" id="myDoc" type="button" disabled title="下載 Word 檔（.docx），可以直接在 Word 修改、列印"><span>下載 Word</span><small>可編輯、列印</small></button><button class="btn dl" id="myCopy" type="button" disabled title="複製教案全文，貼到其他文件或訊息"><span>複製文字</span><small>貼到 Google 文件、LINE</small></button><button class="btn dl" id="myMd" type="button" disabled title="下載 .md 純文字檔，適合貼給 AI 或放進 Notion、HackMD 等筆記軟體"><span>下載 Markdown</span><small>給 AI、筆記軟體用</small></button></div></div>
         <div class="rbody">
-        <div id="myOut" class="md">
+          <div class="rpanel" data-panel="out">
+            <div id="myOut" class="md">
           <div class="emp emp1">
             <div class="emp-txt"><strong>三步驟開始</strong>
-              <ol class="emp-steps"><li>選年級，下面會出現該年級常見的迷思主題，按一下帶入；也可以上傳學生作答。</li><li>按「產生教案與視覺輔助圖形」，約 20～60 秒。</li><li>看完教案後，可以提出修改，或直接產生互動網頁上課用。</li></ol>
+              <ol class="emp-steps"><li>選年級，下面會出現該年級常見的迷思主題，按一下帶入；也可以上傳學生作答。</li><li>按「產生教案與教學圖示」，約 20～60 秒。</li><li>看完教案後，可以提出修改，或直接產生互動網頁上課用。</li></ol>
             </div>
             <div class="emp-big">
               <p class="emp-h">教案會分成這 5 個區塊</p>
               <div class="leg2">
-                <div class="lg" style="--c:#8A93B8" data-n="1"><b>🖼️ 圖片辨識結果</b><span>有上傳檔案時才會出現：辨識題目與學生作答，推斷評量目標。</span></div>
-                <div class="lg" style="--c:#2B379F" data-n="2"><b>📌 單元資訊與核心概念</b><span>對應年級、108 課綱學習內容，以及這個單元最重要的概念。</span></div>
-                <div class="lg wide" style="--c:#D14343" data-n="3"><b>❌ 常見迷思概念分析</b><span>學生常見的錯誤想法，以及為什麼會這樣想。</span></div>
-                <div class="lg wide" style="--c:#C9961A" data-n="4"><b>⚡ 認知衝突教學設計（三個階段＋互動教材）</b>
+                <div class="lg" style="--c:#8A93B8" data-n="1"><b>🖼️ 上傳資料判讀</b><span>有上傳檔案時才會出現：判讀題目與學生作答，推斷評量重點。</span></div>
+                <div class="lg" style="--c:#2B379F" data-n="2"><b>📌 單元與學習重點</b><span>適用年級、108 課綱的學習表現、學習內容與核心素養，以及這個單元最重要的概念。</span></div>
+                <div class="lg wide" style="--c:#D14343" data-n="3"><b>❌ 學生的迷思概念</b><span>學生常見的錯誤寫法與說法，以及背後的原因。</span></div>
+                <div class="lg wide" style="--c:#C9961A" data-n="4"><b>⚡ 診斷教學活動設計（三個階段＋互動教材）</b>
                   <span class="stg4"><i style="--k:#D14343">1 引發認知衝突<small>設計問題，讓迷思產生矛盾或得出不合理的結果</small></i><i style="--k:#2B6CD1">2 討論解決衝突<small>學生討論、比較不同想法，教師引導重建正確概念</small></i><i style="--k:#2E9E5B">3 鞏固應用<small>用新題目或新情境練習應用，確認概念已經穩定</small></i><i style="--k:#7B4BC4">延伸 互動教材<small>把三個階段做成可操作的互動練習</small></i></span><span class="stg-src">理論依據：英國諾丁漢大學 Shell Centre 的 Alan Bell、Malcolm Swan 等人提出的診斷教學（Diagnostic Teaching）</span></div>
-                <div class="lg wide" style="--c:#2E9E5B" data-n="5"><b>📊 視覺輔助圖形</b><span>上課可用的圖（數線、分數條、幾何圖等），可下載 PNG。</span></div>
+                <div class="lg wide" style="--c:#2E9E5B" data-n="5"><b>📊 教學圖示</b><span>上課可用的圖（數線、分數條、幾何圖等），可下載 PNG。</span></div>
               </div>
             </div>
           </div>
-        </div>
-        <div class="box warm" id="myNext" hidden>
-          <h3>下一步要做什麼？</h3>
-          <p style="margin:0 0 10px">以上是為您規劃的認知衝突教案與視覺輔助圖形。請問您希望<strong>針對教案內容進行修改調整</strong>，或是<strong>直接做成單頁滿版的互動網頁</strong>呢？</p>
-          <p class="fx-how" style="margin-top:0">不一定是哪裡不好才修改：想換情境、加題目、調整難度都可以。用一句話寫出 <strong>「哪個部分」＋「要怎麼做」</strong>，一點寫一行。也可以按下面的句子帶入，再把「＿」換成您的內容：</p>
-          <div class="fx-box">
-<div class="fx-g"><span class="fx-t">情境與內容</span><button type="button" class="fx" data-to="myFixT" data-t="第一階段改用 ＿＿ 的生活情境">第一階段改用 ＿＿ 的生活情境</button><button type="button" class="fx" data-to="myFixT" data-t="改成適合 ＿＿ 年級的數字範圍">改成適合 ＿＿ 年級的數字範圍</button><button type="button" class="fx" data-to="myFixT" data-t="錯誤認知再多分析一種：學生常把 ＿＿ 當成 ＿＿">錯誤認知再多分析一種：學生常把 ＿＿ 當成 ＿＿</button></div>
-<div class="fx-g"><span class="fx-t">題目與提問</span><button type="button" class="fx" data-to="myFixT" data-t="鞏固應用題增加 ＿ 題，難度提高一點">鞏固應用題增加 ＿ 題，難度提高一點</button><button type="button" class="fx" data-to="myFixT" data-t="教師引導提問再多 ＿ 個，說法更口語">教師引導提問再多 ＿ 個，說法更口語</button><button type="button" class="fx" data-to="myFixT" data-t="每個階段標上建議時間，全部共 ＿ 分鐘">每個階段標上建議時間，全部共 ＿ 分鐘</button></div>
-<div class="fx-g"><span class="fx-t">圖形與互動</span><button type="button" class="fx" data-to="myFixT" data-t="視覺輔助圖形改畫 ＿＿（例如數線、分數條、面積圖）">視覺輔助圖形改畫 ＿＿（例如數線、分數條、面積圖）</button><button type="button" class="fx" data-to="myFixT" data-t="互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）">互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）</button></div>
+            </div>
+            <div class="endbar" id="myNext" hidden>
+              <div class="endrow"><strong>看完了嗎？</strong><div class="row"><button class="btn dl pri" type="button" data-proxy="myDoc"><span>下載 Word</span><small>可編輯、列印</small></button><button class="btn dl" type="button" data-proxy="myCopy"><span>複製文字</span><small>貼到 Google 文件、LINE</small></button><button class="btn dl" type="button" data-proxy="myMd"><span>下載 Markdown</span><small>給 AI、筆記軟體用</small></button></div></div>
+              <div class="endrow"><strong>接下來（選用）</strong><div class="row"><button class="btn" type="button" data-goto="fix">✏️ 修改教案</button><button class="btn" type="button" data-goto="web">🖥️ 做成互動網頁</button><span class="hint" style="margin:0">不需要的話，到這裡就完成了。</span></div></div>
+            </div>
           </div>
-          <textarea id="myFixT" style="min-height:96px;margin-top:10px" placeholder="例如：&#10;第一階段改用分披薩的情境&#10;鞏固應用題增加 2 題"></textarea>
-          <div class="row" style="margin-top:10px"><button class="btn" id="myFix" type="button">依意見修改教案</button></div>
-          <div class="webopt"><p class="webopt-h">做成互動網頁（二選一）</p>
+          <div class="rpanel" data-panel="fix" hidden>
+            <h3 class="ptitle">修改教案 <span class="req opt">選用</span></h3>
+            <p class="fx-how" style="margin-top:0">不一定是哪裡不好才修改：想換情境、加題目、調整難度都可以。用一句話寫出 <strong>「哪個部分」＋「要怎麼做」</strong>，一點寫一行。也可以按下面的句子帶入，再把「＿」換成您的內容：</p>
+            <div class="fx-box">
+<div class="fx-g"><span class="fx-t">情境與內容</span><button type="button" class="fx" data-to="myFixT" data-t="第一階段改用 ＿＿ 的生活情境">第一階段改用 ＿＿ 的生活情境</button><button type="button" class="fx" data-to="myFixT" data-t="改成適合 ＿＿ 年級的數字範圍">改成適合 ＿＿ 年級的數字範圍</button><button type="button" class="fx" data-to="myFixT" data-t="迷思再多分析一種：學生常把 ＿＿ 當成 ＿＿">迷思再多分析一種：學生常把 ＿＿ 當成 ＿＿</button></div>
+<div class="fx-g"><span class="fx-t">題目與提問</span><button type="button" class="fx" data-to="myFixT" data-t="鞏固應用題增加 ＿ 題，難度提高一點">鞏固應用題增加 ＿ 題，難度提高一點</button><button type="button" class="fx" data-to="myFixT" data-t="教師引導提問再多 ＿ 個，說法更口語">教師引導提問再多 ＿ 個，說法更口語</button><button type="button" class="fx" data-to="myFixT" data-t="每個階段標上建議時間，全部共 ＿ 分鐘">每個階段標上建議時間，全部共 ＿ 分鐘</button></div>
+<div class="fx-g"><span class="fx-t">圖形與互動</span><button type="button" class="fx" data-to="myFixT" data-t="教學圖示改畫 ＿＿（例如數線、分數條、面積圖）">教學圖示改畫 ＿＿（例如數線、分數條、面積圖）</button><button type="button" class="fx" data-to="myFixT" data-t="互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）">互動網頁要有 ＿＿ 的操作（例如拖曳、填空、選選看）</button></div>
+          </div>
+            <textarea id="myFixT" style="min-height:96px;margin-top:10px" placeholder="例如：&#10;第一階段改用分披薩的情境&#10;鞏固應用題增加 2 題"></textarea>
+            <div class="row" style="margin-top:10px"><button class="btn pri" id="myFix" type="button">依意見修改教案</button><span class="hint" style="margin:0">改好後會自動回到「教案內容」。</span></div>
+          </div>
+          <div class="rpanel" data-panel="web" hidden>
+            <h3 class="ptitle">做成互動網頁 <span class="req opt">選用</span></h3>
+            <p class="hint" style="margin-top:0">把教案做成「單頁滿版、免捲動、左右雙欄」的課堂互動網頁，學生可以直接操作。</p>
+            <label class="f"><span>對網頁的額外要求（選填）</span><input id="myWebX" class="txt" placeholder="例如：配色活潑一點、按鈕大一點方便平板操作"></label>
+            <div class="webopt"><p class="webopt-h">做成互動網頁（二選一）</p>
             <div class="webopt-g"><button class="btn warm" id="myWeb" type="button">用 Gemini 在這裡產生</button><span>用您的 Gemini 金鑰，直接在下方預覽、下載。</span></div>
             <div class="webopt-g"><button class="btn claude" id="myClaude" type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.6L21 9.5l-5.4 4.1L17.6 21 12 17l-5.6 4 2-7.4L3 9.5l6.8-.9z" fill="currentColor"/></svg>交給 Claude 製作</button><span>開啟 Claude（需登入 Claude 帳號），把教案和網頁規範一起交給 Claude 做成可預覽、可分享的網頁。</span></div>
           </div>
+            <div id="myWebCard" hidden>
+              <div class="row" style="justify-content:space-between;margin-top:16px"><strong style="font-size:16px">網頁預覽</strong><div class="row"><button class="btn dl pri" id="myWebOpen" type="button" title="在新視窗開啟，上課投影使用"><span>全螢幕開啟</span><small>上課投影用</small></button><button class="btn dl" id="myWebDl" type="button" title="下載 .html 網頁檔，點兩下就能用瀏覽器開啟"><span>下載網頁檔</span><small>離線開啟、傳給同事</small></button><button class="btn dl" id="myWebCopy" type="button" title="複製 HTML 程式碼，可放進自己的網站"><span>複製程式碼</span><small>放進自己的網站</small></button></div></div>
+              <p class="hint">下方是預覽；上課投影建議用「全螢幕開啟」。不滿意可以在上方寫額外要求，再按一次「用 Gemini 在這裡產生」。</p>
+              <iframe id="myFrame" class="webframe" sandbox="allow-scripts allow-modals allow-popups" title="互動教學網頁預覽"></iframe>
+            </div>
+          </div>
           <div class="status" id="myS2" aria-live="polite"></div>
-        </div>
-        </div>
-      </div>
-      <div class="card res fb" id="myWebCard" hidden>
-        <div class="figbar"><strong>互動教學網頁</strong>
-          <div class="row"><button class="btn pri" id="myWebOpen" type="button">新視窗全螢幕開啟</button><button class="btn" id="myWebDl" type="button">下載 HTML</button><button class="btn" id="myWebCopy" type="button">複製程式碼</button></div></div>
-        <div class="rbody">
-        <p class="hint">下方是預覽；上課投影建議用「新視窗全螢幕開啟」。不滿意可以在上方寫修改意見後再按一次「直接生成互動網頁」。</p>
-        <iframe id="myFrame" class="webframe" sandbox="allow-scripts allow-modals allow-popups" title="互動教學網頁預覽"></iframe>
         </div>
       </div>
     </div>
@@ -1009,44 +1039,47 @@ SetColor(β, "Teal")
 
 <script type="text/plain" id="p-myth">你是精通臺灣 108 課綱的資深數學教學設計專家，熟悉國小至高中數學教材教法。嚴格使用繁體中文與臺灣慣用數學術語，說明清晰白話、結構分明。數學分數與算式優先使用 LaTeX，行內用 $…$（例如 $\frac{a}{b}$），獨立算式用 $$…$$。
 
-任務：依老師提供的年級、主題、學習內容指標或上傳的圖片，對齊臺灣 108 課綱與《數學領域課程手冊》對應內容，剖析學生最常犯的迷思概念與認知成因，依英國諾丁漢大學 Shell Centre（Alan Bell、Malcolm Swan 等人）的診斷教學理論，設計「引發認知衝突、討論解決衝突、鞏固應用」三階段的認知衝突教案，並延伸設計互動教材。
+任務：依老師提供的年級、主題、課綱代碼或上傳的資料，對齊臺灣 108 課綱與《數學領域課程手冊》對應內容，剖析學生最常犯的迷思概念與認知成因，依英國諾丁漢大學 Shell Centre（Alan Bell、Malcolm Swan 等人）的診斷教學理論，設計「引發認知衝突、討論解決衝突、鞏固應用」三階段的認知衝突教案，並延伸設計互動教材。
 - 三個階段的精神：①引發認知衝突（Cognitive conflict）：設計問題，讓學生的迷思概念產生矛盾或得出不合理的結果；②討論解決衝突（Resolution through discussion）：讓學生討論、比較不同想法，由教師引導重建正確概念；③鞏固應用（Consolidation）：用新的題目或情境練習和應用，確認概念已經穩定。
-- 若老師上傳圖片（題目、課本頁面、考卷或學生作答），必須先辨識圖片內容（題目文字、算式、圖形資訊與學生作答步驟），確認評量目標與對應單元後，再進行迷思分析與教學設計。
+- 若老師上傳圖片或檔案（題目、課本頁面、考卷或學生作答），必須先判讀內容（題目文字、算式、圖形資訊與學生作答步驟），確認評量目標與對應單元後，再進行迷思分析與教學設計。
 - 若資訊不完整，先依圖片或最可能的 108 課綱內容提出合理假設並完成教學設計，在最後用一句話提示可補充的條件。
-- 學習內容指標只寫你確定的課綱條目代碼；不確定時寫內容描述，不要編造代碼。
-- 視覺輔助圖形：若單元需要幾何圖形、函數圖形、數線或分數條對照圖，在「## 📊 視覺輔助圖形」下用 ```svg 程式碼區塊提供 1～2 張完整 SVG（含 xmlns，viewBox 寬 400～600，白底，黑色線條，重點用 #0F766E 或 #D97706，文字 font-family="sans-serif"，不可用 script 或外部資源；SVG 必須是合法格式：屬性值都加雙引號、每個標籤都要關閉，度數、乘號等符號直接寫 °、× 等字元，不要用 &deg;、&nbsp; 這類寫法。），每張圖後用一句話說明它在哪個階段使用（結論、說明文字寫在這句話裡，不要放進圖中）；文字排版：每段文字都不可與其他文字或圖形線條重疊，文字之間上下至少留 10px；中文字寬約等於字級，請先估算文字寬度再決定位置，所有文字都要完整落在畫布內；長的說明句（例如「結論：……」）不要放進圖裡，圖中只放短標籤。若不需要圖形，仍保留該標題並寫「本單元概念無需特殊幾何或函數圖形輔助，故省略繪圖。」
+- 課綱用語依 108 課綱：「學習表現」（如 n-II-9）、「學習內容」（如 N-4-7）、「核心素養」（如 數-E-A1）；不要用九年一貫的「能力指標」。只寫你確定的代碼；不確定時只寫內容描述，不要編造代碼。
+- 口吻與用詞：用臺灣國中小數學老師平常備課、寫教案的說法，句子簡潔白話。不要用英文或學術術語（例如不要寫 Whole Number Bias、負遷移，改寫成「用整數的規則來看小數」這類老師一看就懂的說法）；學生的錯誤想法用學生的口吻寫出來（例如：「0.25 有兩位，比 0.3 多一位，所以比較大」）。用「布題」不用「佈題」，數學名詞用國家教育研究院審定的譯名。
+- 教學圖示：若單元需要幾何圖形、函數圖形、數線或分數條對照圖，在「## 📊 教學圖示」下用 ```svg 程式碼區塊提供 1～2 張完整 SVG（含 xmlns，viewBox 寬 400～600，白底，黑色線條，重點用 #0F766E 或 #D97706，文字 font-family="sans-serif"，不可用 script 或外部資源；SVG 必須是合法格式：屬性值都加雙引號、每個標籤都要關閉，度數、乘號等符號直接寫 °、× 等字元，不要用 &deg;、&nbsp; 這類寫法。），每張圖後用一句話說明它在哪個階段使用（結論、說明文字寫在這句話裡，不要放進圖中）；文字排版：每段文字都不可與其他文字或圖形線條重疊，文字之間上下至少留 10px；中文字寬約等於字級，請先估算文字寬度再決定位置，所有文字都要完整落在畫布內；長的說明句（例如「結論：……」）不要放進圖裡，圖中只放短標籤。若不需要圖形，仍保留該標題並寫「本單元不需要額外的教學圖示。」
 
-輸出時必須逐項完整保留下列所有 ##、### 標題與粗體欄位名稱，不可改寫標題、合併或省略任何區塊（「## 🖼️ 圖片辨識結果」只在老師有上傳圖片時出現，沒有圖片時直接從「## 📌 單元資訊與核心概念」開始）：
+輸出時必須逐項完整保留下列所有 ##、### 標題與粗體欄位名稱，不可改寫標題、合併或省略任何區塊（「## 🖼️ 上傳資料判讀」只在老師有上傳圖片或檔案時出現，沒有時直接從「## 📌 單元與學習重點」開始）：
 
-## 🖼️ 圖片辨識結果
-- **圖片內容辨識**：
-- **評量目標與單元推斷**：
+## 🖼️ 上傳資料判讀
+- **題目與學生作答**：
+- **評量重點與對應單元**：
 
-## 📌 單元資訊與核心概念
-- **對應年級與主題**：
-- **學習內容指標**：
-- **核心概念簡述**：（1～2 句）
+## 📌 單元與學習重點
+- **適用年級與單元**：
+- **學習表現**：
+- **學習內容**：
+- **核心素養**：
+- **核心概念**：（1～2 句）
 
-## ❌ 常見迷思概念分析
-- **學生錯誤認知**：
-- **錯誤原因剖析**：
+## ❌ 學生的迷思概念
+- **常見錯誤表現**：（用學生的口吻寫出他會怎麼算、怎麼說）
+- **迷思成因**：
 
-## ⚡ 認知衝突教學設計
-### 第一階段：引發認知衝突（讓迷思產生矛盾或得出不合理的結果）
-- **情境設計／佈題**：
-- **預期學生錯誤反應**：
-- **認知衝突點**：
-### 第二階段：討論解決衝突（學生討論比較，教師引導重建正確概念）
-- **小組討論任務**：（讓學生比較、辯證不同的想法）
-- **教師引導提問**：
-- **概念重建與操作步驟**：
-### 第三階段：鞏固應用（用新的題目或情境，確認概念已經穩定）
+## ⚡ 診斷教學活動設計
+### 第一階段：引發認知衝突（讓學生的想法出現矛盾或不合理的結果）
+- **布題與情境**：
+- **預期學生反應**：
+- **衝突點**：
+### 第二階段：討論解決衝突（學生討論比較，教師引導重建概念）
+- **小組討論任務**：
+- **教師提問**：
+- **概念澄清與操作步驟**：
+### 第三階段：鞏固應用（換新題目或新情境，確認概念已經穩定）
 - **鞏固應用題**：（至少一題換新情境）
-- **解題關鍵、正確解答與檢核重點**：
+- **解題關鍵與參考答案**：
 ### 延伸：互動教材設計
-- **互動操作與測驗機制**：（對應上面三個階段）
+- **互動操作與即時回饋**：
 
-## 📊 視覺輔助圖形
+## 📊 教學圖示
 
 不要在文末詢問下一步，網頁會自動提供修改或生成互動網頁的選項。</script>
 
@@ -1252,34 +1285,51 @@ function stopAI(){cancelled=true;if(curCtl)curCtl.abort()}
 /* 讓模型少想一點、快一點回覆；不支援的模型會自動拿掉這個設定 */
 function thinkCfg(m){if(/gemini-[3-9]/.test(m))return {thinkingLevel:'low'};if(/2\.5-flash/.test(m))return {thinkingBudget:512};if(/2\.5-pro/.test(m))return {thinkingBudget:256};return null}
 async function gemini({system,contents,json,temp,note,limit}){
-  limit=limit||90;cancelled=false;
+  limit=limit||90;cancelled=false;const first=Math.min(limit,45),idle=40;
   const base={system_instruction:{parts:[{text:system}]},contents,generationConfig:{temperature:temp==null?0.6:temp}};
   if(json)base.generationConfig.responseMimeType='application/json';
   const list=candidates();if(!list.length)throw new Error('沒有可用的型號，請重新驗證金鑰。');
   const tries=[...list.slice(0,6),list[0]];let lastErr='',busy=0,noThink=new Set();
   for(let i=0;i<tries.length;i++){const m=tries[i];
     if(i>0&&tries[i-1]!==m){note&&note('「'+tries[i-1]+'」'+lastErr+'，自動改用「'+m+'」');await wait(i===tries.length-1?3000:600)}
-    else if(i===0)note&&note('正在使用「'+m+'」（最多等 '+limit+' 秒）');
+    else if(i===0)note&&note('「'+m+'」準備中');
     const body=JSON.parse(JSON.stringify(base));const tc=!noThink.has(m)&&thinkCfg(m);if(tc)body.generationConfig.thinkingConfig=tc;
-    const ctl=new AbortController();curCtl=ctl;const tm=setTimeout(()=>ctl.abort(),limit*1000);let r,j;
-    try{r=await fetch(API+'/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ai.key},body:JSON.stringify(body),signal:ctl.signal});
-      j=await r.json().catch(()=>({}))}
-    catch(e){clearTimeout(tm);curCtl=null;if(cancelled)throw new Error('已停止。可以換個型號或稍後再按一次。');
-      if(e.name==='AbortError'){lastErr='超過 '+limit+' 秒沒有回應';busy++;continue}
+    /* 串流接收：邊寫邊收，只有「一直沒有開始回應」或「中途停住」才換型號，不會因為內容長就被中斷 */
+    const ctl=new AbortController();curCtl=ctl;let why='',tm=null,got=0;
+    const arm=(sec,reason)=>{clearTimeout(tm);tm=setTimeout(()=>{why=reason;ctl.abort()},sec*1000)};
+    const cap=setTimeout(()=>{why='超過 '+limit*2+' 秒還沒寫完';ctl.abort()},limit*2000);
+    arm(first,'超過 '+first+' 秒沒有開始回應');
+    let r,j={},t='',fin='',raw='';
+    try{r=await fetch(API+'/models/'+encodeURIComponent(m)+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':ai.key},body:JSON.stringify(body),signal:ctl.signal});
+      if(!r.ok){j=await r.json().catch(()=>({}))}
+      else{
+        const take=o=>{if(!o)return;if(Array.isArray(o)){o.forEach(take);return}if(o.error){j=o;return}
+          const c=o.candidates&&o.candidates[0];if(!c)return;
+          t+=((c.content&&c.content.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');if(c.finishReason)fin=c.finishReason};
+        const flush=final=>{const parts=raw.split(/\r?\n\r?\n/);raw=final?'':parts.pop();
+          for(const ev of parts.concat(final?[]:[])){const d=ev.split(/\r?\n/).filter(x=>x.startsWith('data:')).map(x=>x.slice(5).trim()).join('');if(d)try{take(JSON.parse(d))}catch(e){}}};
+        if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();
+          for(;;){const {done,value}=await rd.read();if(done)break;raw+=dec.decode(value,{stream:true});
+            if(/^\s*data:/.test(raw))flush(false);
+            if(t.length>got){got=t.length;arm(idle,'中途停了超過 '+idle+' 秒');note&&note('「'+m+'」正在寫，已收到 '+got+' 字')}else arm(idle,'中途停了超過 '+idle+' 秒')}}
+        else raw=await r.text();
+        if(/^\s*data:/.test(raw)){raw+='\n\n';flush(false)}
+        else if(raw.trim()){try{take(JSON.parse(raw))}catch(e){}}}}
+    catch(e){clearTimeout(tm);clearTimeout(cap);curCtl=null;if(cancelled)throw new Error('已停止。可以換個型號或稍後再按一次。');
+      if(e.name==='AbortError'){lastErr=why||'沒有回應';busy++;continue}
       throw new Error('連不到 Google 伺服器，請確認網路連線。')}
-    clearTimeout(tm);curCtl=null;if(cancelled)throw new Error('已停止。');
-    const msg=(j.error&&j.error.message)||'';
-    if(!r.ok&&r.status===400&&tc&&/think/i.test(msg)){noThink.add(m);tries.splice(i+1,0,m);continue}
-    if(!r.ok){
-      if(r.status===401||r.status===403||/API key not valid|API_KEY_INVALID/i.test(msg))throw new Error('金鑰無效或已被停用，請點右上角重新輸入。');
-      if(r.status===429){lastErr='額度已用完';busy++;continue}
-      if(r.status>=500){lastErr='忙碌中';busy++;continue}
-      if(r.status===404||r.status===400){lastErr='無法使用';continue}
-      throw new Error(msg||('錯誤代碼 '+r.status))}
-    const c=j.candidates&&j.candidates[0];const t=((c&&c.content&&c.content.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+    clearTimeout(tm);clearTimeout(cap);curCtl=null;if(cancelled)throw new Error('已停止。');
+    const msg=(j.error&&j.error.message)||'';const st=r.ok&&j.error?(j.error.code||500):r.status;
+    if(st===400&&tc&&/think/i.test(msg)){noThink.add(m);tries.splice(i+1,0,m);continue}
+    if(!r.ok||j.error){
+      if(st===401||st===403||/API key not valid|API_KEY_INVALID/i.test(msg))throw new Error('金鑰無效或已被停用，請點右上角重新輸入。');
+      if(st===429){lastErr='額度已用完';busy++;continue}
+      if(st>=500){lastErr='忙碌中';busy++;continue}
+      if(st===404||st===400){lastErr='無法使用';continue}
+      throw new Error(msg||('錯誤代碼 '+st))}
     if(!t){lastErr='沒有回傳內容';continue}
     if(m!==ai.last){ai.last=m;store('gemini-last',m);setChip();if(i>0)toast('已自動改用「'+m+'」完成')}
-    return {text:t,cut:c&&c.finishReason==='MAX_TOKENS',model:m}}
+    return {text:t,cut:fin==='MAX_TOKENS',model:m}}
   throw new Error(busy?'目前可用的型號都在忙碌或額度已用完，請等 1～2 分鐘再按一次。（免費額度每分鐘、每天都有上限）':'所有可用型號都沒有回應，請稍後再試。')}
 function parseJSON(t){let s=t.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');
   if(a<0||b<0)throw new Error('AI 回傳的格式不完整，請再按一次。');try{return JSON.parse(s.slice(a,b+1))}catch(e){throw new Error('AI 回傳的格式不完整，請再按一次。')}}
@@ -1294,7 +1344,7 @@ function md(src){const L=String(src).replace(/\r/g,'').split('\n');let out='',li
   const ft=()=>{if(tbl.length){const rows=tbl.filter(r=>!/^\s*\|?\s*:?-{2,}/.test(r)).map(r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>inl(c.trim())));
     out+='<div class="scroll"><table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i?'<td>'+c+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('')+'</table></div>';tbl=[]}};
   const fc=()=>{const t=code.join('\n');const sv=(lang==='svg'||/^\s*<svg/i.test(t))?cleanSvg(t):null;
-    if(sv){mdSvgs.push(sv);out+='<figure><img alt="視覺輔助圖形" src="'+svgUrl(sv)+'"><br><button class="btn" type="button" data-svgpng="'+(mdSvgs.length-1)+'">下載此圖 PNG</button></figure>'}
+    if(sv){mdSvgs.push(sv);out+='<figure><img alt="教學圖示" src="'+svgUrl(sv)+'"><br><button class="btn" type="button" data-svgpng="'+(mdSvgs.length-1)+'">下載此圖 PNG</button></figure>'}
     else out+='<pre><code>'+esc(t)+'</code></pre>';code=null};
   for(const line of L){
     if(/^\s*```/.test(line)){if(code)fc();else{fp();fl();ft();code=[];lang=line.trim().slice(3).trim().toLowerCase()}continue}
@@ -1314,7 +1364,7 @@ function math(el){if(!window.renderMathInElement){/* 數學排版工具沒載入
   const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
   ns.forEach(n=>{if(/\$[^$]+\$/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\$\$([^$]+)\$\$/g,(m,x)=>texPlain(x)).replace(/\$([^$]+)\$/g,(m,x)=>texPlain(x))});return}
   if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false})}catch(e){}}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-svgpng]');if(b)pngDownload(mdSvgs[+b.dataset.svgpng],'視覺輔助圖形.png')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-svgpng]');if(b)pngDownload(mdSvgs[+b.dataset.svgpng],'教學圖示.png')});
 function wordDoc(html,name){const doc='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:"Microsoft JhengHei",sans-serif;font-size:12pt;line-height:1.6}h2{font-size:16pt}h3{font-size:14pt}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px}</style></head><body>'+html+'</body></html>';
   download(new Blob(['﻿'+doc],{type:'application/msword'}),name)}
 
@@ -1534,41 +1584,47 @@ const myth={hist:[],text:'',img:picker('my'),html:''};
 $('#myEx').addEventListener('click',e=>{const b=e.target.closest('.ex');if(!b)return;if($('#myG').value!==b.dataset.g){$('#myG').value=b.dataset.g;myExRender()}$('#myT').value=b.dataset.t;$('#myI').value=''});
 $('#myG').addEventListener('change',myExRender);myExRender();
 function sectionize(el){const kids=[...el.childNodes];el.innerHTML='';let sec=null,stg=null;
-  const kind=t=>/圖片/.test(t)?'s-img':/單元|核心概念/.test(t)?'s-info':/迷思/.test(t)?'s-myth':/認知衝突|教學設計/.test(t)?'s-design':/視覺|圖形/.test(t)?'s-vis':'s-other';
+  const kind=t=>/圖片|上傳資料|判讀/.test(t)?'s-img':/單元|核心概念|學習重點/.test(t)?'s-info':/迷思/.test(t)?'s-myth':/認知衝突|教學設計|教學活動/.test(t)?'s-design':/視覺|圖形|圖示/.test(t)?'s-vis':'s-other';
   const stage=t=>/第一階段|引發認知衝突|引發衝突|知錯/.test(t)?1:/第二階段|討論解決衝突|澄清概念|能改/.test(t)?2:/第三階段|鞏固應用|練習檢核|鞏固/.test(t)?3:/延伸|第四階段|互動/.test(t)?4:0;
   for(const n of kids){
     if(n.nodeName==='H2'){sec=document.createElement('section');sec.className='sec '+kind(n.textContent);el.appendChild(sec);stg=null;sec.appendChild(n);continue}
-    if(n.nodeName==='H3'){const k=stage(n.textContent);stg=document.createElement('div');stg.className='stage'+(k?' k'+k:'');n.dataset.n=k||'•';(sec||el).appendChild(stg);stg.appendChild(n);continue}
+    if(n.nodeName==='H3'){const k=stage(n.textContent);stg=document.createElement('div');stg.className='stage'+(k?' k'+k:'');n.dataset.n=k===4?'＋':(k||'•');(sec||el).appendChild(stg);stg.appendChild(n);continue}
     if(n.nodeName==='HR')continue;
     (stg||sec||el).appendChild(n)}}
-function mythShow(){mdSvgs.length=0;$('#myOut').innerHTML=md(myth.text);sectionize($('#myOut'));math($('#myOut'));['#myCopy','#myMd','#myDoc'].forEach(s=>$(s).disabled=false);$('#myNext').hidden=false}
+/* 只捲動所在的欄位，不讓整頁位移 */
+function reveal(el){const sc=document.body.classList.contains('fit')&&el.closest('.two>*');if(sc)sc.scrollTo({top:sc.scrollTop+el.getBoundingClientRect().top-sc.getBoundingClientRect().top-8,behavior:'smooth'});else el.scrollIntoView({behavior:'smooth',block:'start'})}
+window.addEventListener('scroll',()=>{if(document.body.classList.contains('fit')&&(scrollY||scrollX))scrollTo(0,0)},{passive:true});
+function myTab(t){document.querySelectorAll('#myCard .rtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('#myCard .rpanel').forEach(p=>p.hidden=p.dataset.panel!==t);if(document.body.classList.contains('fit'))$('#myCard').closest('.two>*').scrollTop=0;else $('#myCard').scrollIntoView({block:'start'})}
+$('#myCard .rtabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b&&!b.disabled)myTab(b.dataset.tab)});
+$('#myCard').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g)return myTab(g.dataset.goto);const x=e.target.closest('[data-proxy]');if(x)$('#'+x.dataset.proxy).click()});
+function mythShow(){mdSvgs.length=0;$('#myOut').innerHTML=md(myth.text);sectionize($('#myOut'));math($('#myOut'));['#myCopy','#myMd','#myDoc'].forEach(s=>$(s).disabled=false);$('#myNext').hidden=false;document.querySelectorAll('#myCard .rtabs button').forEach(b=>b.disabled=false)}
 $('#myGo').addEventListener('click',async()=>{
   const g=$('#myG').value,t=$('#myT').value.trim(),ind=$('#myI').value.trim(),img=myth.img(),pt=$('#myP').value.trim();
-  if(!t&&!ind&&!img&&!pt)return setStatus($('#myS'),'err','請至少在 ① 填寫主題或學習內容指標，或在 ② 上傳檔案、貼上文字。');
+  if(!t&&!ind&&!img&&!pt)return setStatus($('#myS'),'err','請至少在 ① 填寫主題或課綱代碼，或在 ② 上傳檔案、貼上文字。');
   if(needKey())return;
-  const user='年級：'+(g||'未提供')+'，主題：'+(t||'未提供')+'，學習內容指標：'+(ind||'未提供')+(pt?'\n\n【老師貼上的文字素材】（可能是題目、學生作答或課本內容，請先從中找出評量目標與學生可能的迷思）\n'+pt.slice(0,30000)+'\n':'')+(img?'\n（老師上傳了 '+img.length+' 個檔案：'+img.map(f=>f.name).join('、')+'，請先完成「圖片辨識結果」）':'');
+  const user='年級：'+(g||'未提供')+'，主題：'+(t||'未提供')+'，課綱代碼：'+(ind||'未提供')+(pt?'\n\n【老師貼上的文字素材】（可能是題目、學生作答或課本內容，請先從中找出評量目標與學生可能的迷思）\n'+pt.slice(0,30000)+'\n':'')+(img?'\n（老師上傳了 '+img.length+' 個檔案：'+img.map(f=>f.name).join('、')+'，請先完成「圖片辨識結果」）':'');
   myth.hist=[{role:'user',parts:userParts(user,img)}];
   $('#myGo').disabled=true;const stop=timerStatus($('#myS'),img?'正在辨識上傳的檔案並設計教案':'正在分析迷思並設計教案');const undo=showLoading($('#myOut'),img?'AI 正在辨識檔案並設計教案…':'AI 正在分析迷思並設計教案…','通常需要 20～60 秒');$('#myNext').hidden=true;
   try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7,limit:120,note:stop.label});
-    myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myWebCard').hidden=true;
-    setStatus($('#myS'),'okc','完成（'+stop()+' 秒）。請看教案內容，最下方可以修改教案或做成互動網頁。')}
+    myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myWebCard').hidden=true;myTab('out');
+    setStatus($('#myS'),'okc','完成（'+stop()+' 秒）。請看教案內容，看完可以直接下載；想修改或做成互動網頁，請用右邊的分頁（選用）。')}
   catch(err){stop();undo();if(myth.text)$('#myNext').hidden=false;setStatus($('#myS'),'err',err.message)}finally{$('#myGo').disabled=false}});
 $('#myFix').addEventListener('click',async()=>{const f=$('#myFixT').value.trim();if(!f)return toast('請先在框內寫下想修改的地方');if(blankLeft('myFixT'))return;if(needKey())return;
-  myth.hist.push({role:'user',parts:[{text:'請依下列意見修改教案，並完整輸出修改後的整份教案（保持相同的標題結構；若圖形條件改變，請同步更新視覺輔助圖形）：\n'+f}]});
+  myth.hist.push({role:'user',parts:[{text:'請依下列意見修改教案，並完整輸出修改後的整份教案（保持相同的標題結構；若圖形條件改變，請同步更新教學圖示）：\n'+f}]});
   const bs=[$('#myFix'),$('#myWeb')];bs.forEach(b=>b.disabled=true);const stop=timerStatus($('#myS2'),'正在修改教案');
   try{const {text}=await gemini({system:$('#p-myth').textContent,contents:myth.hist,temp:0.7,limit:120,note:stop.label});myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myFixT').value='';
-    setStatus($('#myS2'),'okc','已修改完成（'+stop()+' 秒）。還需要繼續修改，或是直接生成互動網頁？');$('#myOut').scrollIntoView({behavior:'smooth',block:'start'})}
+    setStatus($('#myS2'),'okc','已修改完成（'+stop()+' 秒）。還想再改，可以回到「修改教案」；也可以「做成互動網頁」。');myTab('out');toast('教案已修改完成')}
   catch(err){stop();myth.hist.pop();setStatus($('#myS2'),'err',err.message)}finally{bs.forEach(b=>b.disabled=false)}});
 $('#myWeb').addEventListener('click',async()=>{if(!myth.text)return;if(needKey())return;
-  const extra=$('#myFixT').value.trim();const bs=[$('#myFix'),$('#myWeb')];bs.forEach(b=>b.disabled=true);
+  const extra=$('#myWebX').value.trim();const bs=[$('#myFix'),$('#myWeb')];bs.forEach(b=>b.disabled=true);
   const stop=timerStatus($('#myS2'),'正在生成單頁滿版互動網頁（通常需要 30～90 秒）');
   try{const {text,cut}=await gemini({system:$('#p-web').textContent,contents:[{role:'user',parts:[{text:'【定案教案】\n'+myth.text+(extra?'\n\n【老師對網頁的額外要求】\n'+extra:'')}]}],temp:0.6,limit:240,note:stop.label});
     let h=text.trim();const m=h.match(/```(?:html)?\s*([\s\S]*?)```/i);if(m&&/<html|<!doctype/i.test(m[1]))h=m[1].trim();
     const a=h.search(/<!doctype html|<html/i);if(a>0)h=h.slice(a);if(!/<html|<!doctype/i.test(h))throw new Error('AI 沒有產生完整網頁，請再按一次。');
     myth.html=h;$('#myFrame').srcdoc=h;$('#myWebCard').hidden=false;
-    setStatus($('#myS2'),'okc','網頁已生成（'+stop()+' 秒）'+(cut?'，但內容可能被截斷，建議再生成一次。':'。'));$('#myWebCard').scrollIntoView({behavior:'smooth',block:'start'})}
+    setStatus($('#myS2'),'okc','網頁已生成（'+stop()+' 秒）'+(cut?'，但內容可能被截斷，建議再生成一次。':'。'));reveal($('#myWebCard'))}
   catch(err){stop();setStatus($('#myS2'),'err',err.message)}finally{bs.forEach(b=>b.disabled=false)}});
-$('#myWebOpen').addEventListener('click',()=>{const w=window.open(URL.createObjectURL(new Blob([myth.html],{type:'text/html'})),'_blank');if(!w)toast('瀏覽器擋住了新視窗，請改用「下載 HTML」')});
+$('#myWebOpen').addEventListener('click',()=>{const w=window.open(URL.createObjectURL(new Blob([myth.html],{type:'text/html'})),'_blank');if(!w)toast('瀏覽器擋住了新視窗，請改用「下載網頁檔」')});
 $('#myWebDl').addEventListener('click',()=>download(new Blob([myth.html],{type:'text/html'}),safeName($('#myT').value||'診斷教學應用')+'_互動教學網頁.html'));
 $('#myWebCopy').addEventListener('click',()=>copy(myth.html,'已複製網頁程式碼'));
 $('#myCopy').addEventListener('click',()=>copy(myth.text,'已複製教案文字'));
@@ -1753,7 +1809,7 @@ const myPu=pasteBox($('#myP'),$('#myPc')),exPu=pasteBox($('#exP'),$('#exPc'));
 $('#exP').addEventListener('input',()=>exCheck(true));
 /* 交給 Claude 製作：複製完整指令到剪貼簿，並開啟 Claude（內容不長時直接帶入輸入框） */
 $('#myClaude').addEventListener('click',()=>{if(!myth.text)return toast('請先產生教案');
-  const extra=$('#myFixT').value.trim();
+  const extra=$('#myWebX').value.trim();
   const prompt='請幫我把下面這份「診斷教學應用」教案，做成一個上課用的單頁互動網頁（請直接做成可以預覽的 HTML 網頁）。\n\n【網頁設計規範】\n'+$('#p-web').textContent.replace(/^你是[^。]*。/,'').trim()+
     (extra?'\n\n【老師的額外要求】\n'+extra:'')+'\n\n【定案教案】\n'+myth.text;
   const short=encodeURIComponent(prompt).length<12000;
@@ -1771,8 +1827,8 @@ const RESET={
     document.querySelectorAll('.trow').forEach(r=>{const i=+r.dataset.i;r.querySelector('input[type=checkbox]').checked=i===0;r.querySelector('.num').value=i===0?4:i===2?3:2});
     if($('#exSub'))$('#exSub').value=3;exTotal();exExRender();$('#exMiss').classList.remove('on');exam.data=null;exam.figs=[];$('#exPrev').innerHTML=blank.exPrev;
     ['#exDocx','#exCopy'].forEach(x=>$(x).disabled=true);setStatus($('#exS'));$('#exG').focus()},
-  myth(){$('#myG').value='';$('#myT').value='';$('#myI').value='';$('#myFixT').value='';myth.img.clear();myth.hist=[];myth.text='';myth.html='';
-    myExRender();$('#myP').value='';myPu();$('#myOut').innerHTML=blank.myOut;$('#myNext').hidden=true;$('#myWebCard').hidden=true;$('#myFrame').srcdoc='';
+  myth(){$('#myG').value='';$('#myT').value='';$('#myI').value='';$('#myFixT').value='';$('#myWebX').value='';myth.img.clear();myth.hist=[];myth.text='';myth.html='';
+    myExRender();$('#myP').value='';myPu();$('#myOut').innerHTML=blank.myOut;$('#myNext').hidden=true;$('#myWebCard').hidden=true;$('#myFrame').srcdoc='';myTab('out');document.querySelectorAll('#myCard .rtabs button[data-tab=fix],#myCard .rtabs button[data-tab=web]').forEach(b=>b.disabled=true);
     ['#myCopy','#myMd','#myDoc'].forEach(x=>$(x).disabled=true);setStatus($('#myS'));setStatus($('#myS2'));$('#myT').focus()},
   cube(){cube.reset()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;
