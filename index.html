@@ -103,6 +103,64 @@ label.f>span{display:block;font-size:14.5px;font-weight:700;margin-bottom:5px}
 .conflict p{margin:0 0 10px}
 .foot .fsep{margin:0 8px;opacity:.6}
 @media(max-width:700px){.foot .ftool{display:block;margin-top:4px}.foot .fsep{display:none}}
+/* ===== 閱讀輔助（UDL） ===== */
+#udlBtn{position:fixed;left:14px;bottom:16px;z-index:41;display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:14px;border:2px solid #2B379F;background:var(--panel);color:light-dark(#2B379F,#C9D2FF);font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 6px 18px rgba(20,24,51,.22)}
+#udlBtn .aa{font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;background:#2B379F;color:#fff;border-radius:8px;padding:0 6px;line-height:1.45}
+#udlBtn:hover{transform:translateY(-1px)}#udlBtn:focus-visible{outline:3px solid #F7CF4F;outline-offset:2px}
+body.fit #udlBtn{bottom:44px}
+@media(max-width:600px){#udlBtn{left:10px;bottom:12px;padding:7px 12px 7px 9px;font-size:14px}#udlPanel{left:10px;bottom:62px;max-height:calc(100dvh - 90px)}}
+#udlPanel{position:fixed;left:14px;bottom:70px;z-index:42;width:min(360px,calc(100vw - 28px));max-height:calc(100dvh - 160px);overflow:auto;background:var(--panel);color:var(--ink);border:2px solid #2B379F;border-radius:18px;padding:16px 18px 14px;box-shadow:0 18px 48px rgba(20,24,51,.3);overscroll-behavior:contain}
+body.fit #udlPanel{bottom:98px}
+#udlPanel .udl-h{display:flex;align-items:center;justify-content:space-between}
+#udlPanel h2{margin:0;font-size:20px;font-weight:900;color:light-dark(#2B379F,#C9D2FF)}
+#udlPanel .udl-x{border:0;background:transparent;font-size:18px;color:var(--mute);cursor:pointer;width:36px;height:36px;border-radius:10px}
+#udlPanel .udl-x:hover{background:var(--bg)}
+#udlPanel .udl-sub{margin:2px 0 6px;font-size:14px;color:var(--mute)}
+#udlPanel section{border-top:1.5px dashed var(--line);padding:10px 0 8px}
+#udlPanel h3{margin:0 0 8px;font-size:15px;font-weight:700}
+.udl-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#udlPanel .ub{font:inherit;font-size:15px;font-weight:700;padding:7px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:40px}
+#udlPanel .ub:hover{border-color:#2B379F}
+#udlPanel .ub[aria-pressed=true],#udlPanel .ub[aria-checked=true]{background:light-dark(#E2E7FF,#26306A);border-color:#2B379F;color:light-dark(#1E2775,#fff)}
+#udlPanel .ub[aria-pressed=true]::before,#udlPanel .ub[aria-checked=true]::before{content:'✓ '}
+#udlPanel output{min-width:4.2em;text-align:center;font-size:20px;font-weight:700}
+#udlPanel .sw{width:38px;height:38px;border-radius:50%;border:2px solid var(--mute);background:var(--s);cursor:pointer;padding:0}
+#udlPanel .sw[aria-checked=true]{outline:3px solid #2B379F;outline-offset:3px}
+#udlPanel .udl-note{margin:8px 0 0;font-size:13.5px;color:var(--mute);line-height:1.6}
+#udlPanel .udl-note:empty{display:none}
+.udl-gl summary{cursor:pointer;font-weight:700;color:light-dark(#2B379F,#9DB0FF)}
+.udl-gl dl{margin:8px 0 0;display:grid;gap:6px;font-size:14px}
+.udl-gl dt{font-weight:700}.udl-gl dd{margin:0 0 4px;color:var(--mute);line-height:1.6}
+/* 字級：只放大內容區，頁首與按鈕列不動 */
+body[data-fs] .vtitle,body[data-fs] .two>*:not(.figcard)>*,body[data-fs] .figcard>.figbar,body[data-fs] .figcard>.tools,body[data-fs] .cview>.ctrl,body[data-fs] #v-home>*,body[data-fs] #gate>*{zoom:var(--fsz)}
+/* 行距 */
+body[data-lh="1"] :is(p,li,dd,dt,td,th,label,.hint,textarea,input,.md,.md *,.tips li){line-height:1.95!important}
+body[data-lh="2"] :is(p,li,dd,dt,td,th,label,.hint,textarea,input,.md,.md *,.tips li){line-height:2.35!important}
+/* 底色（亮色模式下） */
+:root[data-bgc=white]{--bg:#F4F5F8!important;--panel:#FFFFFF!important}
+:root[data-bgc=cream]{--bg:#F3E9CC!important;--panel:#FFF8E4!important}
+:root[data-bgc=blue]{--bg:#D7E4F6!important;--panel:#EEF5FD!important}
+:root[data-bgc=green]{--bg:#D6EBD9!important;--panel:#EEF8EF!important}
+/* 高對比 */
+body.udl-hc{--mute:var(--ink);--line:light-dark(#4A5078,#9AA1CC)}
+body.udl-hc :is(.hint,small,.fdesc,.udl-sub,dd){opacity:1!important;color:var(--ink)!important}
+body.udl-hc ::placeholder{color:light-dark(#4A5078,#B9BEDD);opacity:1}
+body.udl-hc :is(.card,.drop,input,select,textarea,.btn){border-width:2px!important}
+body.udl-hc a{text-decoration:underline!important}
+/* 字距 */
+body.udl-ls :is(p,li,dd,dt,td,th,label,.hint,textarea,input,.md,h1,h2,h3,.btn){letter-spacing:.08em;word-spacing:.12em}
+/* 減少動態 */
+body.udl-rm *,body.udl-rm *::before,body.udl-rm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+/* 分段聚焦：滑鼠所在的區塊清楚，其餘變淡 */
+body.udl-focus .view.on :is(.two>*,#v-home):has(:is(.card,.sec,.stage,.tcard,.idea-stg li):hover) :is(.card,.sec,.stage,.tcard,.idea-stg li):not(:hover):not(:has(:hover)):not(:focus-within){opacity:.35;filter:saturate(.5);transition:opacity .2s}
+/* 閱讀引導線 */
+#udlRuler{position:fixed;left:0;right:0;height:2.4em;z-index:34;pointer-events:none;background:rgba(255,214,64,.22);border-top:2px solid rgba(230,170,0,.75);border-bottom:2px solid rgba(230,170,0,.75);box-shadow:0 0 0 100vmax rgba(10,14,40,.12)}
+/* 名詞解釋 */
+.gl{text-decoration:underline dotted 2px;text-decoration-color:light-dark(#6D3FC0,#BBA0F2);text-underline-offset:4px;cursor:help;border-radius:3px}
+.gl:hover,.gl:focus-visible{background:light-dark(#F1EAFE,#2A1F45);outline:none}
+#glTip{position:fixed;z-index:61;max-width:min(320px,calc(100vw - 24px));background:#1E2340;color:#fff;font-size:14px;line-height:1.6;padding:8px 12px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);pointer-events:none}
+#glTip b{color:#F7CF4F}
+@media print{#udlBtn,#udlPanel,#udlRuler,#glTip{display:none!important}}
 .req.opt{background:var(--bg);color:var(--mute);border-color:var(--line)}
 .card.res.fb{padding:0;overflow:hidden}
 .card.res.fb>.figbar strong{font-size:17px}
@@ -952,6 +1010,33 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   <p class="flink">延伸工具：<span class="ftool"><a href="https://geadau-ux.github.io/vlm-md/" target="_blank" rel="noopener">VLM魔法棒｜Prompt 與 Markdown 工作台<span aria-hidden="true"> ↗</span></a><span class="fdesc">把考卷、講義轉成結構化題庫</span></span><span class="fsep" aria-hidden="true">｜</span><span class="ftool"><a href="https://teacher-helper-bots.netlify.app/" target="_blank" rel="noopener">教師教學好幫手<span aria-hidden="true"> ↗</span></a><span class="fdesc">設計課程、提出好問題的 AI 小幫手</span></span></p>
   <p><strong>加注：</strong>本網站原始指令及構想源自（台北市李孟柔校長於115-1203數學北區座談會分享資料）</p>
 </footer>
+<button type="button" id="udlBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="udlPanel"><span class="aa" aria-hidden="true">Aa</span>閱讀設定</button>
+<div id="udlPanel" role="dialog" aria-modal="false" aria-labelledby="udlT" hidden>
+  <div class="udl-h"><h2 id="udlT">閱讀輔助設定</h2><button type="button" class="udl-x" id="udlClose" aria-label="關閉閱讀設定">✕</button></div>
+  <p class="udl-sub">依自己的需要調整，設定會記住。</p>
+  <section><h3>字級大小</h3>
+    <div class="udl-row"><button type="button" class="ub" data-fs="-1">A－ 縮小</button><output id="udlFs" aria-live="polite">100%</output><button type="button" class="ub" data-fs="1">A＋ 放大</button></div></section>
+  <section><h3>行距</h3>
+    <div class="udl-row" role="radiogroup" aria-label="行距"><button type="button" class="ub" role="radio" data-lh="0">標準</button><button type="button" class="ub" role="radio" data-lh="1">寬鬆</button><button type="button" class="ub" role="radio" data-lh="2">更寬</button></div></section>
+  <section><h3>底色</h3>
+    <div class="udl-row" role="radiogroup" aria-label="底色">
+      <button type="button" class="sw" role="radio" data-bgc="" style="--s:#E3E7F2" title="預設" aria-label="預設底色"></button>
+      <button type="button" class="sw" role="radio" data-bgc="white" style="--s:#FFFFFF" title="白色" aria-label="白色"></button>
+      <button type="button" class="sw" role="radio" data-bgc="cream" style="--s:#FFF6D9" title="米黃（護眼）" aria-label="米黃"></button>
+      <button type="button" class="sw" role="radio" data-bgc="blue" style="--s:#E3EEFB" title="淺藍" aria-label="淺藍"></button>
+      <button type="button" class="sw" role="radio" data-bgc="green" style="--s:#E4F3E6" title="淺綠" aria-label="淺綠"></button>
+      <button type="button" class="sw" role="radio" data-bgc="dark" style="--s:#171B34" title="深色" aria-label="深色"></button>
+    </div></section>
+  <section><h3>顯示輔助</h3>
+    <div class="udl-row"><button type="button" class="ub" aria-pressed="false" data-opt="hc">高對比顯示</button><button type="button" class="ub" aria-pressed="false" data-opt="ruler">閱讀引導線</button><button type="button" class="ub" aria-pressed="false" data-opt="gl">名詞解釋</button></div></section>
+  <section><h3>閱讀方式</h3>
+    <div class="udl-row"><button type="button" class="ub" aria-pressed="false" data-opt="focus">分段聚焦</button><button type="button" class="ub" aria-pressed="false" data-opt="ls">字距加寬</button><button type="button" class="ub" aria-pressed="false" data-opt="rm">減少動態效果</button></div>
+    <p class="udl-note" id="udlNote"></p></section>
+  <section><details class="udl-gl"><summary>看全部名詞解釋</summary><dl id="udlGl"></dl></details></section>
+  <section><button type="button" class="ub" id="udlReset">還原全部設定</button></section>
+</div>
+<div id="udlRuler" aria-hidden="true" hidden></div>
+<div id="glTip" role="tooltip" hidden></div>
 <div id="hov" aria-hidden="true"><img alt=""><small>點一下可開啟浮動對照視窗</small></div>
 <div id="float" hidden role="dialog" aria-label="原圖對照視窗">
   <div class="fhead" id="fHead"><strong id="fTitle">原圖</strong>
@@ -1257,6 +1342,93 @@ function applyTheme(t){if(t)document.documentElement.dataset.theme=t;else delete
   const cur=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.querySelectorAll('.tsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===cur))}
 document.querySelectorAll('.tsw button').forEach(b=>b.addEventListener('click',()=>{applyTheme(b.dataset.th);store('theme',b.dataset.th)}));
 applyTheme(read('theme'));
+/* ================= 閱讀輔助（UDL） ================= */
+const GLOSS=[
+ ['迷思概念','學生心中「看起來很合理」、其實是錯的想法，只再講一次正確算法，常會反覆出現。'],
+ ['診斷教學','英國 Shell Centre 的 Bell、Swan 等人提出：先找出迷思，再經過「引發認知衝突、討論解決衝突、鞏固應用」三階段重建概念。'],
+ ['認知衝突','學生用原本的想法去做，結果出現矛盾或不合理的答案，因而開始懷疑自己的想法。'],
+ ['鞏固應用','用新的題目或情境練習、應用，確認概念已經穩定，不是只記住某一題。'],
+ ['108 課綱','十二年國民基本教育課程綱要，108 學年度起實施；數學領域分為學習表現與學習內容。'],
+ ['學習表現','108 課綱中「學生要能做到什麼」，代碼如 n-II-9（小寫字母開頭）。'],
+ ['學習內容','108 課綱中「要學的數學內容」，代碼如 N-4-7（大寫字母開頭）。'],
+ ['核心素養','108 課綱強調的整體能力，數學領域代碼如 數-E-A1。'],
+ ['NAEP','美國國家教育進展評量的題目分類方式；本工具把每題標成「概念理解、程序知識、應用解題」其中一類。'],
+ ['素養題','有真實生活情境、需要整合運用知識才能解決的題目。'],
+ ['題組題','共用一段情境或圖表，底下有好幾個小題。'],
+ ['三視圖','從正面、側面、上面看一個立體，得到的三個平面圖。'],
+ ['GeoGebra','免費的動態數學軟體，貼上指令就能畫圖，點可以拖曳、即時看到變化。'],
+ ['SVG','向量圖格式，放大也不會模糊，可以再用繪圖軟體編輯。'],
+ ['PNG','一般的圖片格式，最適合直接插入 Word 或簡報。'],
+ ['Markdown','用 #、- 等簡單符號標示標題與清單的純文字格式，AI 與筆記軟體常用。'],
+ ['API 金鑰','向 Google 申請的一串專屬密碼，讓這個網頁可以使用 Gemini AI。'],
+ ['Gemini','Google 的 AI 模型，本工具用它來產生教案、圖形與試卷。'],
+ ['互動網頁','學生可以直接點選、拖曳、作答的課堂網頁，用瀏覽器就能開啟。']];
+const UDL={fs:100,lh:'0',bgc:'',hc:false,ruler:false,gl:false,focus:false,ls:false,rm:false};
+try{Object.assign(UDL,JSON.parse(read('udl')||'{}'))}catch(e){}
+const FS=[85,90,100,110,120,135,150,170];
+const udlSave=()=>store('udl',JSON.stringify(UDL));
+const NOTES={ruler:'閱讀引導線：一條黃色光帶會跟著滑鼠或手指移動，幫助一行一行讀。',gl:'名詞解釋：有紫色虛線底線的詞，把滑鼠移上去或點一下，就會看到說明。',focus:'分段聚焦：滑鼠移到哪一塊，哪一塊就清楚，其他區塊會變淡。'};
+function udlApply(){const b=document.body,r=document.documentElement;
+  if(UDL.fs!==100){b.dataset.fs=UDL.fs;b.style.setProperty('--fsz',UDL.fs/100)}else{delete b.dataset.fs;b.style.removeProperty('--fsz')}
+  $('#udlFs').textContent=UDL.fs+'%';
+  if(UDL.lh!=='0')b.dataset.lh=UDL.lh;else delete b.dataset.lh;
+  if(UDL.bgc&&UDL.bgc!=='dark')r.dataset.bgc=UDL.bgc;else delete r.dataset.bgc;
+  ['hc','focus','ls','rm'].forEach(k=>b.classList.toggle('udl-'+k,!!UDL[k]));
+  $('#udlRuler').hidden=!UDL.ruler;glToggle(UDL.gl);
+  document.querySelectorAll('#udlPanel [data-lh]').forEach(x=>x.setAttribute('aria-checked',x.dataset.lh===UDL.lh));
+  document.querySelectorAll('#udlPanel [data-bgc]').forEach(x=>x.setAttribute('aria-checked',x.dataset.bgc===UDL.bgc));
+  document.querySelectorAll('#udlPanel [data-opt]').forEach(x=>x.setAttribute('aria-pressed',!!UDL[x.dataset.opt]));
+  $('#udlNote').textContent=['ruler','gl','focus'].filter(k=>UDL[k]).map(k=>NOTES[k]).join('\n')}
+const udlBtn=$('#udlBtn'),udlPanel=$('#udlPanel');
+function udlOpen(o){udlPanel.hidden=!o;udlBtn.setAttribute('aria-expanded',o);if(o)udlPanel.querySelector('.ub').focus()}
+udlBtn.addEventListener('click',()=>udlOpen(udlPanel.hidden));
+$('#udlClose').addEventListener('click',()=>{udlOpen(false);udlBtn.focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!udlPanel.hidden){udlOpen(false);udlBtn.focus()}});
+document.addEventListener('pointerdown',e=>{if(!udlPanel.hidden&&!udlPanel.contains(e.target)&&!udlBtn.contains(e.target))udlOpen(false)});
+udlPanel.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.fs){const i=FS.indexOf(UDL.fs);const n=Math.max(0,Math.min(FS.length-1,(i<0?2:i)+(+t.dataset.fs)));if(FS[n]===UDL.fs)toast(t.dataset.fs>0?'已經是最大字級':'已經是最小字級');UDL.fs=FS[n]}
+  else if(t.dataset.lh!==undefined)UDL.lh=t.dataset.lh;
+  else if(t.dataset.bgc!==undefined){UDL.bgc=t.dataset.bgc;
+    if(UDL.bgc==='dark'){applyTheme('dark');store('theme','dark')}else if(document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches)){applyTheme('light');store('theme','light')}}
+  else if(t.dataset.opt){const k=t.dataset.opt;UDL[k]=!UDL[k]}
+  else if(t.id==='udlReset'){Object.assign(UDL,{fs:100,lh:'0',bgc:'',hc:false,ruler:false,gl:false,focus:false,ls:false,rm:false});toast('已還原全部閱讀設定')}
+  else return;
+  udlSave();udlApply()});
+/* 底色選了「深色」以外，切換亮暗按鈕時同步 */
+document.querySelectorAll('.tsw button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.th==='dark'&&UDL.bgc&&UDL.bgc!=='dark'){UDL.bgc='dark';udlSave();udlApply()}else if(b.dataset.th==='light'&&UDL.bgc==='dark'){UDL.bgc='';udlSave();udlApply()}}));
+/* 閱讀引導線 */
+let rulerY=-100;const moveRuler=y=>{rulerY=y;const r=$('#udlRuler');r.style.top=(y-r.offsetHeight/2)+'px'};
+document.addEventListener('pointermove',e=>{if(UDL.ruler)moveRuler(e.clientY)},{passive:true});
+document.addEventListener('focusin',e=>{if(UDL.ruler&&e.target.getBoundingClientRect){const b=e.target.getBoundingClientRect();moveRuler(b.top+b.height/2)}});
+/* 名詞解釋：在內容區的文字中，為每個區塊第一次出現的名詞加上虛線底線 */
+$('#udlGl').innerHTML=GLOSS.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('');
+const GLRE=new RegExp(GLOSS.map(g=>g[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s?')).sort((a,b)=>b.length-a.length).join('|'),'g');
+const GLMAP=Object.fromEntries(GLOSS.map(g=>[g[0].replace(/ /g,''),g]));
+const GLSKIP='button,a,input,textarea,select,option,svg,code,pre,script,style,.gl,#udlPanel,#glTip,header,nav,footer,#gate,#toast,h1,summary,.rtabs,.fx,.ex,.chip,[contenteditable],iframe';
+let glObs=null,glBusy=false,glTimer=0;
+function glWrap(){if(glBusy)return;glBusy=true;glObs&&glObs.disconnect();
+  const seen=new WeakMap();const roots=document.querySelectorAll('.view');
+  roots.forEach(root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{if(!n.nodeValue.trim())return 2;const p=n.parentElement;if(!p||p.closest(GLSKIP))return 2;GLRE.lastIndex=0;return GLRE.test(n.nodeValue)?1:2}});
+    const list=[];while(w.nextNode())list.push(w.currentNode);
+    list.forEach(n=>{const box=n.parentElement.closest('.card,.sec,.stage,.idea,.hero,.tcard,.vtitle,li')||root;let used=seen.get(box);if(!used){used=new Set();seen.set(box,used)}
+      box.querySelectorAll('.gl').forEach(g=>used.add(g.dataset.k));
+      const v=n.nodeValue;let out=null,last=0;GLRE.lastIndex=0;let m;
+      while((m=GLRE.exec(v))){const k=m[0].replace(/\s/g,'');if(used.has(k))continue;used.add(k);out=out||document.createDocumentFragment();
+        out.append(v.slice(last,m.index));const a=document.createElement('span');a.className='gl';a.tabIndex=0;a.dataset.k=k;a.textContent=m[0];a.setAttribute('aria-describedby','glTip');out.append(a);last=m.index+m[0].length}
+      if(out){out.append(v.slice(last));n.replaceWith(out)}})});
+  glBusy=false;if(UDL.gl)document.querySelectorAll('.view').forEach(v=>glObs.observe(v,{childList:true,subtree:true,characterData:true}))}
+function glToggle(on){if(!glObs)glObs=new MutationObserver(()=>{clearTimeout(glTimer);glTimer=setTimeout(glWrap,400)});
+  if(on){glWrap()}else{glObs.disconnect();document.querySelectorAll('.gl').forEach(g=>{const p=g.parentNode;g.replaceWith(document.createTextNode(g.textContent));p&&p.normalize()});glHide()}}
+const glTip=$('#glTip');
+function glShow(el){const g=GLMAP[el.dataset.k];if(!g)return;glTip.innerHTML='<b>'+esc(g[0])+'</b>：'+esc(g[1]);glTip.hidden=false;
+  const r=el.getBoundingClientRect(),t=glTip.getBoundingClientRect();let x=Math.min(Math.max(8,r.left),innerWidth-t.width-8),y=r.bottom+8;if(y+t.height>innerHeight-8)y=r.top-t.height-8;glTip.style.left=x+'px';glTip.style.top=y+'px'}
+function glHide(){glTip.hidden=true}
+document.addEventListener('mouseover',e=>{const g=e.target.closest&&e.target.closest('.gl');if(g)glShow(g);else if(!glTip.hidden&&!(document.activeElement&&document.activeElement.classList.contains('gl')))glHide()});
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('gl'))glShow(e.target);else glHide()});
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.gl');if(g){glShow(g)}});
+document.addEventListener('scroll',glHide,{capture:true,passive:true});
+udlApply();
+
 
 /* ================= 分頁 ================= */
 const VIEWS=['home','geo','exam','myth','cube'];
