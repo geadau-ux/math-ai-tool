@@ -223,6 +223,7 @@ body.fit #cLay{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
 body.fit .ly-right{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 body.fit #lyStack{min-height:0}
 @media(max-width:1100px){#cLay{grid-template-columns:minmax(0,1fr)}.ly-right{border-inline-start:0;border-top:1px solid var(--line)}#lyStack{height:340px}body.fit #cLay{grid-template-rows:auto}body.fit .figcard.lay{overflow-y:auto}}
+.warnc{background:light-dark(#FFF4DA,#2E2410);color:light-dark(#7A4B00,#F7CF4F)!important;border-radius:10px;padding:6px 10px;margin-top:8px}
 .req.opt{background:var(--bg);color:var(--mute);border-color:var(--line)}
 .card.res.fb{padding:0;overflow:hidden}
 .card.res.fb>.figbar strong{font-size:17px}
@@ -996,12 +997,15 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
         </div>
         <p class="hint">A＝前後共幾排，B＝每排左右幾格（各 1～8）。</p>
         <div class="shapes" id="cShapes"><span class="plab">預設圖形：</span></div>
-        <button class="btn warm" id="cRand" type="button" style="margin-top:10px;width:100%">隨機產生一個積木圖（大小、高度都隨機）</button>
+        <p class="hint" style="margin:6px 0 0">預設圖形會依上面的底面大小產生，每按一次都會有些變化。</p>
+        <button class="btn warm" id="cRand" type="button" style="margin-top:10px;width:100%">隨機產生一個立體形體</button>
+        <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:6px;cursor:pointer"><input type="checkbox" id="cRandAB">底面大小也隨機（不勾選就維持上面的 A × B）</label>
       </div>
       <div class="card inp">
         <h2><span class="n">2</span>每格疊幾個</h2>
         <p class="hint" style="margin-top:0">把矩陣想成從上往下看的底面：上方是後排、下方是最前排。輸入 0～9。</p>
         <div class="mxwrap"><span class="mxlab">後</span><div class="grid" id="cMx"></div><span class="mxlab">前（面向觀看者）</span></div>
+        <p class="hint warnc" id="cConn" hidden></p>
         <div class="row" style="margin-top:12px"><button class="btn" id="cRnd" type="button">隨機</button><button class="btn" id="cOne" type="button">全部 1</button><button class="btn" id="cZero" type="button">全部 0</button></div>
         <details style="margin-top:10px"><summary>用文字貼上矩陣</summary>
           <textarea id="cTxt" aria-label="矩陣文字" style="font-family:ui-monospace,Menlo,monospace" placeholder="[1, 2, 1]&#10;[0, 2, 3]&#10;[1, 1, 2]"></textarea>
@@ -1398,7 +1402,9 @@ document.addEventListener('mouseover',e=>{const v=e.target.closest('.fview');con
   h.querySelector('img').src=f.preview;h.style.display='block';const r=v.getBoundingClientRect(),hr=h.getBoundingClientRect();
   let x=r.right+12,y=r.top-20;if(x+hr.width>innerWidth-8)x=Math.max(8,r.left-hr.width-12);if(y+hr.height>innerHeight-8)y=Math.max(8,innerHeight-hr.height-8);h.style.left=x+'px';h.style.top=y+'px'});
 
-function picker(key){const inp=$('#'+key+'Img'),drop=$('#'+key+'Drop'),th=$('#'+key+'Thumb');let files=[];
+function picker(key){const inp=$('#'+key+'Img'),drop=$('#'+key+'Drop'),th=$('#'+key+'Thumb');let files=[],seq=0,pend=0;
+  /* 檔案讀取完成的先後不一定，依「選取的順序」排好，縮圖與浮動視窗的上一張／下一張才會一致 */
+  const add=(o,n)=>{o.seq=n;files.push(o);files.sort((a,b)=>a.seq-b.seq)};
   const isText=f=>/^text\//.test(f.type)||/\.(txt|md|csv)$/i.test(f.name);
   const ok=f=>/^image\//.test(f.type)||f.type==='application/pdf'||/\.pdf$/i.test(f.name)||isText(f);
   function draw(){th.innerHTML=files.map((f,i)=>'<span class="fchip"><button type="button" class="fview" data-k="'+key+'" data-i="'+i+'" title="點一下：開啟浮動放大視窗，方便對照" aria-label="放大檢視 '+esc(f.name)+'">'+(f.preview?'<img alt="" src="'+f.preview+'">':'<b>'+esc(f.kind)+'</b>')+'</button><span>'+esc(f.name)+'</span><button type="button" class="x" data-i="'+i+'" aria-label="移除 '+esc(f.name)+'">×</button></span>').join('');
@@ -1406,13 +1412,13 @@ function picker(key){const inp=$('#'+key+'Img'),drop=$('#'+key+'Drop'),th=$('#'+
     if(fl.key===key&&!$('#float').hidden){files.some(x=>!x.text)?openFloat(key,Math.min(fl.i,files.length-1)):closeFloat()}}
   function take(list){for(const f of list){
       if(!ok(f)){toast('只支援圖片、PDF 或文字檔（.txt）：'+f.name);continue}
-      if(files.length>=5){toast('最多上傳 5 個檔案');break}
+      if(files.length+pend>=5){toast('最多上傳 5 個檔案');break}
       if(files.reduce((a,x)=>a+x.size,0)+f.size>18e6){toast('檔案總大小請小於 18 MB');break}
-      const r=new FileReader(),txt=isText(f);
-      r.onload=()=>{if(txt)files.push({name:f.name,kind:'文字',text:String(r.result),size:f.size});
-        else if(!(f.type||'').startsWith('image/')){const url=String(r.result);files.push({name:f.name,kind:'PDF',mime:'application/pdf',data:url.split(',')[1],url:URL.createObjectURL(f),size:f.size})}
-        else{const url=String(r.result),mime=f.type||'application/pdf';files.push({name:f.name,kind:mime==='application/pdf'?'PDF':'圖片',mime,data:url.split(',')[1],preview:/^image\//.test(mime)?url:null,size:f.size})}draw()};
-      r.onerror=()=>toast('讀不到這個檔案：'+f.name);txt?r.readAsText(f):r.readAsDataURL(f)}
+      const r=new FileReader(),txt=isText(f),n=seq++;pend++;
+      r.onload=()=>{pend--;if(txt)add({name:f.name,kind:'文字',text:String(r.result),size:f.size},n);
+        else if(!(f.type||'').startsWith('image/')){const url=String(r.result);add({name:f.name,kind:'PDF',mime:'application/pdf',data:url.split(',')[1],url:URL.createObjectURL(f),size:f.size},n)}
+        else{const url=String(r.result),mime=f.type||'application/pdf';add({name:f.name,kind:mime==='application/pdf'?'PDF':'圖片',mime,data:url.split(',')[1],preview:/^image\//.test(mime)?url:null,size:f.size},n)}draw()};
+      r.onerror=()=>{pend--;toast('讀不到這個檔案：'+f.name)};txt?r.readAsText(f):r.readAsDataURL(f)}
     inp.value=''}
   inp.multiple=true;inp.addEventListener('change',()=>take([...inp.files]));
   drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
@@ -2025,36 +2031,66 @@ const cube=(()=>{
     $('#cHint').textContent=cube_hint();
     $('#cFig').classList.toggle('drag',st.mode==='ortho'||st.mode==='persp');
     if(st.views){const v=views();$('#cvF').innerHTML=v.F;$('#cvR').innerHTML=v.R;$('#cvT').innerHTML=v.T}
-    document.querySelectorAll('#cMx .cell').forEach(c=>c.classList.toggle('z',!+c.value));
+    document.querySelectorAll('#cMx .cell').forEach(c=>c.classList.toggle('z',!+c.value));{const np=parts(st.h).length;$('#cConn').hidden=np<2;if(np>1)$('#cConn').innerHTML='⚠ 目前的積木分成 <b>'+np+'</b> 塊，不是一個連在一起的立體。<button type="button" class="btn" id="cJoin" style="margin-inline-start:6px;min-height:32px;padding:2px 10px">自動接起來</button>'}
     if(document.activeElement!==$('#cTxt'))$('#cTxt').value=st.h.map(r=>'['+r.join(', ')+']').join('\n');store('cube-matrix',JSON.stringify(st.h));lyRefresh()}
   /* 預設圖形與隨機 */
+  /* ======== 形體產生器：依目前的底面 A×B 產生，而且一定是「一個」連在一起的立體 ======== */
+  const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+  /* 有積木的格子用「上下左右相鄰」來看是否連在一起（每一格都從地面疊起，所以平面相連＝立體相連） */
+  function parts(m){const A=m.length,B=m[0].length,seen=m.map(r=>r.map(()=>0));let n=0;const comps=[];
+    for(let i=0;i<A;i++)for(let j=0;j<B;j++)if(m[i][j]>0&&!seen[i][j]){n++;const q=[[i,j]],c=[];seen[i][j]=n;
+      while(q.length){const [a,b]=q.pop();c.push([a,b]);for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=a+di,y=b+dj;if(x>=0&&y>=0&&x<A&&y<B&&m[x][y]>0&&!seen[x][y]){seen[x][y]=n;q.push([x,y])}}}comps.push(c)}
+    return comps}
+  /* 分開的部分，用最短的一排積木（高度 1）接起來 */
+  function connect(m){let comps=parts(m);let guard=0;
+    while(comps.length>1&&guard++<50){const A=m.length,B=m[0].length,main=new Set(comps[0].map(c=>c.join(',')));
+      const prev=new Map(),q=[];comps[0].forEach(c=>{q.push(c);prev.set(c.join(','),null)});let hit=null;
+      while(q.length&&!hit){const [a,b]=q.shift();for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=a+di,y=b+dj,k=x+','+y;if(x<0||y<0||x>=A||y>=B||prev.has(k))continue;prev.set(k,a+','+b);
+        if(m[x][y]>0&&!main.has(k)){hit=k;break}q.push([x,y])}}
+      if(!hit)break;let k=prev.get(hit);while(k&&!main.has(k)){const [x,y]=k.split(',').map(Number);if(m[x][y]===0)m[x][y]=1;k=prev.get(k)}
+      comps=parts(m)}
+    return m}
+  const mk=(A,B,f)=>Array.from({length:A},(_,i)=>Array.from({length:B},(_,j)=>Math.max(0,Math.min(9,Math.round(f(i,j)||0)))));
+  const mirror=m=>m.map(r=>r.slice().reverse());
+  /* 每一種預設圖形：依底面 A×B 產生，帶一點隨機變化 */
   const SHAPES=[
-    {n:'預設（階梯 3×3）',m:[[3,2,1],[2,1,1],[1,1,0]]},
-    {n:'長方體',m:[[2,2,2],[2,2,2]]},
-    {n:'正方體',m:[[3,3,3],[3,3,3],[3,3,3]]},
-    {n:'一排樓梯',m:[[1,2,3,4]]},
-    {n:'金字塔',m:[[1,1,1],[1,2,1],[1,1,1]]},
-    {n:'十字形',m:[[0,1,0],[1,2,1],[0,1,0]]},
-    {n:'L 形',m:[[2,0,0],[2,0,0],[2,2,2]]},
-    {n:'凹字形',m:[[2,0,2],[2,2,2]]},
-    {n:'城牆',m:[[3,1,3,1,3]]},
-    {n:'有看不到的積木',m:[[3,3,3],[2,1,2],[1,0,1]]},
-    {n:'4×4 高樓',m:[[4,3,2,1],[3,2,1,1],[2,1,1,0],[1,1,0,0]]}];
+    {n:'階梯',f:(A,B)=>{const K=Math.max(A,B)+rnd(2);let m=mk(A,B,(i,j)=>Math.max(K-i-j,0));if(m.flat().every(v=>!v))m[0][0]=1;return Math.random()<.5?mirror(m):m}},
+    {n:'長方體',f:(A,B)=>{const h=1+rnd(3);return mk(A,B,()=>h)}},
+    {n:'正方體',f:(A,B)=>{const n=Math.min(A,B,8),oi=rnd(A-n+1),oj=rnd(B-n+1);return mk(A,B,(i,j)=>i>=oi&&i<oi+n&&j>=oj&&j<oj+n?n:0)}},
+    {n:'一排樓梯',f:(A,B)=>{const up=Math.random()<.5,base=rnd(2);return mk(A,B,(i,j)=>Math.min(9,(up?j:B-1-j)+1+base))}},
+    {n:'金字塔',f:(A,B)=>{const t=rnd(2);return mk(A,B,(i,j)=>1+t+Math.min(i,j,A-1-i,B-1-j))}},
+    {n:'十字形',f:(A,B)=>{const ci=A>2?1+rnd(A-2):rnd(A),cj=B>2?1+rnd(B-2):rnd(B),h=1+rnd(2);return mk(A,B,(i,j)=>i===ci&&j===cj?h+1:(i===ci||j===cj)?h:0)}},
+    {n:'L 形',f:(A,B)=>{const h=1+rnd(2);const m=mk(A,B,(i,j)=>(j===0||i===A-1)?(i===A-1&&j===0?h+1:h):0);return Math.random()<.5?mirror(m):m}},
+    {n:'凹字形',f:(A,B)=>{const h=2+rnd(2),front=Math.random()<.5;return mk(A,B,(i,j)=>(j===0||j===B-1||i===(front?A-1:0))?h:0)}},
+    {n:'城牆',f:(A,B)=>{const lo=1+rnd(2);return mk(A,B,(i,j)=>(i===0||j===0||i===A-1||j===B-1)?((i+j)%2?lo:lo+1):0)}},
+    {n:'有看不到的積木',f:(A,B)=>mk(A,B,(i,j)=>Math.min(9,1+i+rnd(2)))},
+    {n:'高樓',f:(A,B)=>{const w=Math.min(A,B)>=4&&Math.random()<.6?2:1,oi=rnd(A-w+1),oj=rnd(B-w+1),t=4+rnd(4);return mk(A,B,(i,j)=>i>=oi&&i<oi+w&&j>=oj&&j<oj+w?t:1)}}];
+  /* 隨機立體：從一格開始向四周長出去，並碰到底面的四個邊，讓它真的是 A×B 的底面；高度也隨機 */
+  function randomSolid(A,B){let m,t,guard=0;
+    do{const on=new Set(),key=(i,j)=>i+','+j;let i0=rnd(A),j0=rnd(B);on.add(key(i0,j0));const target=Math.max(1,Math.ceil(A*B*(0.5+Math.random()*0.45)));
+      while(on.size<target){const [a,b]=pick([...on]).split(',').map(Number);const [di,dj]=pick([[1,0],[-1,0],[0,1],[0,-1]]);const x=a+di,y=b+dj;if(x>=0&&y>=0&&x<A&&y<B)on.add(key(x,y))}
+      /* 補到四個邊：從最近的一格一直接過去，保持相連 */
+      const reach=(test,step)=>{if([...on].some(k=>test(...k.split(',').map(Number))))return;let [a,b]=pick([...on]).split(',').map(Number);while(!test(a,b)){[a,b]=step(a,b);on.add(key(a,b))}};
+      reach((a)=>a===0,(a,b)=>[a-1,b]);reach((a)=>a===A-1,(a,b)=>[a+1,b]);reach((a,b)=>b===0,(a,b)=>[a,b-1]);reach((a,b)=>b===B-1,(a,b)=>[a,b+1]);
+      const top=2+rnd(3),back=Math.random()<.6;
+      m=mk(A,B,(i,j)=>on.has(key(i,j))?Math.max(1,Math.min(top+1,1+rnd(top)+(back?Math.max(0,A-1-i-1):0))):0);
+      connect(m);t=m.flat().reduce((a,b)=>a+b,0)}while((t<Math.min(4,A*B)||t>48)&&guard++<40);
+    return m}
+  function useShape(m,label){apply(m);toast(label)}
   $('#cShapes').insertAdjacentHTML('beforeend',SHAPES.map((x,i)=>'<button type="button" class="pv" data-sh="'+i+'">'+x.n+'</button>').join(''));
-  $('#cShapes').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const x=SHAPES[+b.dataset.sh];apply(x.m.map(r=>r.slice()));
-    document.querySelectorAll('#cShapes .pv').forEach(y=>y.setAttribute('aria-pressed',String(y===b)));toast('已套用：'+x.n)});
-  $('#cRand').addEventListener('click',()=>{const r=n=>Math.floor(Math.random()*n);let m,t;
-    do{const A=2+r(3),B=2+r(3),top=2+r(3);m=Array.from({length:A},(_,i)=>Array.from({length:B},()=>{const v=r(top+1);return Math.random()<0.15?0:Math.max(v,0)}));
-      /* 後排傾向比較高，比較像考卷上的堆疊圖 */
-      if(Math.random()<0.6)m=m.map((row,i)=>row.map(v=>v?Math.max(1,Math.min(4,v+(A-1-i)-1)):0));
-      t=m.flat().reduce((a,b)=>a+b,0)}while(t<4||t>30);
-    apply(m);document.querySelectorAll('#cShapes .pv').forEach(y=>y.setAttribute('aria-pressed','false'));toast('隨機產生 '+m.length+'×'+m[0].length+'，共 '+t+' 個積木')});
+  $('#cShapes').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const x=SHAPES[+b.dataset.sh];
+    const m=connect(x.f(st.A,st.B));useShape(m,'已依底面 '+st.A+'×'+st.B+' 產生：'+x.n+(m.flat().some(v=>v)?'':'（底面太小）'));
+    document.querySelectorAll('#cShapes .pv').forEach(y=>y.setAttribute('aria-pressed',String(y===b)))});
+  $('#cRand').addEventListener('click',()=>{let A=st.A,B=st.B;if($('#cRandAB').checked){A=2+rnd(4);B=2+rnd(4)}
+    const m=randomSolid(A,B);useShape(m,'隨機產生 '+A+'×'+B+' 的立體，共 '+m.flat().reduce((a,b)=>a+b,0)+' 個積木');
+    document.querySelectorAll('#cShapes .pv').forEach(y=>y.setAttribute('aria-pressed','false'))});
   function code(t,c,h,isGgb){$('#cCodeT').textContent=t;$('#cCodeC').textContent=c;$('#cCodeH').textContent=h||'';$('#cCode').classList.add('on');if(document.body.classList.contains('fit'))requestAnimationFrame(()=>$('#cCode').scrollIntoView({block:'nearest'}));$('#cCode').dataset.ggb=isGgb?'1':'';$('#cCodeCopy').textContent=isGgb?'複製（一次貼上版）':'複製';$('#cCodeCopy').classList.toggle('pri',!!isGgb)}
   $('#cMk').addEventListener('click',()=>resize(+$('#cA').value,+$('#cB').value));
   ['#cA','#cB'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')resize(+$('#cA').value,+$('#cB').value)}));
   $('#cMx').addEventListener('input',e=>{const c=e.target;if(!c.dataset.i)return;let v=parseInt(c.value,10);if(isNaN(v))v=0;v=Math.min(9,Math.max(0,v));if(c.value!==''&&String(v)!==c.value)c.value=v;st.h[+c.dataset.i][+c.dataset.j]=v;render()});
   $('#cMx').addEventListener('focusin',e=>{if(e.target.select)e.target.select()});
-  $('#cRnd').addEventListener('click',()=>{st.h=st.h.map(r=>r.map(()=>Math.floor(Math.random()*4)));grid();render()});
+  $('#cRnd').addEventListener('click',()=>{st.h=randomSolid(st.A,st.B);grid();render()});
+  $('#cConn').addEventListener('click',e=>{if(e.target.id==='cJoin'){st.h=connect(st.h.map(r=>r.slice()));grid();render();toast('已用高度 1 的積木接起來')}});
   $('#cOne').addEventListener('click',()=>{st.h=st.h.map(r=>r.map(()=>1));grid();render()});
   $('#cZero').addEventListener('click',()=>{st.h=st.h.map(r=>r.map(()=>0));grid();render()});
   $('#cApply').addEventListener('click',()=>{if(apply(parse($('#cTxt').value)))toast('已套用矩陣')});
@@ -2127,23 +2163,20 @@ const cube=(()=>{
     items.sort((p,q)=>((st.A-1-q.i)-(st.A-1-p.i))||(p.j-q.j)||(p.y-q.y));
     let out='';for(const b of items){const x=b.j,z=st.A-1-b.i,y=b.y;let g='';
       for(const F of FACES){if(!(F.n[2]<0||F.n[0]>0||F.n[1]>0))continue;
-        if((b.ghost?gset:set).has((x+F.n[0])+','+(y+F.n[1])+','+(z+F.n[2])+'|'+(b.grp||0)))continue;
+        {const nk=(x+F.n[0])+','+(y+F.n[1])+','+(z+F.n[2])+'|'+(b.grp||0);if(set.has(nk)||(b.ghost&&gset.has(nk)))continue}
         const pts=F.v.map(v=>pr(x+v[0],y+v[1],z+v[2]));pts.forEach(p=>{box[0]=Math.min(box[0],p[0]);box[1]=Math.min(box[1],p[1]);box[2]=Math.max(box[2],p[0]);box[3]=Math.max(box[3],p[1])});
-        g+='<polygon points="'+ptsStr(pts)+'" fill="'+style(b,F.n)+'"'+(b.ghost?' fill-opacity="0.45"':'')+'/>'}
+        g+='<polygon points="'+ptsStr(pts)+'" fill="'+style(b,F.n)+'"'+(b.ghost?' fill-opacity="'+(F.n[1]>0?0.1:0.03)+'"':'')+'/>'}
       if(b.after)g+=b.after(pr(x+.5,y+1,z+.5));
       out+=b.wrap?b.wrap(g):g}
     return out}
   const svgWrap=(box,inner,extra)=>{const pad=10,x=box[0]-pad,y=box[1]-pad,w=box[2]-box[0]+2*pad,h=box[3]-box[1]+2*pad;
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+x.toFixed(1)+' '+y.toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+'" '+(extra||'')+'><g stroke="#000" stroke-width="2" stroke-linejoin="round">'+inner+'</g></svg>'};
-  /* 整層外框（虛線長方體）與空位的地板方格：讓「完整的一層」看得出來，又不會蓋住實心積木 */
-  function slabSvg(y0,box,emptyCells,opt){const [ax,ay]=OB();const pr=(x,y,z)=>[x*S+z*ax,-y*S-z*ay];opt=opt||{};
-    const P=(x,y,z)=>{const p=pr(x,y,z);box[0]=Math.min(box[0],p[0]);box[1]=Math.min(box[1],p[1]);box[2]=Math.max(box[2],p[0]);box[3]=Math.max(box[3],p[1]);return p};
+  /* 左邊原圖用：整層外框（虛線長方體）與空位的地板方格 */
+  function slabSvg(y0,box,emptyCells,opt){const [ax,ay]=OB();opt=opt||{};
+    const P=(x,y,z)=>{const p=[x*S+z*ax,-y*S-z*ay];box[0]=Math.min(box[0],p[0]);box[1]=Math.min(box[1],p[1]);box[2]=Math.max(box[2],p[0]);box[3]=Math.max(box[3],p[1]);return p};
     const A=st.A,B=st.B,col=opt.color||'#7C86B0';let out='';
-    /* 地板方格：被拆走的位置 */
-    for(const [i,j] of emptyCells){const z=A-1-i,pts=[P(j,y0,z),P(j+1,y0,z),P(j+1,y0,z+1),P(j,y0,z+1)];const key=i+','+j;
-      const poly='<polygon points="'+ptsStr(pts)+'" fill="'+(opt.fill||'#E3E8F7')+'" stroke="'+col+'" stroke-width="2" stroke-dasharray="6 4"/>';
-      out+=opt.click?'<g data-k="'+key+'" data-g="1" tabindex="0" role="button" aria-label="後面數來第 '+(i+1)+' 排、左邊數來第 '+(j+1)+' 格：被拆走的位置">'+poly+'</g>':poly}
-    /* 長方體外框的 12 條邊 */
+    for(const [i,j] of emptyCells){const z=A-1-i,pts=[P(j,y0,z),P(j+1,y0,z),P(j+1,y0,z+1),P(j,y0,z+1)];
+      out+='<polygon points="'+ptsStr(pts)+'" fill="'+(opt.fill||'#E3E8F7')+'" stroke="'+col+'" stroke-width="2" stroke-dasharray="6 4"/>'}
     const C=[];for(const x of [0,B])for(const y of [y0,y0+1])for(const z of [0,A])C.push([x,y,z]);
     const E=[[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];
     out+='<g fill="none" stroke="'+col+'" stroke-width="2" stroke-dasharray="6 4" opacity="0.9">'+E.map(([a,b])=>{const p=P(...C[a]),q=P(...C[b]);return '<line x1="'+p[0].toFixed(1)+'" y1="'+p[1].toFixed(1)+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'"/>'}).join('')+'</g>';
@@ -2158,28 +2191,48 @@ const cube=(()=>{
       let part='';if(!faded){const has=new Set(g.items.map(b=>b.i+','+b.j)),empty=[];for(let i=0;i<st.A;i++)for(let j=0;j<st.B;j++)if(!has.has(i+','+j))empty.push([i,j]);
         part+=slabSvg(y0,box,empty,{color:'#B7791F',fill:'#FFF3CC'})}
       part+=drawSet(g.items,box,colr);
-      inner+='<g data-l="'+g.k+'" tabindex="0" role="button" aria-label="第 '+g.k+' 層"'+(faded?' opacity="0.45"':'')+'>'+part+'</g>'}}
+      inner+='<g data-l="'+g.k+'" tabindex="0" role="button" aria-label="第 '+g.k+' 層"'+(faded?' opacity="'+(1-0.55*Math.min(1,LY.ex*3)).toFixed(2)+'"':'')+'>'+part+'</g>'}}
     /* 層名標籤 */
-    let labels='';if(LY.ex>0){const [ax,ay]=OB();for(const g of groups){const lv=lvOf(g.k),y=-((lv-1)+(lv-1)*gap+.5)*S-(st.A-1)*ay*.5,x=box[0]-14;
+    /* 畫面範圍固定用「完全拆開」時的大小，播放時圖不會忽大忽小 */
+    {const [ax,ay]=OB(),gF=0.75+st.A*0.42,yT=(H-1)*(1+gF)+1;for(const x of [0,st.B])for(const y of [0,yT])for(const z of [0,st.A]){const px=x*S+z*ax,py=-y*S-z*ay;box[0]=Math.min(box[0],px);box[1]=Math.min(box[1],py);box[2]=Math.max(box[2],px);box[3]=Math.max(box[3],py)}}
+    let labels='';{const [ax,ay]=OB();for(const g of groups){const lv=lvOf(g.k),y=-((lv-1)+(lv-1)*gap+.5)*S-(st.A-1)*ay*.5,x=box[0]-14;
       labels+='<text data-l="'+g.k+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="end" dominant-baseline="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="'+(g.k===sel?'#B7791F':'#6B7280')+'" stroke="none">第 '+g.k+' 層</text>'}
       box[0]-=110}
     return svgWrap(box,inner+labels,'preserveAspectRatio="xMidYMid meet"')}
   /* 右邊：單一層的完整平面（A×B），空的位置畫成虛線方塊 */
-  function lyLayer(){const Lr=LY.L[LY.k-1],box=[1e9,1e9,-1e9,-1e9],items=[],empty=[];
-    for(let i=0;i<st.A;i++)for(let j=0;j<st.B;j++){const key=i+','+j,has=Lr.cells.has(key);if(!has){empty.push([i,j]);continue}
-      const mi=Lr.marks.indexOf(key),moved=!Lr.orig.has(key),isSel=Lr.sel===key;
-      items.push({i,j,y:0,key,st:{mi,moved,isSel},
-        after:(c)=>mi>=0?'<circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="13" fill="#C2410C" stroke="#fff" stroke-width="2"/><text x="'+c[0].toFixed(1)+'" y="'+(c[1]+5).toFixed(1)+'" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#fff" stroke="none">'+(mi+1)+'</text>':'',
-        wrap:g=>'<g data-k="'+key+'" tabindex="0" role="button" aria-label="後面數來第 '+(i+1)+' 排、左邊數來第 '+(j+1)+' 格：積木"'+(isSel?' stroke="#2B6CD1" stroke-width="4"':'')+'>'+g+'</g>'})}
-    const style=(b,n)=>{if(b.st.mi>=0&&n[1]>0)return '#FFE08A';if(b.st.moved)return n[1]>0?'#D7ECFF':(n[0]!==0?'#A9CFF2':'#E8F3FF');return n[0]!==0||n[1]<0?'#D6D6D6':'#FFFFFF'};
-    const floor=LY.ghost?slabSvg(0,box,empty,{click:true}):'';
-    if(!LY.ghost){/* 不顯示空位時，仍保持同樣大小 */slabSvg(0,box,[],{});}
-    return svgWrap(box,(LY.ghost?floor:'')+drawSet(items,box,style))}
+  /* 右邊立體：先用虛線畫出整層的骨架（每條邊只畫一次），有積木的地方改成實線，
+     可見面上色（和左邊選取層同一組黃色）；全部依「由後往前」的順序畫，前後遮擋才正確 */
+  const LYC={top:'#FFE38A',side:'#E9C55A',front:'#FFF1BF'},MKC={top:'#FDBA74',side:'#EA9A4A',front:'#FFD7AE'},MVC={top:'#CFE6FF',side:'#93BDEB',front:'#E6F1FF'};
+  function lyLayer(){const Lr=LY.L[LY.k-1],A=st.A,B=st.B,box=[1e9,1e9,-1e9,-1e9];const [ax,ay]=OB();
+    const P=(x,y,z)=>{const p=[x*S+z*ax,-y*S-z*ay];box[0]=Math.min(box[0],p[0]);box[1]=Math.min(box[1],p[1]);box[2]=Math.max(box[2],p[0]);box[3]=Math.max(box[3],p[1]);return p};
+    const cells=[];for(let i=0;i<A;i++)for(let j=0;j<B;j++)cells.push({i,j,x:j,z:A-1-i,key:i+','+j,real:Lr.cells.has(i+','+j)});
+    cells.sort((p,q)=>(q.z-p.z)||(p.x-q.x));cells.forEach((c,n)=>c.n=n);
+    const ek=(a,b)=>{const s1=a.join(','),s2=b.join(',');return s1<s2?s1+'|'+s2:s2+'|'+s1};
+    const cubeEdges=c=>{const C=[];for(const dx of [0,1])for(const dy of [0,1])for(const dz of [0,1])C.push([c.x+dx,dy,c.z+dz]);
+      return [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]].map(([a,b])=>[C[a],C[b]])};
+    const realE=new Set(),lastEmpty=new Map();
+    for(const c of cells)for(const [a,b] of cubeEdges(c)){const k=ek(a,b);if(c.real)realE.add(k);else lastEmpty.set(k,c.n)}
+    const realSet=new Set(cells.filter(c=>c.real).map(c=>c.key));
+    let floor='',body='';
+    for(const c of cells){
+      if(!c.real){const pts=[P(c.x,0,c.z),P(c.x+1,0,c.z),P(c.x+1,0,c.z+1),P(c.x,0,c.z+1)];
+        floor+='<g data-k="'+c.key+'" data-g="1" tabindex="0" role="button" aria-label="後面數來第 '+(c.i+1)+' 排、左邊數來第 '+(c.j+1)+' 格：被拆走的積木"><polygon points="'+ptsStr(pts)+'" fill="#fff" fill-opacity="0.01" stroke="none"/></g>';
+        if(!LY.ghost){cubeEdges(c).forEach(([a,b])=>{P(...a);P(...b)});continue}
+        const segs=cubeEdges(c).filter(([a,b])=>{const k=ek(a,b);return lastEmpty.get(k)===c.n&&!realE.has(k)});
+        if(segs.length)body+='<g fill="none" stroke="#6F7AA8" stroke-width="2" stroke-dasharray="7 5" pointer-events="none">'+segs.map(([a,b])=>{const p=P(...a),q=P(...b);return '<line x1="'+p[0].toFixed(1)+'" y1="'+p[1].toFixed(1)+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'"/>'}).join('')+'</g>';
+        continue}
+      const mi=Lr.marks.indexOf(c.key),moved=!Lr.orig.has(c.key),isSel=Lr.sel===c.key,pal=mi>=0?MKC:moved?MVC:LYC;let g='';
+      for(const F of FACES){if(!(F.n[2]<0||F.n[0]>0||F.n[1]>0))continue;
+        const ni=c.i-F.n[2],nj=c.j+F.n[0];if(F.n[1]===0&&realSet.has(ni+','+nj))continue;
+        const pts=F.v.map(v=>P(c.x+v[0],v[1],c.z+v[2]));g+='<polygon points="'+ptsStr(pts)+'" fill="'+(F.n[1]>0?pal.top:F.n[0]!==0?pal.side:pal.front)+'"/>'}
+      if(mi>=0){const t=P(c.x+.5,1,c.z+.5);g+='<circle cx="'+t[0].toFixed(1)+'" cy="'+t[1].toFixed(1)+'" r="13" fill="#C2410C" stroke="#fff" stroke-width="2"/><text x="'+t[0].toFixed(1)+'" y="'+(t[1]+5).toFixed(1)+'" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#fff" stroke="none">'+(mi+1)+'</text>'}
+      body+='<g data-k="'+c.key+'" tabindex="0" role="button" aria-label="後面數來第 '+(c.i+1)+' 排、左邊數來第 '+(c.j+1)+' 格：積木"'+(isSel?' stroke="#2B6CD1" stroke-width="4"':'')+'>'+g+'</g>'}
+    return svgWrap(box,floor+body)}
   /* 俯視格子：從上面往下看這一層，方向和左邊的矩陣相同（上方是後排） */
   function lyGrid(){const Lr=LY.L[LY.k-1],c=46,pad=26,W=st.B*c+pad*2,H=st.A*c+pad*2;let out='';
     for(let i=0;i<st.A;i++)for(let j=0;j<st.B;j++){const key=i+','+j,has=Lr.cells.has(key),x=pad+j*c,y=pad+i*c,mi=Lr.marks.indexOf(key),moved=has&&!Lr.orig.has(key),isSel=Lr.sel===key;
       if(!has&&!LY.ghost)continue;
-      const fill=!has?'#E3E8F7':mi>=0?'#FFE08A':moved?'#D7ECFF':'#FFFFFF';
+      const fill=!has?'#F1F3FA':mi>=0?'#FDBA74':moved?'#CFE6FF':'#FFE38A';
       out+='<g data-k="'+key+'"'+(has?'':' data-g="1"')+' tabindex="0" role="button" aria-label="俯視：後面數來第 '+(i+1)+' 排、左邊數來第 '+(j+1)+' 格：'+(has?'積木':'被拆走的位置')+'">'+
         '<rect x="'+(x+2)+'" y="'+(y+2)+'" width="'+(c-4)+'" height="'+(c-4)+'" rx="4" fill="'+fill+'" stroke="'+(isSel?'#2B6CD1':has?'#000':'#7C86B0')+'" stroke-width="'+(isSel?4:has?2:2)+'"'+(has?'':' stroke-dasharray="6 4"')+'/>'+
         (mi>=0?'<circle cx="'+(x+c/2)+'" cy="'+(y+c/2)+'" r="13" fill="#C2410C" stroke="#fff" stroke-width="2"/><text x="'+(x+c/2)+'" y="'+(y+c/2+5)+'" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#fff">'+(mi+1)+'</text>':'')+'</g>'}
@@ -2201,10 +2254,10 @@ const cube=(()=>{
         '<div class="ly-ask"><label for="lyAns">全部共有</label><input id="lyAns" type="number" min="0" inputmode="numeric"><span>個</span><button type="button" class="btn pri" data-act="check">檢查</button></div><div class="ly-fb" id="lyFb" aria-live="polite"></div>'+
         '<div class="ly-hbox" id="lyHint"></div>';return}
     const Lr=LY.L[LY.k-1];
-    $('#lyQ').innerHTML='<h3>第 '+LY.k+' 層（由上往下數）</h3><p class="sub">這一層排滿會是 '+st.A+' 排 × '+st.B+' 個；虛線方塊是被拆走的位置。</p>'+
+    $('#lyQ').innerHTML='<h3>第 '+LY.k+' 層（由上往下數）</h3><p class="sub">這一層排滿會是 '+st.A+' 排 × '+st.B+' 個；虛線骨架是整層的位置，沒有積木的地方就是被拆走的。</p>'+
       '<div class="ly-modes"><button type="button" data-mode="mark" aria-pressed="'+(LY.mode==='mark')+'">✋ 點一下做記號</button><button type="button" data-mode="move" aria-pressed="'+(LY.mode==='move')+'">↔ 移補</button>'+
-      '<label><input type="checkbox" id="lyGhost"'+(LY.ghost?' checked':'')+'>顯示整層範圍與被拆走的位置</label><button type="button" data-act="clear">清除記號／還原</button></div>'+
-      '<div id="lyFig"><figure><figcaption>立體：這一層（虛線是整層的範圍，地板上的虛線格是被拆走的位置）</figcaption>'+lyLayer()+'</figure><figure><figcaption>俯視：從上往下看這一層（上方是後排，和左邊的矩陣方向相同）</figcaption>'+lyGrid()+'</figure></div><p class="ly-cap" id="lyCap">'+(LY.mode==='mark'?'點積木做記號，號碼會依序出現；再點一次可以取消。已點 '+Lr.marks.length+' 個。':(Lr.sel?'已選一個積木（藍框），再點一個虛線的空位，把它移過去。':'先點一個積木，再點一個虛線的空位，就能把積木移過去，湊成整排。已移動 '+Lr.moved+' 次。'))+'</p>'+
+      '<label><input type="checkbox" id="lyGhost"'+(LY.ghost?' checked':'')+'>顯示整層骨架（虛線）</label><button type="button" data-act="clear">清除記號／還原</button></div>'+
+      '<div id="lyFig"><figure><figcaption>立體：這一層（虛線是整層的骨架，黃色實心是還在的積木）</figcaption>'+lyLayer()+'</figure><figure><figcaption>俯視：從上往下看這一層（上方是後排，和左邊的矩陣方向相同）</figcaption>'+lyGrid()+'</figure></div><p class="ly-cap" id="lyCap">'+(LY.mode==='mark'?'點積木做記號，號碼會依序出現；再點一次可以取消。已點 '+Lr.marks.length+' 個。':(Lr.sel?'已選一個積木（藍框），再點一個虛線的空位，把它移過去。':'先點一個積木，再點一個虛線的空位，就能把積木移過去，湊成整排。已移動 '+Lr.moved+' 次。'))+'</p>'+
       '<div class="ly-ask"><label for="lyAns">這一層有幾個積木？</label><input id="lyAns" type="number" min="0" inputmode="numeric"><span>個</span><button type="button" class="btn pri" data-act="check">檢查</button></div><div class="ly-fb" id="lyFb" aria-live="polite"></div>'+
       '<div class="ly-hints"><span>換個方法數數看：</span><div class="row">'+[['mark','一個一個數'],['rows','一排一排數'],['sub','整層減掉拆走的'],['move','移補成整排']].map(([k,t])=>'<button type="button" data-h="'+k+'" aria-pressed="'+(LY.hint===k)+'">'+t+'</button>').join('')+'</div><div class="ly-hbox" id="lyHint">'+(LY.hint?hintHtml(LY.hint,Lr):'')+'</div></div>'}
   function lyCheck(){const v=$('#lyAns').value.trim();if(v===''){toast('請先輸入答案');$('#lyAns').focus();return}const a=+v,fb=$('#lyFb');
