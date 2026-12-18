@@ -224,6 +224,12 @@ body.fit .ly-right{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:t
 body.fit #lyStack{min-height:0}
 @media(max-width:1100px){#cLay{grid-template-columns:minmax(0,1fr)}.ly-right{border-inline-start:0;border-top:1px solid var(--line)}#lyStack{height:340px}body.fit #cLay{grid-template-rows:auto}body.fit .figcard.lay{overflow-y:auto}}
 .warnc{background:light-dark(#FFF4DA,#2E2410);color:light-dark(#7A4B00,#F7CF4F)!important;border-radius:10px;padding:6px 10px;margin-top:8px}
+.ly-demo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-self:stretch;border-top:1px dashed #D5D9EA;padding-top:8px;margin-top:2px}
+.ly-demo b{font-size:14px;color:#141833;margin-inline-end:2px}
+.ly-demo .btn{min-height:34px;padding:4px 12px;font-size:14px;background:#fff;color:#141833;border-color:#C9CEE3}
+.ly-demo .btn:hover{border-color:#2B6CD1}
+.ly-dmsg{margin:2px 0 0;font-size:13.5px;line-height:1.6;color:#1D4E89;justify-self:start}
+#lyFig3{width:100%;display:grid;place-items:center}
 .req.opt{background:var(--bg);color:var(--mute);border-color:var(--line)}
 .card.res.fb{padding:0;overflow:hidden}
 .card.res.fb>.figbar strong{font-size:17px}
@@ -2214,6 +2220,8 @@ const cube=(()=>{
     for(const c of cells)for(const [a,b] of cubeEdges(c)){const k=ek(a,b);if(c.real)realE.add(k);else lastEmpty.set(k,c.n)}
     const realSet=new Set(cells.filter(c=>c.real).map(c=>c.key));
     let floor='',body='';
+    /* 預留移補動畫時積木抬起的高度，畫面才不會跳動 */
+    for(const x of [0,B])for(const z of [0,A])P(x,1.75,z);
     for(const c of cells){
       if(!c.real){const pts=[P(c.x,0,c.z),P(c.x+1,0,c.z),P(c.x+1,0,c.z+1),P(c.x,0,c.z+1)];
         floor+='<g data-k="'+c.key+'" data-g="1" tabindex="0" role="button" aria-label="後面數來第 '+(c.i+1)+' 排、左邊數來第 '+(c.j+1)+' 格：被拆走的積木"><polygon points="'+ptsStr(pts)+'" fill="#fff" fill-opacity="0.01" stroke="none"/></g>';
@@ -2227,6 +2235,11 @@ const cube=(()=>{
         const pts=F.v.map(v=>P(c.x+v[0],v[1],c.z+v[2]));g+='<polygon points="'+ptsStr(pts)+'" fill="'+(F.n[1]>0?pal.top:F.n[0]!==0?pal.side:pal.front)+'"/>'}
       if(mi>=0){const t=P(c.x+.5,1,c.z+.5);g+='<circle cx="'+t[0].toFixed(1)+'" cy="'+t[1].toFixed(1)+'" r="13" fill="#C2410C" stroke="#fff" stroke-width="2"/><text x="'+t[0].toFixed(1)+'" y="'+(t[1]+5).toFixed(1)+'" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#fff" stroke="none">'+(mi+1)+'</text>'}
       body+='<g data-k="'+c.key+'" tabindex="0" role="button" aria-label="後面數來第 '+(c.i+1)+' 排、左邊數來第 '+(c.j+1)+' 格：積木"'+(isSel?' stroke="#2B6CD1" stroke-width="4"':'')+'>'+g+'</g>'}
+    if(LY.fly){const f=LY.fly;let g='';
+      for(const F of FACES){if(!(F.n[2]<0||F.n[0]>0||F.n[1]>0))continue;const pts=F.v.map(v=>P(f.x+v[0],f.y+v[1],f.z+v[2]));g+='<polygon points="'+ptsStr(pts)+'" fill="'+(F.n[1]>0?MVC.top:F.n[0]!==0?MVC.side:MVC.front)+'"/>'}
+      /* 落點提示：目標格的地板畫藍色虛線 */
+      const t=LY.fly.to,tp=[P(t.x,0,t.z),P(t.x+1,0,t.z),P(t.x+1,0,t.z+1),P(t.x,0,t.z+1)];
+      body='<polygon points="'+ptsStr(tp)+'" fill="#CFE6FF" fill-opacity="0.6" stroke="#2B6CD1" stroke-width="2" stroke-dasharray="5 4"/>'+body+'<g stroke="#1D4E89" stroke-width="2.5">'+g+'</g>'}
     return svgWrap(box,floor+body)}
   /* 俯視格子：從上面往下看這一層，方向和左邊的矩陣相同（上方是後排） */
   function lyGrid(){const Lr=LY.L[LY.k-1],c=46,pad=26,W=st.B*c+pad*2,H=st.A*c+pad*2;let out='';
@@ -2243,7 +2256,7 @@ const cube=(()=>{
     if(h==='mark')return '<b>一個一個數</b>：按上面的「點一下做記號」，邊點邊數，點過的積木會出現號碼，就不會重複或漏數。';
     if(h==='rows')return '<b>一排一排數</b>：由後往前，每一排分別有 '+rows.map((c,i)=>'第 '+(i+1)+' 排 '+c+' 個').join('、')+'。<br>合起來：'+rows.join('＋')+'＝<b>'+Lr.n+'</b> 個。';
     if(h==='sub')return '<b>整層減掉拆走的</b>：如果這一層排滿，是 '+st.A+' 排、每排 '+st.B+' 個，共 '+st.A+'×'+st.B+'＝'+T+' 個。<br>虛線的是被拆走的位置，有 '+m+' 個，所以 '+T+'－'+m+'＝<b>'+Lr.n+'</b> 個。';
-    if(h==='move'){const q=Math.floor(Lr.n/st.B),r=Lr.n%st.B;return '<b>移補成整排</b>：把積木移到空的位置，排成整排來數。'+(q?'可以排成 '+q+' 排滿排（每排 '+st.B+' 個）'+(r?'，再多 '+r+' 個':'')+'：'+q+'×'+st.B+(r?'＋'+r:'')+'＝<b>'+Lr.n+'</b> 個。':'這一層不到一整排，直接數就好：<b>'+Lr.n+'</b> 個。')+'<br>可以按「移補」自己移一移，或按下面的「示範移補」。<div class="row" style="margin-top:6px"><button type="button" class="btn" data-act="demo">示範移補</button></div>'}
+    if(h==='move'){const q=Math.floor(Lr.n/st.B),r=Lr.n%st.B;return '<b>移補成整排</b>：把積木移到空的位置，排成整排來數。'+(q?'可以排成 '+q+' 排滿排（每排 '+st.B+' 個）'+(r?'，再多 '+r+' 個':'')+'：'+q+'×'+st.B+(r?'＋'+r:'')+'＝<b>'+Lr.n+'</b> 個。':'這一層不到一整排，直接數就好：<b>'+Lr.n+'</b> 個。')+'<br>可以按「移補」自己移一移，或按立體圖下方的「▶ 示範移補」看動畫。'}
     return ''}
   function lyRender(){if(!LY.on)return;const H=maxH(st);
     $('#lyStack').innerHTML=total()?lyStack():'<p class="hint">目前沒有積木，請先在左邊輸入每格疊幾個。</p>';
@@ -2257,7 +2270,7 @@ const cube=(()=>{
     $('#lyQ').innerHTML='<h3>第 '+LY.k+' 層（由上往下數）</h3><p class="sub">這一層排滿會是 '+st.A+' 排 × '+st.B+' 個；虛線骨架是整層的位置，沒有積木的地方就是被拆走的。</p>'+
       '<div class="ly-modes"><button type="button" data-mode="mark" aria-pressed="'+(LY.mode==='mark')+'">✋ 點一下做記號</button><button type="button" data-mode="move" aria-pressed="'+(LY.mode==='move')+'">↔ 移補</button>'+
       '<label><input type="checkbox" id="lyGhost"'+(LY.ghost?' checked':'')+'>顯示整層骨架（虛線）</label><button type="button" data-act="clear">清除記號／還原</button></div>'+
-      '<div id="lyFig"><figure><figcaption>立體：這一層（虛線是整層的骨架，黃色實心是還在的積木）</figcaption>'+lyLayer()+'</figure><figure><figcaption>俯視：從上往下看這一層（上方是後排，和左邊的矩陣方向相同）</figcaption>'+lyGrid()+'</figure></div><p class="ly-cap" id="lyCap">'+(LY.mode==='mark'?'點積木做記號，號碼會依序出現；再點一次可以取消。已點 '+Lr.marks.length+' 個。':(Lr.sel?'已選一個積木（藍框），再點一個虛線的空位，把它移過去。':'先點一個積木，再點一個虛線的空位，就能把積木移過去，湊成整排。已移動 '+Lr.moved+' 次。'))+'</p>'+
+      '<div id="lyFig"><figure><figcaption>立體：這一層（虛線是整層的骨架，黃色實心是還在的積木）</figcaption><div id="lyFig3">'+lyLayer()+'</div>'+'<div class="ly-demo" role="group" aria-label="移補示範"><b>移補示範</b><button type="button" class="btn" data-act="demo">▶ 示範移補</button><button type="button" class="btn" data-act="undo">◀ 回到原位</button><button type="button" class="btn" data-act="dstop" title="暫停動畫">⏸ 暫停</button></div><p class="ly-dmsg" id="lyDemoMsg" aria-live="polite">'+lyDemoText()+'</p></figure><figure><figcaption>俯視：從上往下看這一層（上方是後排，和左邊的矩陣方向相同）</figcaption>'+lyGrid()+'</figure></div><p class="ly-cap" id="lyCap">'+(LY.mode==='mark'?'點積木做記號，號碼會依序出現；再點一次可以取消。已點 '+Lr.marks.length+' 個。':(Lr.sel?'已選一個積木（藍框），再點一個虛線的空位，把它移過去。':'先點一個積木，再點一個虛線的空位，就能把積木移過去，湊成整排。已移動 '+Lr.moved+' 次。'))+'</p>'+
       '<div class="ly-ask"><label for="lyAns">這一層有幾個積木？</label><input id="lyAns" type="number" min="0" inputmode="numeric"><span>個</span><button type="button" class="btn pri" data-act="check">檢查</button></div><div class="ly-fb" id="lyFb" aria-live="polite"></div>'+
       '<div class="ly-hints"><span>換個方法數數看：</span><div class="row">'+[['mark','一個一個數'],['rows','一排一排數'],['sub','整層減掉拆走的'],['move','移補成整排']].map(([k,t])=>'<button type="button" data-h="'+k+'" aria-pressed="'+(LY.hint===k)+'">'+t+'</button>').join('')+'</div><div class="ly-hbox" id="lyHint">'+(LY.hint?hintHtml(LY.hint,Lr):'')+'</div></div>'}
   function lyCheck(){const v=$('#lyAns').value.trim();if(v===''){toast('請先輸入答案');$('#lyAns').focus();return}const a=+v,fb=$('#lyFb');
@@ -2273,15 +2286,42 @@ const cube=(()=>{
     else if(Lr.tries>=3)fb.innerHTML='答案是 <b>'+Lr.n+'</b> 個。看看下面的方法，想想是怎麼數出來的。';
     else fb.textContent=(a>Lr.n?'數多了':'數少了')+'，再數一次。可以試試下面的方法。';
     if(Lr.tries>=2&&!LY.hint){LY.hint=Lr.n===T?'rows':'sub';$('#lyHint').innerHTML=hintHtml(LY.hint,Lr);document.querySelectorAll('#lyQ [data-h]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===LY.hint))}}
-  function lyDemo(){const Lr=LY.L[LY.k-1];const order=[];for(let i=st.A-1;i>=0;i--)for(let j=0;j<st.B;j++)order.push(i+','+j);
-    Lr.cells=new Set(order.slice(0,Lr.n));Lr.moved++;Lr.marks=[];Lr.sel=null;LY.mode='move';lyRender();lyShowFig()}
+  /* ===== 移補示範動畫：一個一個積木「抬起 → 滑過去 → 放下」，也可以倒著播回原位 ===== */
+  function demoPlan(Lr){const order=[];for(let i=st.A-1;i>=0;i--)for(let j=0;j<st.B;j++)order.push(i+','+j);   /* 由前排往後排、由左往右排滿 */
+    const target=new Set(order.slice(0,Lr.n)),src=[...Lr.orig].filter(k=>!target.has(k)),dst=order.filter(k=>target.has(k)&&!Lr.orig.has(k));
+    const xy=k=>k.split(',').map(Number),moves=[];const left=src.slice();
+    for(const d of dst){const [di,dj]=xy(d);let best=0,bd=1e9;left.forEach((s0,n)=>{const [si,sj]=xy(s0),dd=Math.abs(si-di)+Math.abs(sj-dj);if(dd<bd){bd=dd;best=n}});moves.push({from:left[best],to:d});left.splice(best,1)}
+    return {moves,target}}
+  function lyDemoText(){const Lr=LY.L[LY.k-1];if(!Lr)return '';const q=Math.floor(Lr.n/st.B),r=Lr.n%st.B;
+    if(LY.demoDone)return '移補完成：排成 '+(q?q+' 排滿排（每排 '+st.B+' 個）'+(r?'，再多 '+r+' 個':''):r+' 個')+'，'+(q?q+'×'+st.B+(r?'＋'+r:'')+'＝':'')+Lr.n+' 個。';
+    return '按「▶ 示範移補」，看積木怎麼移成整排；按「◀ 回到原位」可以倒著看回去。'}
+  let demoRaf=0;
+  function demoStop(){cancelAnimationFrame(demoRaf);demoRaf=0;LY.fly=null}
+  function demoPaint(){const f=$('#lyFig3');if(f)f.innerHTML=lyLayer();const g=$('#lyFig figure:nth-child(2) svg');if(g)g.outerHTML=lyGrid();const m=$('#lyDemoMsg');if(m)m.textContent=lyDemoText()}
+  function lyDemo(back){const Lr=LY.L[LY.k-1];demoStop();Lr.marks=[];Lr.sel=null;LY.mode='move';
+    const {moves,target}=demoPlan(Lr);if(!moves.length){LY.demoDone=false;lyRender();$('#lyDemoMsg').textContent='這一層已經是整排排好的，不需要移補。';return}
+    const seq=back?moves.slice().reverse().map(m=>({from:m.to,to:m.from})):moves;
+    /* 起點：往前播從原位開始；倒著播從排好的樣子開始 */
+    Lr.cells=new Set(back?target:Lr.orig);LY.demoDone=false;lyRender();lyShowFig();
+    const xy=k=>{const [i,j]=k.split(',').map(Number);return {x:j,z:st.A-1-i}},H=0.75;let n=0,t0=performance.now();
+    const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    const step=t=>{const mv=seq[n],dur=1100/(+$('#lySp').value||1),p=Math.min(1,(t-t0)/dur),a=xy(mv.from),b=xy(mv.to);
+      Lr.cells.delete(mv.from);let y,x,z;
+      if(p<.28){const q=ease(p/.28);y=H*q;x=a.x;z=a.z}else if(p<.72){const q=ease((p-.28)/.44);y=H;x=a.x+(b.x-a.x)*q;z=a.z+(b.z-a.z)*q}else{const q=ease((p-.72)/.28);y=H*(1-q);x=b.x;z=b.z}
+      LY.fly={x,y,z,to:b};demoPaint();
+      if(p<1){demoRaf=requestAnimationFrame(step);return}
+      Lr.cells.add(mv.to);LY.fly=null;n++;Lr.moved=back?0:n;t0=performance.now()+180;
+      if(n<seq.length){demoRaf=requestAnimationFrame(tt=>{t0=tt+180;demoRaf=requestAnimationFrame(step)});demoPaint();return}
+      demoRaf=0;LY.demoDone=!back;if(back){Lr.cells=new Set(Lr.orig);Lr.moved=0}demoPaint()};
+    if(document.body.classList.contains('udl-rm')||matchMedia('(prefers-reduced-motion: reduce)').matches){Lr.cells=new Set(back?Lr.orig:target);LY.demoDone=!back;Lr.moved=back?0:moves.length;return lyRender()}
+    demoRaf=requestAnimationFrame(tt=>{t0=tt;demoRaf=requestAnimationFrame(step)})}
   function lyShowFig(){const sc=$('.ly-right'),f=$('#lyFig');if(!f)return;if(sc&&sc.scrollHeight>sc.clientHeight){sc.scrollTop+=f.getBoundingClientRect().top-sc.getBoundingClientRect().top-50}else if(!document.body.classList.contains('fit'))f.scrollIntoView({block:'nearest'})}
-  function lyCell(key,ghost){const Lr=LY.L[LY.k-1];
+  function lyCell(key,ghost){if(demoRaf)return;LY.demoDone=false;const Lr=LY.L[LY.k-1];
     if(LY.mode==='mark'){if(ghost)return toast('這是被拆走的位置，不用數');const i=Lr.marks.indexOf(key);if(i>=0)Lr.marks.splice(i,1);else Lr.marks.push(key)}
     else{if(!ghost){Lr.sel=Lr.sel===key?null:key}else if(Lr.sel){Lr.cells.delete(Lr.sel);Lr.cells.add(key);Lr.marks=Lr.marks.filter(k=>k!==Lr.sel);Lr.sel=null;Lr.moved++}else return toast('先點一個積木，再點空位')}
     const keep=$('#lyAns')?$('#lyAns').value:'';lyRender();if(keep)$('#lyAns').value=keep;const again=$('#lyFig [data-k="'+key+'"]');if(again&&document.activeElement===document.body)again.focus({preventScroll:true})}
   function lyRefresh(){if(!LY||!LY.on)return;const sig=JSON.stringify(st.h);if(sig!==LY.sig){LY.sig=sig;lyInit()}lyRender()}
-  function lyMode(on){if(!on&&typeof lyStop==='function')lyStop();LY.on=on;document.querySelectorAll('.cmodes button').forEach(b=>b.setAttribute('aria-selected',(b.dataset.cm==='lay')===on));
+  function lyMode(on){if(!on){if(typeof lyStop==='function')lyStop();demoStop()}LY.on=on;document.querySelectorAll('.cmodes button').forEach(b=>b.setAttribute('aria-selected',(b.dataset.cm==='lay')===on));
     $('#cLay').hidden=!on;$('.figcard').classList.toggle('lay',on);if(on){LY.sig='';lyRefresh()}}
   document.querySelector('.cmodes').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(b)lyMode(b.dataset.cm==='lay')});
   /* 播放：可選方向（拆開／組合）與速度，隨時可暫停或拖曳滑桿 */
@@ -2305,10 +2345,10 @@ const cube=(()=>{
   $('#lyPause').addEventListener('click',lyStop);
   $('#lyLoop').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);
     if(on&&!lyRaf&&!lyWait)lyPlay(LY.ex>=0.5?0:1);else if(on)toast('已開啟循環：拆開、組合會一直重複，按「暫停」停止')});
-  const pickLayer=e=>{const g=e.target.closest('[data-l]');if(!g)return;LY.k=+g.dataset.l;LY.hint='';lyRender()};
+  const pickLayer=e=>{const g=e.target.closest('[data-l]');if(!g)return;demoStop();LY.demoDone=false;LY.k=+g.dataset.l;LY.hint='';lyRender()};
   $('#lyStack').addEventListener('click',pickLayer);
   $('#lyStack').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickLayer(e)}});
-  $('#lyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;LY.k=+b.dataset.k;LY.hint='';lyRender()});
+  $('#lyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;demoStop();LY.demoDone=false;LY.k=+b.dataset.k;LY.hint='';lyRender()});
   $('#lyQ').addEventListener('click',e=>{const t=e.target;
     const c=t.closest('#lyFig [data-k]');if(c)return lyCell(c.dataset.k,!!c.dataset.g);
     const m=t.closest('[data-mode]');if(m){LY.mode=m.dataset.mode;LY.L[LY.k-1].sel=null;return lyRender()}
@@ -2317,8 +2357,10 @@ const cube=(()=>{
     if(act==='check')return lyCheck();
     if(act==='next'){LY.k++;LY.hint='';return lyRender()}
     if(act==='all'){LY.k=0;return lyRender()}
-    if(act==='demo')return lyDemo();
-    if(act==='clear'){const Lr=LY.L[LY.k-1];Lr.cells=new Set(Lr.orig);Lr.marks=[];Lr.sel=null;Lr.moved=0;return lyRender()}});
+    if(act==='demo')return lyDemo(false);
+    if(act==='undo')return lyDemo(true);
+    if(act==='dstop'){demoStop();return demoPaint()}
+    if(act==='clear'){demoStop();LY.demoDone=false;const Lr=LY.L[LY.k-1];Lr.cells=new Set(Lr.orig);Lr.marks=[];Lr.sel=null;Lr.moved=0;return lyRender()}});
   $('#lyQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lyAns'){e.preventDefault();lyCheck()}
     const c=e.target.closest&&e.target.closest('#lyFig [data-k]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lyCell(c.dataset.k,!!c.dataset.g)}});
   $('#lyQ').addEventListener('change',e=>{if(e.target.id==='lyGhost'){LY.ghost=e.target.checked;lyRender()}});
