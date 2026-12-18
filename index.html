@@ -1531,7 +1531,7 @@ const VIEWS=['home','geo','exam','myth','cube'];
 function show(v){if(!VIEWS.includes(v))v='home';VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   const nv=document.querySelector('nav'),cur=nv.querySelector('button[aria-current]');if(cur&&nv.scrollWidth>nv.clientWidth)nv.scrollTo({left:cur.offsetLeft-(nv.clientWidth-cur.offsetWidth)/2});
-  document.body.classList.toggle('fit',v!=='home');if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);if(v==='cube')cube.render()}
+  document.body.classList.toggle('fit',v!=='home');if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v)}catch(e){/* 在預覽視窗（沙盒）裡不能改網址，略過即可 */}}window.scrollTo(0,0);if(v==='cube')cube.render()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 $('#ideaLink').addEventListener('click',e=>{e.preventDefault();$('#ideaT').closest('.idea').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -2160,7 +2160,7 @@ const cube=(()=>{
   function lyInit(){const H=maxH(st);LY.L=[];for(let k=1;k<=H;k++){const lv=lvOf(k),cells=new Set();
       for(let i=0;i<st.A;i++)for(let j=0;j<st.B;j++)if((st.h[i][j]||0)>=lv)cells.add(i+','+j);
       LY.L.push({cells,orig:new Set(cells),n:cells.size,marks:[],sel:null,ok:false,tries:0,moved:0})}
-    LY.k=Math.min(LY.k,H)||1;LY.tot={ok:false,tries:0};LY.hint=''}
+    LY.k=Math.min(LY.k,H)||1;LY.tot={ok:false,tries:0};LY.hint='';LY.dm=null;LY.fly=null}
   const OB=()=>{const a=rad(45),d=0.55*S;return [d*Math.cos(a),d*Math.sin(a)]};
   const ptsStr=pts=>pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
   /* 斜角畫法畫一組方塊：items={i,j,y,key,ghost,cls}；同組相鄰的面會隱藏 */
@@ -2235,12 +2235,25 @@ const cube=(()=>{
         const pts=F.v.map(v=>P(c.x+v[0],v[1],c.z+v[2]));g+='<polygon points="'+ptsStr(pts)+'" fill="'+(F.n[1]>0?pal.top:F.n[0]!==0?pal.side:pal.front)+'"/>'}
       if(mi>=0){const t=P(c.x+.5,1,c.z+.5);g+='<circle cx="'+t[0].toFixed(1)+'" cy="'+t[1].toFixed(1)+'" r="13" fill="#C2410C" stroke="#fff" stroke-width="2"/><text x="'+t[0].toFixed(1)+'" y="'+(t[1]+5).toFixed(1)+'" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#fff" stroke="none">'+(mi+1)+'</text>'}
       body+='<g data-k="'+c.key+'" tabindex="0" role="button" aria-label="後面數來第 '+(c.i+1)+' 排、左邊數來第 '+(c.j+1)+' 格：積木"'+(isSel?' stroke="#2B6CD1" stroke-width="4"':'')+'>'+g+'</g>'}
+    /* 移補的「從哪裡 → 到哪裡」：原位畫橘色虛線格＋編號；移過去的積木頂面標藍色編號；移動中畫地板箭頭 */
+    let over='';const D=LY.dm;
+    if(D){const cen=(k,y)=>{const [i,j]=k.split(',').map(Number);return P(j+.5,y,A-1-i+.5)};
+      D.moves.forEach((m,k)=>{const st0=D.status[k];if(st0==='home')return;
+        const [oi,oj]=m.o.split(',').map(Number),oz=A-1-oi,fp=[P(oj,1,oz),P(oj+1,1,oz),P(oj+1,1,oz+1),P(oj,1,oz+1)];
+        /* 原位：在「原本積木的頂面」位置畫橘色虛線框＋編號（比地板高，不會被前排積木擋住） */
+        if(!Lr.cells.has(m.o)){over='<polygon points="'+ptsStr(fp)+'" fill="#FFE7D1" fill-opacity="0.75" stroke="#EA580C" stroke-width="2" stroke-dasharray="6 4"/>'+over;
+          const c=cen(m.o,1);over+='<g stroke="none"><circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="11" fill="#EA580C" stroke="#fff" stroke-width="2"/><text x="'+c[0].toFixed(1)+'" y="'+(c[1]+4.5).toFixed(1)+'" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#fff">'+(k+1)+'</text></g>'}
+        if(st0==='away'&&Lr.cells.has(m.d)){const t=cen(m.d,1);over+='<g stroke="none"><circle cx="'+t[0].toFixed(1)+'" cy="'+t[1].toFixed(1)+'" r="12" fill="#2B6CD1" stroke="#fff" stroke-width="2"/><text x="'+t[0].toFixed(1)+'" y="'+(t[1]+5).toFixed(1)+'" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#fff">'+(k+1)+'</text></g>'}});
+      if(D.cur){const a=cen(D.cur.from,0),b=cen(D.cur.to,0),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,e=[b[0]-ux*10,b[1]-uy*10];
+        floor+='<g stroke="#2B6CD1" stroke-width="3.5" fill="#2B6CD1" opacity="0.9"><line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+e[0].toFixed(1)+'" y2="'+e[1].toFixed(1)+'"/><polygon stroke="none" points="'+b[0].toFixed(1)+','+b[1].toFixed(1)+' '+(e[0]-uy*7).toFixed(1)+','+(e[1]+ux*7).toFixed(1)+' '+(e[0]+uy*7).toFixed(1)+','+(e[1]-ux*7).toFixed(1)+'"/></g>'}}
     if(LY.fly){const f=LY.fly;let g='';
       for(const F of FACES){if(!(F.n[2]<0||F.n[0]>0||F.n[1]>0))continue;const pts=F.v.map(v=>P(f.x+v[0],f.y+v[1],f.z+v[2]));g+='<polygon points="'+ptsStr(pts)+'" fill="'+(F.n[1]>0?MVC.top:F.n[0]!==0?MVC.side:MVC.front)+'"/>'}
       /* 落點提示：目標格的地板畫藍色虛線 */
       const t=LY.fly.to,tp=[P(t.x,0,t.z),P(t.x+1,0,t.z),P(t.x+1,0,t.z+1),P(t.x,0,t.z+1)];
-      body='<polygon points="'+ptsStr(tp)+'" fill="#CFE6FF" fill-opacity="0.6" stroke="#2B6CD1" stroke-width="2" stroke-dasharray="5 4"/>'+body+'<g stroke="#1D4E89" stroke-width="2.5">'+g+'</g>'}
-    return svgWrap(box,floor+body)}
+      const fc=P(f.x+.5,f.y+1,f.z+.5),num=LY.dm&&LY.dm.cur?LY.dm.cur.k+1:'';
+      if(num!=='')g+='<g stroke="none"><circle cx="'+fc[0].toFixed(1)+'" cy="'+fc[1].toFixed(1)+'" r="12" fill="#2B6CD1" stroke="#fff" stroke-width="2"/><text x="'+fc[0].toFixed(1)+'" y="'+(fc[1]+5).toFixed(1)+'" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#fff">'+num+'</text></g>';
+      body='<polygon points="'+ptsStr(tp)+'" fill="#CFE6FF" fill-opacity="0.6" stroke="#2B6CD1" stroke-width="2" stroke-dasharray="5 4"/>'+body+over+'<g stroke="#1D4E89" stroke-width="2.5">'+g+'</g>';over=''}
+    return svgWrap(box,floor+body+over)}
   /* 俯視格子：從上面往下看這一層，方向和左邊的矩陣相同（上方是後排） */
   function lyGrid(){const Lr=LY.L[LY.k-1],c=46,pad=26,W=st.B*c+pad*2,H=st.A*c+pad*2;let out='';
     for(let i=0;i<st.A;i++)for(let j=0;j<st.B;j++){const key=i+','+j,has=Lr.cells.has(key),x=pad+j*c,y=pad+i*c,mi=Lr.marks.indexOf(key),moved=has&&!Lr.orig.has(key),isSel=Lr.sel===key;
@@ -2250,7 +2263,15 @@ const cube=(()=>{
         '<rect x="'+(x+2)+'" y="'+(y+2)+'" width="'+(c-4)+'" height="'+(c-4)+'" rx="4" fill="'+fill+'" stroke="'+(isSel?'#2B6CD1':has?'#000':'#7C86B0')+'" stroke-width="'+(isSel?4:has?2:2)+'"'+(has?'':' stroke-dasharray="6 4"')+'/>'+
         (mi>=0?'<circle cx="'+(x+c/2)+'" cy="'+(y+c/2)+'" r="13" fill="#C2410C" stroke="#fff" stroke-width="2"/><text x="'+(x+c/2)+'" y="'+(y+c/2+5)+'" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#fff">'+(mi+1)+'</text>':'')+'</g>'}
     const t=(x,y,s)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#575E7E">'+s+'</text>';
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'">'+t(W/2,16,'後')+t(W/2,H-8,'前')+out+'</svg>'}
+    let mk='';const D=LY.dm;if(D){const ctr=k=>{const [i,j]=k.split(',').map(Number);return [pad+j*c+c/2,pad+i*c+c/2]};
+      const badge=(x,y,n,col)=>'<circle cx="'+x+'" cy="'+y+'" r="11" fill="'+col+'" stroke="#fff" stroke-width="2"/><text x="'+x+'" y="'+(y+4.5)+'" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#fff">'+n+'</text>';
+      if(D.cur){const a=ctr(D.cur.from),b=ctr(D.cur.to),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,e=[b[0]-ux*12,b[1]-uy*12];
+        mk+='<g stroke="#2B6CD1" stroke-width="3" fill="#2B6CD1"><line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+e[0]+'" y2="'+e[1]+'"/><polygon stroke="none" points="'+(b[0]-ux*4)+','+(b[1]-uy*4)+' '+(e[0]-uy*7)+','+(e[1]+ux*7)+' '+(e[0]+uy*7)+','+(e[1]-ux*7)+'"/></g>'}
+      D.moves.forEach((m,k)=>{if(D.status[k]==='home')return;const o=ctr(m.o),[oi,oj]=m.o.split(',').map(Number);
+        if(!Lr.cells.has(m.o))mk='<rect x="'+(pad+oj*c+2)+'" y="'+(pad+oi*c+2)+'" width="'+(c-4)+'" height="'+(c-4)+'" rx="4" fill="#FFE7D1" stroke="#EA580C" stroke-width="2" stroke-dasharray="6 4"/>'+mk;
+        mk+=badge(o[0]-(D.status[k]==='away'?0:0),o[1],k+1,'#EA580C');
+        if(D.status[k]==='away'&&Lr.cells.has(m.d)){const d=ctr(m.d);mk+=badge(d[0],d[1],k+1,'#2B6CD1')}})}
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'">'+t(W/2,16,'後')+t(W/2,H-8,'前')+out+mk+'</svg>'}
   function rowsText(Lr){const a=[];for(let i=0;i<st.A;i++){let c=0;for(let j=0;j<st.B;j++)if(Lr.orig.has(i+','+j))c++;a.push(c)}return a}
   function hintHtml(h,Lr){const T=st.A*st.B,m=T-Lr.n,rows=rowsText(Lr);
     if(h==='mark')return '<b>一個一個數</b>：按上面的「點一下做記號」，邊點邊數，點過的積木會出現號碼，就不會重複或漏數。';
@@ -2270,7 +2291,7 @@ const cube=(()=>{
     $('#lyQ').innerHTML='<h3>第 '+LY.k+' 層（由上往下數）</h3><p class="sub">這一層排滿會是 '+st.A+' 排 × '+st.B+' 個；虛線骨架是整層的位置，沒有積木的地方就是被拆走的。</p>'+
       '<div class="ly-modes"><button type="button" data-mode="mark" aria-pressed="'+(LY.mode==='mark')+'">✋ 點一下做記號</button><button type="button" data-mode="move" aria-pressed="'+(LY.mode==='move')+'">↔ 移補</button>'+
       '<label><input type="checkbox" id="lyGhost"'+(LY.ghost?' checked':'')+'>顯示整層骨架（虛線）</label><button type="button" data-act="clear">清除記號／還原</button></div>'+
-      '<div id="lyFig"><figure><figcaption>立體：這一層（虛線是整層的骨架，黃色實心是還在的積木）</figcaption><div id="lyFig3">'+lyLayer()+'</div>'+'<div class="ly-demo" role="group" aria-label="移補示範"><b>移補示範</b><button type="button" class="btn" data-act="demo">▶ 示範移補</button><button type="button" class="btn" data-act="undo">◀ 回到原位</button><button type="button" class="btn" data-act="dstop" title="暫停動畫">⏸ 暫停</button></div><p class="ly-dmsg" id="lyDemoMsg" aria-live="polite">'+lyDemoText()+'</p></figure><figure><figcaption>俯視：從上往下看這一層（上方是後排，和左邊的矩陣方向相同）</figcaption>'+lyGrid()+'</figure></div><p class="ly-cap" id="lyCap">'+(LY.mode==='mark'?'點積木做記號，號碼會依序出現；再點一次可以取消。已點 '+Lr.marks.length+' 個。':(Lr.sel?'已選一個積木（藍框），再點一個虛線的空位，把它移過去。':'先點一個積木，再點一個虛線的空位，就能把積木移過去，湊成整排。已移動 '+Lr.moved+' 次。'))+'</p>'+
+      '<div id="lyFig"><figure><figcaption>立體：這一層（虛線是整層的骨架，黃色實心是還在的積木）</figcaption><div id="lyFig3">'+lyLayer()+'</div>'+'<div class="ly-demo" role="group" aria-label="移補示範"><b>移補示範</b><button type="button" class="btn" data-act="demo">▶ 示範移補</button><button type="button" class="btn" data-act="undo">◀ 回到原位</button><button type="button" class="btn" data-act="dstop" title="暫停或繼續動畫"'+(DA?'':' disabled')+'>'+(DA&&DA.paused?'▶ 繼續':'⏸ 暫停')+'</button></div><p class="ly-dmsg" id="lyDemoMsg" aria-live="polite">'+lyDemoText()+'</p></figure><figure><figcaption>俯視：從上往下看這一層（上方是後排，和左邊的矩陣方向相同）</figcaption>'+lyGrid()+'</figure></div><p class="ly-cap" id="lyCap">'+(LY.mode==='mark'?'點積木做記號，號碼會依序出現；再點一次可以取消。已點 '+Lr.marks.length+' 個。':(Lr.sel?'已選一個積木（藍框），再點一個虛線的空位，把它移過去。':'先點一個積木，再點一個虛線的空位，就能把積木移過去，湊成整排。已移動 '+Lr.moved+' 次。'))+'</p>'+
       '<div class="ly-ask"><label for="lyAns">這一層有幾個積木？</label><input id="lyAns" type="number" min="0" inputmode="numeric"><span>個</span><button type="button" class="btn pri" data-act="check">檢查</button></div><div class="ly-fb" id="lyFb" aria-live="polite"></div>'+
       '<div class="ly-hints"><span>換個方法數數看：</span><div class="row">'+[['mark','一個一個數'],['rows','一排一排數'],['sub','整層減掉拆走的'],['move','移補成整排']].map(([k,t])=>'<button type="button" data-h="'+k+'" aria-pressed="'+(LY.hint===k)+'">'+t+'</button>').join('')+'</div><div class="ly-hbox" id="lyHint">'+(LY.hint?hintHtml(LY.hint,Lr):'')+'</div></div>'}
   function lyCheck(){const v=$('#lyAns').value.trim();if(v===''){toast('請先輸入答案');$('#lyAns').focus();return}const a=+v,fb=$('#lyFb');
@@ -2295,28 +2316,35 @@ const cube=(()=>{
   function lyDemoText(){const Lr=LY.L[LY.k-1];if(!Lr)return '';const q=Math.floor(Lr.n/st.B),r=Lr.n%st.B;
     if(LY.demoDone)return '移補完成：排成 '+(q?q+' 排滿排（每排 '+st.B+' 個）'+(r?'，再多 '+r+' 個':''):r+' 個')+'，'+(q?q+'×'+st.B+(r?'＋'+r:'')+'＝':'')+Lr.n+' 個。';
     return '按「▶ 示範移補」，看積木怎麼移成整排；按「◀ 回到原位」可以倒著看回去。'}
-  let demoRaf=0;
-  function demoStop(){cancelAnimationFrame(demoRaf);demoRaf=0;LY.fly=null}
-  function demoPaint(){const f=$('#lyFig3');if(f)f.innerHTML=lyLayer();const g=$('#lyFig figure:nth-child(2) svg');if(g)g.outerHTML=lyGrid();const m=$('#lyDemoMsg');if(m)m.textContent=lyDemoText()}
+  let demoRaf=0,DA=null;   /* DA：目前的動畫狀態 {seq,n,el,back,paused,last} */
+  const demoBtn=()=>{const b=$('#lyFig [data-act=dstop]');if(b){b.textContent=DA&&DA.paused?'▶ 繼續':'⏸ 暫停';b.disabled=!DA}};
+  /* 完全停止（換層、清除時）：移動到一半的積木放回出發的位置，不會不見 */
+  function demoStop(){cancelAnimationFrame(demoRaf);demoRaf=0;
+    if(DA&&LY.fly){const Lr=LY.L[LY.k-1],mv=DA.seq[DA.n];if(Lr&&mv){Lr.cells.add(mv.from);LY.dm.status[mv.k]=DA.back?'away':'home'}}
+    LY.fly=null;if(LY.dm)LY.dm.cur=null;DA=null;demoBtn()}
+  function demoPaint(){const f=$('#lyFig3');if(f)f.innerHTML=lyLayer();const g=$('#lyFig figure:nth-child(2) svg');if(g)g.outerHTML=lyGrid();const m=$('#lyDemoMsg');if(m)m.textContent=lyDemoText();demoBtn()}
   function lyDemo(back){const Lr=LY.L[LY.k-1];demoStop();Lr.marks=[];Lr.sel=null;LY.mode='move';
-    const {moves,target}=demoPlan(Lr);if(!moves.length){LY.demoDone=false;lyRender();$('#lyDemoMsg').textContent='這一層已經是整排排好的，不需要移補。';return}
-    const seq=back?moves.slice().reverse().map(m=>({from:m.to,to:m.from})):moves;
-    /* 起點：往前播從原位開始；倒著播從排好的樣子開始 */
-    Lr.cells=new Set(back?target:Lr.orig);LY.demoDone=false;lyRender();lyShowFig();
-    const xy=k=>{const [i,j]=k.split(',').map(Number);return {x:j,z:st.A-1-i}},H=0.75;let n=0,t0=performance.now();
-    const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
-    const step=t=>{const mv=seq[n],dur=1100/(+$('#lySp').value||1),p=Math.min(1,(t-t0)/dur),a=xy(mv.from),b=xy(mv.to);
-      Lr.cells.delete(mv.from);let y,x,z;
+    const {moves,target}=demoPlan(Lr);if(!moves.length){LY.dm=null;LY.demoDone=false;lyRender();$('#lyDemoMsg').textContent='這一層已經是整排排好的，不需要移補。';return}
+    LY.dm={moves:moves.map(m=>({o:m.from,d:m.to})),status:moves.map(()=>back?'away':'home'),cur:null};
+    const seq=moves.map((m,k)=>back?{k,from:m.to,to:m.from}:{k,from:m.from,to:m.to});if(back)seq.reverse();
+    Lr.cells=new Set(back?target:Lr.orig);LY.demoDone=false;Lr.moved=back?moves.length:0;
+    if(document.body.classList.contains('udl-rm')||matchMedia('(prefers-reduced-motion: reduce)').matches){Lr.cells=new Set(back?Lr.orig:target);LY.dm.status=moves.map(()=>back?'home':'away');LY.demoDone=!back;Lr.moved=back?0:moves.length;return lyRender()}
+    DA={seq,n:0,el:-200,back,paused:false,last:0};lyRender();lyShowFig();
+    const xy=k=>{const [i,j]=k.split(',').map(Number);return {x:j,z:st.A-1-i}},H=0.75,ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    const step=t=>{if(!DA||DA.paused)return;const sp=+$('#lySp').value||1;DA.el+=(DA.last?t-DA.last:16)*sp;DA.last=t;
+      const mv=DA.seq[DA.n],dur=1300;LY.dm.cur=mv;
+      if(DA.el<0){/* 出發前先停一下：看得到箭頭與起點、終點 */LY.fly=null;demoPaint();demoRaf=requestAnimationFrame(step);return}
+      const p=Math.min(1,DA.el/dur),a=xy(mv.from),b=xy(mv.to);Lr.cells.delete(mv.from);LY.dm.status[mv.k]='moving';let y,x,z;
       if(p<.28){const q=ease(p/.28);y=H*q;x=a.x;z=a.z}else if(p<.72){const q=ease((p-.28)/.44);y=H;x=a.x+(b.x-a.x)*q;z=a.z+(b.z-a.z)*q}else{const q=ease((p-.72)/.28);y=H*(1-q);x=b.x;z=b.z}
       LY.fly={x,y,z,to:b};demoPaint();
       if(p<1){demoRaf=requestAnimationFrame(step);return}
-      Lr.cells.add(mv.to);LY.fly=null;n++;Lr.moved=back?0:n;t0=performance.now()+180;
-      if(n<seq.length){demoRaf=requestAnimationFrame(tt=>{t0=tt+180;demoRaf=requestAnimationFrame(step)});demoPaint();return}
-      demoRaf=0;LY.demoDone=!back;if(back){Lr.cells=new Set(Lr.orig);Lr.moved=0}demoPaint()};
-    if(document.body.classList.contains('udl-rm')||matchMedia('(prefers-reduced-motion: reduce)').matches){Lr.cells=new Set(back?Lr.orig:target);LY.demoDone=!back;Lr.moved=back?0:moves.length;return lyRender()}
-    demoRaf=requestAnimationFrame(tt=>{t0=tt;demoRaf=requestAnimationFrame(step)})}
+      Lr.cells.add(mv.to);LY.fly=null;LY.dm.status[mv.k]=DA.back?'home':'away';Lr.moved+=DA.back?-1:1;DA.n++;DA.el=-450;
+      if(DA.n<DA.seq.length){demoRaf=requestAnimationFrame(step);return}
+      LY.dm.cur=null;const wasBack=DA.back;DA=null;demoRaf=0;LY.demoDone=!wasBack;if(wasBack){Lr.cells=new Set(Lr.orig);Lr.moved=0;LY.dm=null}demoPaint()};
+    DA.step=step;demoRaf=requestAnimationFrame(step)}
+  function demoPause(){if(!DA)return;DA.paused=!DA.paused;if(DA.paused){cancelAnimationFrame(demoRaf);demoRaf=0}else{DA.last=0;demoRaf=requestAnimationFrame(DA.step)}demoBtn()}
   function lyShowFig(){const sc=$('.ly-right'),f=$('#lyFig');if(!f)return;if(sc&&sc.scrollHeight>sc.clientHeight){sc.scrollTop+=f.getBoundingClientRect().top-sc.getBoundingClientRect().top-50}else if(!document.body.classList.contains('fit'))f.scrollIntoView({block:'nearest'})}
-  function lyCell(key,ghost){if(demoRaf)return;LY.demoDone=false;const Lr=LY.L[LY.k-1];
+  function lyCell(key,ghost){if(DA)return toast('示範播放中，請先播完或按「清除記號／還原」');if(LY.dm){LY.dm=null}LY.demoDone=false;const Lr=LY.L[LY.k-1];
     if(LY.mode==='mark'){if(ghost)return toast('這是被拆走的位置，不用數');const i=Lr.marks.indexOf(key);if(i>=0)Lr.marks.splice(i,1);else Lr.marks.push(key)}
     else{if(!ghost){Lr.sel=Lr.sel===key?null:key}else if(Lr.sel){Lr.cells.delete(Lr.sel);Lr.cells.add(key);Lr.marks=Lr.marks.filter(k=>k!==Lr.sel);Lr.sel=null;Lr.moved++}else return toast('先點一個積木，再點空位')}
     const keep=$('#lyAns')?$('#lyAns').value:'';lyRender();if(keep)$('#lyAns').value=keep;const again=$('#lyFig [data-k="'+key+'"]');if(again&&document.activeElement===document.body)again.focus({preventScroll:true})}
@@ -2345,10 +2373,10 @@ const cube=(()=>{
   $('#lyPause').addEventListener('click',lyStop);
   $('#lyLoop').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);
     if(on&&!lyRaf&&!lyWait)lyPlay(LY.ex>=0.5?0:1);else if(on)toast('已開啟循環：拆開、組合會一直重複，按「暫停」停止')});
-  const pickLayer=e=>{const g=e.target.closest('[data-l]');if(!g)return;demoStop();LY.demoDone=false;LY.k=+g.dataset.l;LY.hint='';lyRender()};
+  const pickLayer=e=>{const g=e.target.closest('[data-l]');if(!g)return;demoStop();LY.dm=null;LY.demoDone=false;LY.k=+g.dataset.l;LY.hint='';lyRender()};
   $('#lyStack').addEventListener('click',pickLayer);
   $('#lyStack').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickLayer(e)}});
-  $('#lyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;demoStop();LY.demoDone=false;LY.k=+b.dataset.k;LY.hint='';lyRender()});
+  $('#lyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;demoStop();LY.dm=null;LY.demoDone=false;LY.k=+b.dataset.k;LY.hint='';lyRender()});
   $('#lyQ').addEventListener('click',e=>{const t=e.target;
     const c=t.closest('#lyFig [data-k]');if(c)return lyCell(c.dataset.k,!!c.dataset.g);
     const m=t.closest('[data-mode]');if(m){LY.mode=m.dataset.mode;LY.L[LY.k-1].sel=null;return lyRender()}
@@ -2359,8 +2387,8 @@ const cube=(()=>{
     if(act==='all'){LY.k=0;return lyRender()}
     if(act==='demo')return lyDemo(false);
     if(act==='undo')return lyDemo(true);
-    if(act==='dstop'){demoStop();return demoPaint()}
-    if(act==='clear'){demoStop();LY.demoDone=false;const Lr=LY.L[LY.k-1];Lr.cells=new Set(Lr.orig);Lr.marks=[];Lr.sel=null;Lr.moved=0;return lyRender()}});
+    if(act==='dstop')return demoPause();
+    if(act==='clear'){demoStop();LY.dm=null;LY.demoDone=false;const Lr=LY.L[LY.k-1];Lr.cells=new Set(Lr.orig);Lr.marks=[];Lr.sel=null;Lr.moved=0;return lyRender()}});
   $('#lyQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lyAns'){e.preventDefault();lyCheck()}
     const c=e.target.closest&&e.target.closest('#lyFig [data-k]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lyCell(c.dataset.k,!!c.dataset.g)}});
   $('#lyQ').addEventListener('change',e=>{if(e.target.id==='lyGhost'){LY.ghost=e.target.checked;lyRender()}});
