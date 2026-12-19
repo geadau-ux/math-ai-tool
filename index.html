@@ -656,6 +656,84 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 @media(max-width:600px){.sec{padding:12px 10px 6px;border-inline-start-width:5px}.stage{padding:8px 10px 2px}.md ul,.md ol{padding-inline-start:1.1em}.exdoc .q{padding:10px}}
 @media(max-width:600px){.tcard{grid-template-columns:64px minmax(0,1fr)}.tcard .pic{width:64px;height:64px}.vrow{grid-template-columns:minmax(0,1fr)}.cell{width:40px;height:40px;font-size:17px}.msel{max-width:180px}}
 @media(prefers-reduced-motion:reduce){.tcard,#toast{transition:none}.tcard:hover{transform:none}}
+
+/* 理論來源圖解 */
+#v-sel .vtitle p{flex:1 1 300px;min-width:0}
+.srclink{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;padding:1px 10px;border-radius:999px;border:1.5px solid var(--tc,var(--teal));color:var(--tcl,var(--teal2));font-weight:700;font-size:14px;line-height:1.7;white-space:nowrap;background:var(--tcs,transparent)}
+.srclink.ext{margin-inline-start:6px;border-style:dashed;background:transparent;text-decoration:none}
+.sd-src a{color:var(--tcl);font-weight:700}
+.srclink:hover{background:var(--tc,var(--teal));color:#fff}.srclink:focus-visible{outline:3px solid var(--tc,var(--teal));outline-offset:2px}
+.srcdlg{--tc:#C2531B;--tcl:light-dark(#B4481A,#F5A36E);--tcs:light-dark(#FDEDE2,#33200F);--P:#F07A1A;--E:#7FA718;--R:#2E8FD6;--M:#E0368C;--A:#E0A00E;width:min(1080px,95vw);max-width:none;max-height:94vh;padding:0;border:0;border-radius:18px;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.srcdlg[open]{display:flex;flex-direction:column}
+.srcdlg::backdrop{background:rgba(10,12,30,.55)}
+.sd-head{display:flex;align-items:center;gap:12px;padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.sd-head h2{margin:0;font-size:21px;color:var(--tcl)}.sd-head p{margin:0;color:var(--mute);font-size:14px;flex:1}
+.sd-x{min-height:40px;min-width:40px;padding:0 10px;font-size:18px}
+.sd-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;border-bottom:1px solid var(--line)}
+.sd-tabs button{all:unset;cursor:pointer;padding:5px 13px;border-radius:999px;border:1.5px solid var(--line);font-size:14.5px;font-weight:700;color:var(--mute)}
+.sd-tabs button b{color:var(--tcl);margin-inline-end:5px}
+.sd-tabs button[aria-selected=true]{background:var(--tc);border-color:var(--tc);color:#fff}.sd-tabs button[aria-selected=true] b{color:#fff}
+.sd-tabs button:focus-visible{outline:3px solid var(--tc);outline-offset:2px}
+.sd-body{flex:1;min-height:0;overflow:auto;padding:18px 22px 20px}
+.sd-pg{display:grid;gap:14px;max-width:980px;margin:0 auto}
+.sd-k{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sd-k span{padding:2px 10px;border-radius:999px;background:var(--tcs);color:var(--tcl);font-size:13px;font-weight:700}
+.sd-k h3{margin:0;font-size:22px;line-height:1.35}
+.sd-lead{margin:0;font-size:16px;line-height:1.8}
+.sd-lead strong{color:var(--tcl)}
+.sd-use{border-inline-start:5px solid var(--tc);background:var(--tcs);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.75}
+.sd-use b{color:var(--tcl);margin-inline-end:6px}
+.sd-note{margin:0;font-size:13.5px;color:var(--mute);line-height:1.7}
+/* 1 流程 */
+.sd-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1.15fr;gap:10px;align-items:stretch}
+.sd-flow>div{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start;background:var(--panel)}
+.sd-flow>div b{font-size:22px;color:var(--tcl);letter-spacing:.04em}.sd-flow>div span{font-size:15px;line-height:1.7}
+.sd-flow>div.goal{background:var(--tcs);border-color:var(--tc)}
+.sd-flow>i{align-self:center;font-style:normal;font-size:22px;color:var(--tc);font-weight:900}
+/* 2 PERMA */
+.sd-puz{display:flex;gap:0;border-radius:14px;overflow:hidden}
+.sd-puz>div{flex:1;background:var(--k);color:#fff;padding:10px 8px;text-align:center;display:grid;gap:2px;position:relative}
+.sd-puz>div+div::before{content:"";position:absolute;inset-inline-start:-1px;top:50%;width:16px;height:22px;margin-top:-11px;border-radius:0 50% 50% 0/0 50% 50% 0;background:var(--kp);z-index:1}
+.sd-puz>div{overflow:visible}
+.sd-puz b{font-size:30px;line-height:1;font-weight:900;position:relative}.sd-puz span{font-size:14px;font-weight:700;position:relative}
+.sd-tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.sd-tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.65;min-width:640px}
+.sd-tbl th{background:light-dark(#F3F4F9,#20254A);text-align:start;padding:8px 12px;font-size:14px;color:var(--mute);white-space:nowrap}
+.sd-tbl td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+.sd-tbl td:first-child{font-weight:800;white-space:nowrap}
+.sd-tbl .dot{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--k);color:#fff;font-size:13px;margin-inline-end:6px;vertical-align:-3px}
+.sd-chip,.sd-emc,.sd-tbl .dot{font-style:normal}
+.sd-chip{display:inline-block;margin:1px 4px 1px 0;padding:0 8px;border-radius:6px;background:var(--tcs);color:var(--tcl);font-size:13.5px;font-weight:700;white-space:nowrap}
+.sd-emc{display:inline-block;padding:0 8px;border-radius:6px;background:light-dark(#E6F1DD,#1E3318);color:light-dark(#3F6B1F,#A9D78A);font-size:13.5px;font-weight:700;white-space:nowrap}
+.sd-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sd-two>div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.7}
+.sd-two b{display:block;color:var(--tcl);font-size:15px}
+/* 4 階梯 */
+.sd-lad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end}
+.sd-lad>div{border:1.5px solid var(--line);border-radius:12px 12px 4px 4px;padding:10px 10px 12px;display:grid;gap:5px;align-content:start;background:color-mix(in srgb,var(--c) 9%,var(--panel));border-top:6px solid var(--c);position:relative}
+.sd-lad>div:nth-child(1){min-height:170px}.sd-lad>div:nth-child(2){min-height:190px}.sd-lad>div:nth-child(3){min-height:210px}.sd-lad>div:nth-child(4){min-height:230px}.sd-lad>div:nth-child(5){min-height:250px}.sd-lad>div:nth-child(6){min-height:270px}
+.sd-lad b{font-size:16px}.sd-lad small{font-size:12.5px;color:var(--mute);font-weight:700}.sd-lad span{font-size:13.5px;line-height:1.6}
+.sd-lad .here{outline:3px solid var(--tc);outline-offset:2px}
+.sd-lad .try{outline:2px dashed #2E8FD6}.sd-lad .try::after{background:#2E8FD6!important}
+.sd-lad .here::after{content:attr(data-badge);position:absolute;top:-30px;inset-inline-start:50%;transform:translateX(-50%);background:var(--tc);color:#fff;font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.sd-grp{display:grid;grid-template-columns:2fr 2fr 2fr;gap:8px;text-align:center;font-size:13.5px;font-weight:800}
+.sd-grp>div{border-radius:8px;padding:5px 6px;background:light-dark(#F3F4F9,#20254A);color:var(--mute)}
+.sd-grp>div em{display:block;font-style:normal;font-weight:500;font-size:12.5px}
+/* 5 原則 */
+.sd-pipe{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.sd-pipe span{padding:6px 12px;border-radius:10px;border:1.5px solid var(--line)}.sd-pipe span:last-child{background:var(--tc);border-color:var(--tc);color:#fff}
+.sd-pipe i{font-style:normal;color:var(--tc);font-weight:900}
+.sd-prin{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;counter-reset:pr}
+.sd-prin>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px;align-content:start;counter-increment:pr}
+.sd-prin b{font-size:16px;display:flex;gap:8px;align-items:center}
+.sd-prin b::before{content:counter(pr);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--tc);color:#fff;font-size:13px;flex:none}
+.sd-prin span{font-size:14.5px;line-height:1.7}.sd-prin small{font-size:12.5px;color:var(--mute)}
+.sd-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 18px 14px;border-top:1px solid var(--line)}
+.sd-foot .btn{min-height:40px}.sd-no{font-weight:700;color:var(--mute);min-width:52px;text-align:center}
+.sd-src{flex:1 1 360px;margin:0;font-size:13px;color:var(--mute);text-align:end}
+@media(max-width:860px){.sd-flow{grid-template-columns:1fr}.sd-flow>i{justify-self:center;transform:rotate(90deg)}.sd-lad{grid-template-columns:1fr 1fr;align-items:stretch}.sd-lad>div{min-height:0!important}.sd-grp{display:none}.sd-lad .here::after{position:static;transform:none;justify-self:start;order:-1}.sd-two{grid-template-columns:1fr}}
+@media(max-width:760px){.sd-body{padding:12px 14px}.sd-head p{display:none}.sd-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 14px}.sd-tabs button{flex:none}.sd-foot{padding:8px 14px 10px}.sd-src{text-align:start;font-size:12px;line-height:1.5}.sd-puz span{font-size:11.5px}.sd-puz b{font-size:24px}}
+body[data-fs] .srcdlg>*{zoom:var(--fsz)}
 </style>
 </head>
 <body>
@@ -803,7 +881,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ 幸福課堂微調（SEL × PERMA） ============ -->
 <section class="view" id="v-sel">
-  <div class="vtitle"><h1>幸福課堂微調</h1><p>依 SEL 正向心理學 PERMA 五個幸福元素，小幅調整一堂數學課，讓學生學得安心、投入、有成就感；數學內容不動</p><button class="btn ltog" type="button" data-ltog aria-expanded="true" title="收合左邊的輸入區，讓右邊的結果更大">◀ 收合輸入區</button><button class="btn reset" type="button" data-reset="sel">清除，重新開始</button></div>
+  <div class="vtitle"><h1>幸福課堂微調</h1><p>依 SEL 正向心理學 PERMA 五個幸福元素，小幅調整一堂數學課，讓學生學得安心、投入、有成就感；數學內容不動<button class="srclink" type="button" data-src="0" aria-haspopup="dialog">看理論來源圖解 ›</button><a class="srclink ext" href="https://claude.ai/artifact/9unLtZ2LXX2JADuJinF1q4" target="_blank" rel="noopener" title="在新分頁開啟 Claude 上建立的原版網頁「PERMA 數學課微調」">原版網頁 ↗</a></p><button class="btn ltog" type="button" data-ltog aria-expanded="true" title="收合左邊的輸入區，讓右邊的結果更大">◀ 收合輸入區</button><button class="btn reset" type="button" data-reset="sel">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card inp">
@@ -850,7 +928,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
               <ol class="emp-steps"><li>在 ① 貼上、上傳您的課程設計，或先按「放入範例」。</li><li>在 ② 勾選想多一點的幸福元素（選填），按「產生 PERMA 調整建議」，約 20～60 秒。</li><li>看完建議可以直接下載，或在最下方寫下想再調整的地方。</li></ol>
             </div>
             <div class="emp-big">
-              <p class="emp-h">SEL 所學何事？正向心理學的 PERMA 五個幸福元素</p>
+              <p class="emp-h">SEL 所學何事？正向心理學的 PERMA 五個幸福元素<button class="srclink" type="button" data-src="1" aria-haspopup="dialog">看理論來源與融入方式 ›</button></p>
               <div class="pm-cards">
                 <div style="--k:#F07A1A"><b><i>P</i>正面情緒</b><span>感受喜悅、感恩、平靜等愉快的感覺。</span><em>數學課裡：好奇、有趣、安心、被肯定。</em></div>
                 <div style="--k:#7FA718"><b><i>E</i>全心投入</b><span>專注在一件事上，進入忘我的「心流」狀態。</span><em>數學課裡：挑戰剛好、動手動腦、時間過得很快。</em></div>
@@ -2698,6 +2776,107 @@ if(savedKey){$('#gKey').value=savedKey;$('#gRem').checked=true;setStatus($('#gMs
 else $('#gKey').focus();
 setChip();
 }
+</script>
+
+<dialog id="srcDlg" class="srcdlg" aria-labelledby="sdH">
+  <div class="sd-head"><h2 id="sdH">幸福課堂微調的理論來源</h2><p>SEL × 正向心理學：這個工具為什麼這樣設計</p><button class="btn sd-x" type="button" data-sdclose aria-label="關閉">✕</button></div>
+  <div class="sd-tabs" role="tablist" aria-label="選擇主題" id="sdTabs">
+    <button type="button" role="tab" data-k="0"><b>1</b>起點</button><button type="button" role="tab" data-k="1"><b>2</b>PERMA</button><button type="button" role="tab" data-k="2"><b>3</b>SEL 能力</button><button type="button" role="tab" data-k="3"><b>4</b>融入方式</button><button type="button" role="tab" data-k="4"><b>5</b>本工具的設計</button>
+  </div>
+  <div class="sd-body" role="tabpanel">
+
+    <section class="sd-pg">
+      <div class="sd-k"><span>起點</span><h3>為什麼要在數學課談幸福？</h3></div>
+      <p class="sd-lead">SEL 想回答兩個問題：<strong>所為何事</strong>（關心什麼）與<strong>所學何事</strong>（學什麼）。</p>
+      <div class="sd-flow">
+        <div><b>不治</b><span>不是等學生出了問題才處理，也不只是「沒有問題」就好。</span></div><i>→</i>
+        <div><b>之正</b><span>平常就培養讓人過得好的正向力量：情緒、關係、意義與自信。</span></div><i>→</i>
+        <div class="goal"><b>邁向幸福之學</b><span>SEL 關心的是「不治之正」，學的是怎麼讓自己和身邊的人都過得更好。</span></div>
+      </div>
+      <p class="sd-lead">數學課是學生每天都會經歷<strong>卡關、答錯、比較、合作與成功</strong>的地方，正是練習幸福最自然的場域，不必另外找時間。</p>
+      <div class="sd-use"><b>在這個工具裡</b>不是「補救問題學生」，而是在一般的數學課裡，多放一點讓每個學生都過得好的元素。</div>
+    </section>
+
+    <section class="sd-pg" hidden>
+      <div class="sd-k"><span>核心架構</span><h3>PERMA 五個幸福元素，和本工具的五個調整點</h3></div>
+      <p class="sd-lead">正向心理學家 Seligman 把幸福拆成五塊拼圖。一堂課<strong>不必五塊都滿</strong>，補上最缺的那一兩塊就很有感。</p>
+      <div class="sd-puz" aria-hidden="true">
+        <div style="--k:var(--P)"><b>P</b><span>正面情緒</span></div><div style="--k:var(--E);--kp:var(--P)"><b>E</b><span>全心投入</span></div><div style="--k:var(--R);--kp:var(--E)"><b>R</b><span>人際關係</span></div><div style="--k:var(--M);--kp:var(--R)"><b>M</b><span>生命意義</span></div><div style="--k:var(--A);--kp:var(--M)"><b>A</b><span>成就感</span></div>
+      </div>
+      <div class="sd-tw"><table class="sd-tbl">
+        <thead><tr><th>元素</th><th>是什麼</th><th>數學課裡看得到的樣子</th><th>本工具常用的調整</th></tr></thead>
+        <tbody>
+          <tr><td><i class="dot" style="--k:var(--P)">P</i>正面情緒</td><td>感受喜悅、感恩、平靜等愉快的感覺</td><td>好奇、覺得有趣，答錯了也安心</td><td><i class="sd-chip">開場引導語</i><i class="sd-chip">氣氛營造</i></td></tr>
+          <tr><td><i class="dot" style="--k:var(--E)">E</i>全心投入</td><td>專注到忘了時間的「心流」</td><td>挑戰剛好、動手動腦，時間過得很快</td><td><i class="sd-chip">成功標準</i><i class="sd-chip">氣氛營造</i></td></tr>
+          <tr><td><i class="dot" style="--k:var(--R)">R</i>人際關係</td><td>和他人有良好互動，感到被支持、有連結</td><td>同學合作、被傾聽，卡住時有人幫</td><td><i class="sd-chip">個人改小組</i></td></tr>
+          <tr><td><i class="dot" style="--k:var(--M)">M</i>生命意義</td><td>覺得做的事有價值，願意為更大的目標努力</td><td>知道為什麼學、和生活有關、能幫助別人</td><td><i class="sd-chip">開場引導語</i><i class="sd-chip">課後小反思</i></td></tr>
+          <tr><td><i class="dot" style="--k:var(--A)">A</i>成就感</td><td>達成自己設定的目標，不論大小</td><td>清楚知道怎樣算完成，看得見自己的進步</td><td><i class="sd-chip">成功標準</i><i class="sd-chip">課後小反思</i></td></tr>
+        </tbody></table></div>
+      <div class="sd-use"><b>在這個工具裡</b>先用一張表看您的課在五個元素各有多少，再從「開場引導語、成功標準、個人改小組、氣氛營造、課後小反思」五個地方，提出小幅調整。</div>
+    </section>
+
+    <section class="sd-pg" hidden>
+      <div class="sd-k"><span>SEL 能力</span><h3>學生在練的能力：CASEL 五大核心 × UNESCO EMC²</h3></div>
+      <p class="sd-lead">PERMA 說的是「過得好」的樣子；要走到那裡，學生需要一些<strong>社會情緒能力</strong>。兩套常見架構合在一起看：</p>
+      <div class="sd-tw"><table class="sd-tbl">
+        <thead><tr><th>CASEL 核心</th><th>主要內涵</th><th>相近的 EMC²</th><th>數學課的練習機會</th></tr></thead>
+        <tbody>
+          <tr><td>自我覺察</td><td>辨識情緒、找到自己的優勢、成長心態、自我效能</td><td><i class="sd-emc">正念</i></td><td>說出「我卡在哪一步、現在的感覺是…」</td></tr>
+          <tr><td>自主管理</td><td>管理情緒與壓力、設定目標、計畫與組織</td><td><i class="sd-emc">正念</i></td><td>卡住時先深呼吸，照「畫圖→找例子→問同學」試試看</td></tr>
+          <tr><td>社會覺察</td><td>觀點取替、同理與關懷、欣賞多元、歸屬感</td><td><i class="sd-emc">同理</i></td><td>用同學的想法，說明他的算法為什麼也行得通</td></tr>
+          <tr><td>人際技巧</td><td>正向互動、合作解決問題、有建設性地處理衝突</td><td><i class="sd-emc">慈悲</i></td><td>小組輪流發言、主動幫卡住的組員</td></tr>
+          <tr><td>負責任的決定</td><td>依資料與事實做判斷、預想後果、反思自己的角色</td><td><i class="sd-emc">批判探究</i></td><td>檢查答案合不合理，比較不同解法的優缺點</td></tr>
+        </tbody></table></div>
+      <div class="sd-two">
+        <div><b>CASEL</b>美國「學業、社會與情緒學習協作組織」提出的五大核心，是目前最常見的 SEL 架構。</div>
+        <div><b>UNESCO MGIEP 的 EMC²</b>同理（Empathy）、正念（Mindfulness）、慈悲（Compassion）、批判探究（Critical Inquiry），更強調善意行動與用證據推理。</div>
+      </div>
+      <p class="sd-note">＊兩套架構的對照是為了方便老師記憶的概略整理，並非一對一的對應。</p>
+      <div class="sd-use"><b>在這個工具裡</b>調整 PERMA 時常順帶練到這些能力：小組互評練社會覺察與人際技巧，課後小反思練自我覺察，比較解法練負責任的決定。</div>
+    </section>
+
+    <section class="sd-pg" hidden>
+      <div class="sd-k"><span>融入方式</span><h3>SEL 怎麼放進課程？由淺到深的六個做法</h3></div>
+      <p class="sd-lead">把「融入課程的四種類型」和 <strong>Banks 四取向</strong>合起來看：越往右，SEL 和課程交織得越深。</p>
+      <div class="sd-grp" aria-hidden="true"><div>延伸<em>數學之外，另外花一點時間談</em></div><div>連結<em>數學本身就和 SEL 交織</em></div><div>以 SEL 為主體<em>不在一般數學課</em></div></div>
+      <div class="sd-lad">
+        <div style="--c:#8A93B8"><small>延伸・貢獻</small><b>介紹人物故事</b><span>介紹一位數學家走過失敗的經歷</span></div>
+        <div style="--c:var(--tc)" class="here" data-badge="本工具常用"><small>延伸・添加</small><b>加一個小活動</b><span>課前情緒 check-in、課後反思日誌，數學內容不變</span></div>
+        <div style="--c:var(--tc)" class="here" data-badge="本工具常用"><small>連結・轉化</small><b>重新設計任務</b><span>一題多解畫廊：要聽懂、比較別人的解法，任務才算完成</span></div>
+        <div style="--c:#2E8FD6" class="here try" data-badge="想更深可以試"><small>連結・社會行動</small><b>用數學解決真實問題</b><span>統計班上睡眠或手機使用，整理成建議交給學校</span></div>
+        <div style="--c:#7FA718"><small>主題式</small><b>單節或數節 SEL 課</b><span>班級輔導、綜合活動、健康教育中以 SEL 為主題（不是整學期）</span></div>
+        <div style="--c:#7FA718"><small>特色課程</small><b>校本特色課程</b><span>以學期或跨學期、跨領域方式實施，例如臺北市 SEL 校本課程</span></div>
+      </div>
+      <p class="sd-lead"><strong>延伸</strong>是讓 SEL 站在數學旁邊；<strong>連結</strong>是讓 SEL 走進數學任務裡面，學生要用到 SEL 才學得好數學。越往連結走，SEL 越不會變成額外的負擔。</p>
+      <p class="sd-note">資料來源：融入類型整理自研習資料；四取向參考 Banks (2010) 多元文化課程改革四取向。</p>
+      <div class="sd-use"><b>在這個工具裡</b>定位在「融入式」：主體仍是數學。給的建議多半屬於「添加」（例如課後小反思）與「轉化」（例如個人作業改成要互相說明的小組任務）。</div>
+    </section>
+
+    <section class="sd-pg" hidden>
+      <div class="sd-k"><span>本工具的設計</span><h3>把理論變成一份「明天就能用」的調整建議</h3></div>
+      <div class="sd-pipe"><span>您的課程設計</span><i>→</i><span>看 PERMA 樣貌</span><i>→</i><span>五個地方小幅調整</span><i>→</i><span>調整後流程</span><i>→</i><span>只改一個也有感</span></div>
+      <div class="sd-prin">
+        <div><b>數學不動</b><span>不改數學內容、例題與學習目標，也不明顯增加上課時間。</span><small>依據：融入式（延伸＋連結）</small></div>
+        <div><b>先看樣貌，再補缺口</b><span>先看五個元素各有多少，優先補最弱的一兩塊，不硬湊滿五個。</span><small>依據：PERMA 五塊拼圖</small></div>
+        <div><b>寫出能照念的話</b><span>引導語、成功標準、小組提醒、反思題，都寫成老師可以直接念、直接貼的文字。</span><small>依據：Banks 添加與轉化</small></div>
+        <div><b>先降低威脅感</b><span>上台、考試、答錯這些容易焦慮的時刻，優先給讓學生安心的做法。</span><small>依據：正面情緒 P、自主管理</small></div>
+        <div><b>順帶練到 SEL 能力</b><span>合作、說理、反思的安排，也在練社會覺察、人際技巧與負責任的決定。</span><small>依據：CASEL 五大核心、EMC²</small></div>
+      </div>
+      <div class="sd-use"><b>小提醒</b>覺得五個都想改有點多時，看結果的最後一段「如果只能改一個地方」，從那裡開始就好。</div>
+    </section>
+
+  </div>
+  <div class="sd-foot"><button class="btn" type="button" id="sdPrev">‹ 上一頁</button><span class="sd-no" id="sdNo"></span><button class="btn" type="button" id="sdNext">下一頁 ›</button><p class="sd-src">整理自：臺師大張雨霖副教授於115-1113數學中央團SEL增能研習分享資料（PERMA：Seligman；SEL 五大核心：CASEL；EMC²：UNESCO MGIEP；四取向：Banks, 2010）。本分頁改編自 Claude 原版網頁：<a href="https://claude.ai/artifact/9unLtZ2LXX2JADuJinF1q4" target="_blank" rel="noopener">PERMA 數學課微調 ↗</a></p></div>
+</dialog>
+<script>
+(()=>{const D=document.getElementById('srcDlg');if(!D)return;const $$=id=>document.getElementById(id);const pgs=[...D.querySelectorAll('.sd-pg')],tabs=[...$$('sdTabs').children];let i=0;
+function show(k){i=(k+pgs.length)%pgs.length;pgs.forEach((p,n)=>p.hidden=n!==i);tabs.forEach((b,n)=>{b.setAttribute('aria-selected',n===i);b.tabIndex=n===i?0:-1});$$('sdNo').textContent=(i+1)+' / '+pgs.length;D.querySelector('.sd-body').scrollTop=0}
+function open(k){show(k||0);if(!D.open&&D.showModal)D.showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(b){e.preventDefault();open(+b.dataset.src)}});
+D.addEventListener('click',e=>{if(e.target===D||e.target.closest('[data-sdclose]'))D.close();const t=e.target.closest('#sdTabs button');if(t)show(+t.dataset.k)});
+$$('sdPrev').onclick=()=>show(i-1);$$('sdNext').onclick=()=>show(i+1);
+D.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;if(e.target.closest('.sd-tw'))return;show(i+(e.key==='ArrowRight'?1:-1));if(e.target.closest('#sdTabs'))tabs[i].focus();e.preventDefault()});
+window.openSrc=open})();
 </script>
 </body>
 </html>
