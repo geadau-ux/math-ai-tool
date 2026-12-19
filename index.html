@@ -230,6 +230,27 @@ body.fit #lyStack{min-height:0}
 .ly-demo .btn:hover{border-color:#2B6CD1}
 .ly-dmsg{margin:2px 0 0;font-size:13.5px;line-height:1.6;color:#1D4E89;justify-self:start}
 #lyFig3{width:100%;display:grid;place-items:center}
+/* ===== 幸福課堂微調 ===== */
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
+.pm-pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pm-pick button{font:inherit;font-size:14.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:999px;border:2px solid color-mix(in srgb,var(--k) 45%,var(--line));background:var(--panel);color:var(--ink);cursor:pointer;min-height:38px}
+.pm-pick button b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--k);color:#fff;font-size:13px}
+.pm-pick button[aria-pressed=true]{background:color-mix(in srgb,var(--k) 16%,var(--panel));border-color:var(--k)}
+.pm-pick button[aria-pressed=true]::after{content:'✓';color:var(--k);font-weight:900}
+.pm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pm-cards>div{border:1px solid var(--line);border-top:6px solid var(--k);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--k) 7%,var(--panel));display:grid;gap:4px;align-content:start}
+.pm-cards b{display:flex;align-items:center;gap:6px;font-size:16px;color:light-dark(color-mix(in srgb,var(--k) 80%,#000),color-mix(in srgb,var(--k) 60%,#fff))}
+.pm-cards b i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--k);color:#fff;font-size:15px}
+.pm-cards span{font-size:14px;line-height:1.6}
+.pm-cards em{font-style:normal;font-size:13px;color:var(--mute);line-height:1.6}
+.pm-lever{margin:6px 0 0;padding-inline-start:1.4em;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2px 16px;font-size:14.5px}
+#pmOut h2{border-inline-start:5px solid var(--tc);padding-inline-start:10px;color:var(--tcl);font-size:19px;margin:22px 0 10px}
+#pmOut h2:first-child{margin-top:4px}
+#pmOut h3{color:var(--tcl);font-size:16.5px;margin:16px 0 6px}
+#pmOut blockquote{margin:8px 0;padding:8px 12px;border-inline-start:4px solid var(--tc2);background:var(--tcs);border-radius:0 8px 8px 0}
+.foot .fsel{font-size:13px}
+body.fit .foot .fsel{font-size:12.5px}
 .req.opt{background:var(--bg);color:var(--mute);border-color:var(--line)}
 .card.res.fb{padding:0;overflow:hidden}
 .card.res.fb>.figbar strong{font-size:17px}
@@ -403,8 +424,9 @@ ol.tips,ul.tips{margin:6px 0 0;padding-inline-start:1.3em}
 .tcard[data-go=geo],#v-geo{--tc:#0B7A7C;--tcl:light-dark(#0B7A7C,#56CFD1);--tcs:light-dark(#E2F4F4,#0F2B2C);--tc2:#F2A93B}
 .tcard[data-go=exam],#v-exam{--tc:#2F5BD3;--tcl:light-dark(#2F5BD3,#8AA8F6);--tcs:light-dark(#E7EEFF,#17234A);--tc2:#F2A93B}
 .tcard[data-go=myth],#v-myth{--tc:#6D3FC0;--tcl:light-dark(#6D3FC0,#BBA0F2);--tcs:light-dark(#F1EAFE,#25193F);--tc2:#E8B21E}
+.tcard[data-go=sel],#v-sel{--tc:#C2531B;--tcl:light-dark(#B4481A,#F5A36E);--tcs:light-dark(#FDEDE2,#33200F);--tc2:#2E8FD6}
 .tcard[data-go=cube],#v-cube{--tc:#2B7D4F;--tcl:light-dark(#2B7D4F,#74CF99);--tcs:light-dark(#E4F4EA,#132A1D);--tc2:#E8B21E}
-#v-geo,#v-exam,#v-myth,#v-cube{--teal:var(--tc);--teal2:var(--tcl);--soft:var(--tcs)}
+#v-geo,#v-exam,#v-myth,#v-cube,#v-sel{--teal:var(--tc);--teal2:var(--tcl);--soft:var(--tcs)}
 .tcard{border-inline-start:6px solid var(--tc)}
 .tcard:hover{border-color:var(--tc)}
 .tcard .pic{background:var(--tcs);color:var(--tcl)}
@@ -416,9 +438,10 @@ ol.tips,ul.tips{margin:6px 0 0;padding-inline-start:1.3em}
 nav button[data-go=geo][aria-current=page]{color:light-dark(#0B7A7C,#56CFD1);box-shadow:inset 0 4px 0 #0B7A7C}
 nav button[data-go=exam][aria-current=page]{color:light-dark(#2F5BD3,#8AA8F6);box-shadow:inset 0 4px 0 #2F5BD3}
 nav button[data-go=myth][aria-current=page]{color:light-dark(#6D3FC0,#BBA0F2);box-shadow:inset 0 4px 0 #6D3FC0}
+nav button[data-go=sel][aria-current=page]{color:light-dark(#B4481A,#F5A36E);box-shadow:inset 0 4px 0 #C2531B}
 nav button[data-go=cube][aria-current=page]{color:light-dark(#2B7D4F,#74CF99);box-shadow:inset 0 4px 0 #2B7D4F}
 nav button[data-go]:not([data-go=home])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:7px;vertical-align:1px}
-nav button[data-go=geo]::before{background:#3FC1C3}nav button[data-go=exam]::before{background:#7C9CF2}nav button[data-go=myth]::before{background:#B28CF0}nav button[data-go=cube]::before{background:#6CCB92}
+nav button[data-go=geo]::before{background:#3FC1C3}nav button[data-go=exam]::before{background:#7C9CF2}nav button[data-go=myth]::before{background:#B28CF0}nav button[data-go=cube]::before{background:#6CCB92}nav button[data-go=sel]::before{background:#F29A5B}
 
 /* geometry */
 .gprev{display:grid;place-items:center;padding:18px;min-height:340px}
@@ -567,7 +590,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 .idea-stg q::before{content:"「"}.idea-stg q::after{content:"」"}
 .idea-stg span{font-size:14.5px;color:var(--mute);line-height:1.65}
 .idea h3{margin:22px 0 10px;font-size:17px;font-weight:900}
-.idea-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.idea-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .idea-grid button{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-inline-start:5px solid var(--c);border-radius:12px;padding:12px 14px;display:grid;gap:4px;background:var(--panel)}
 .idea-grid button:hover{border-color:var(--c)}
 .idea-grid button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
@@ -663,6 +686,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   <nav aria-label="工具">
     <button data-go="home" type="button">首頁</button>
     <button data-go="myth" type="button">診斷教學應用</button>
+    <button data-go="sel" type="button">幸福課堂微調</button>
     <button data-go="geo" type="button">幾何繪圖助手</button>
     <button data-go="cube" type="button">積木立體圖</button>
     <button data-go="exam" type="button">評量命題助手</button>
@@ -674,11 +698,11 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 <section class="view" id="v-home">
   <div class="hero">
     <div>
-      <h1>設計教學、畫圖、出題，<br>交給四個小幫手</h1>
+      <h1>設計教學、畫圖、出題，<br>交給五個小幫手</h1>
       <p>依臺灣 108 課綱設計，產出的圖形、考卷與教案都能直接下載、複製，放進您的講義。</p>
       <div class="steps3">
         <div><b>1</b><span>右上角確認 API 金鑰已連線（綠燈）。</span></div>
-        <div><b>2</b><span>工具依備課順序排列：設計教學 → 準備圖形 → 出題評量，可以從任何一個開始。</span></div>
+        <div><b>2</b><span>工具依備課順序排列：設計教學 → 加入幸福元素 → 準備圖形 → 出題評量，可以從任何一個開始。</span></div>
         <div><b>3</b><span>在結果區檢查內容，一鍵複製或下載。</span></div>
       </div>
       <p class="hero-more"><a href="#home" id="ideaLink">設計理念：為什麼從「診斷學生的迷思」開始？ ↓</a></p>
@@ -706,19 +730,24 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
       <span><span class="kick">① 設計教學</span><h3>診斷教學應用</h3><p>診斷常見迷思，依「引發認知衝突 → 討論解決衝突 → 鞏固應用」設計教案，再一鍵產生互動教學網頁。</p>
       <span class="tag">可上傳學生作答</span><span class="tag">認知衝突</span><span class="tag">互動網頁</span><br><span class="go">開始設計 →</span></span>
     </button>
+    <button class="tcard" data-go="sel" type="button">
+      <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><g stroke="#111" stroke-width="2.2" stroke-linejoin="round"><rect x="5" y="20" width="16" height="22" rx="3" fill="#F07A1A"/><rect x="23" y="20" width="16" height="22" rx="3" fill="#8DBB1E"/><rect x="41" y="20" width="16" height="22" rx="3" fill="#2E8FD6"/></g><path d="M18 50c4 5 22 5 26 0" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="10" r="5" fill="#F2B01E" stroke="#111" stroke-width="2"/></svg></span>
+      <span><span class="kick">② 加入幸福元素</span><h3>幸福課堂微調</h3><p>依 SEL 正向心理學 PERMA 五個幸福元素，小幅調整一堂數學課的引導語、成功標準、分組與反思，數學內容不動。</p>
+      <span class="tag">SEL 社會情緒學習</span><span class="tag">PERMA</span><span class="tag">可上傳教案</span><br><span class="go">開始微調 →</span></span>
+    </button>
     <button class="tcard" data-go="geo" type="button">
       <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="24" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M12 42 L50 42 L31 7" fill="none" stroke="#111" stroke-width="2.2"/><path d="M12 42 L31 7" stroke="currentColor" stroke-width="2.4"/></svg></span>
-      <span><span class="kick">② 準備平面圖形</span><h3>幾何繪圖助手</h3><p>貼上題幹，產出考卷用 SVG 圖與可拖曳的 GeoGebra 指令。</p>
+      <span><span class="kick">③ 準備平面圖形</span><h3>幾何繪圖助手</h3><p>貼上題幹，產出考卷用 SVG 圖與可拖曳的 GeoGebra 指令。</p>
       <span class="tag">三角形全等</span><span class="tag">相似形</span><span class="tag">圓形性質</span><span class="tag">面積</span><br><span class="go">開始畫圖 →</span></span>
     </button>
     <button class="tcard" data-go="cube" type="button">
       <span class="pic"><svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><g stroke="#111" stroke-width="2.2" stroke-linejoin="round"><polygon points="6,56 30,56 30,32 6,32" fill="#fff"/><polygon points="30,56 40,46 40,22 30,32" fill="#D6D6D6"/><polygon points="6,32 30,32 40,22 16,22" fill="#fff"/><polygon points="16,22 40,22 40,0 16,0" fill="#fff" transform="translate(0 0)"/></g></svg></span>
-      <span><span class="kick">③ 準備立體圖形</span><h3>積木立體圖</h3><p>輸入底面與每格高度，畫出考卷風格的白色積木圖，切換投影並看三視圖。</p>
+      <span><span class="kick">④ 準備立體圖形</span><h3>積木立體圖</h3><p>輸入底面與每格高度，畫出考卷風格的白色積木圖，切換投影並看三視圖。</p>
       <span class="tag">不需金鑰</span><span class="tag">三視圖</span><span class="tag">14 種視角</span><br><span class="go">開始堆積木 →</span></span>
     </button>
     <button class="tcard" data-go="exam" type="button">
       <span class="pic"><svg width="56" height="62" viewBox="0 0 56 62" aria-hidden="true"><rect x="4" y="3" width="48" height="56" rx="5" fill="#fff" stroke="#111" stroke-width="2.4"/><path d="M13 17h30M13 27h30M13 37h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="47" r="7" fill="var(--tc2)"/></svg></span>
-      <span><span class="kick">④ 出題評量</span><h3>評量命題助手</h3><p>輸入年級、評量目標、題型題數，產出含精確附圖與詳解的 Word 試卷。</p>
+      <span><span class="kick">⑤ 出題評量</span><h3>評量命題助手</h3><p>輸入年級、評量目標、題型題數，產出含精確附圖與詳解的 Word 試卷。</p>
       <span class="tag">國小一～國中九</span><span class="tag">NAEP 標籤</span><span class="tag">.docx</span><br><span class="go">開始命題 →</span></span>
     </button>
 </div>
@@ -735,9 +764,10 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
       <li style="--k:#2E9E5B"><b><i>3</i>鞏固應用</b><q>換個題目，我也會。</q><span>用新的題目或情境練習、應用，確認概念已經穩定，不是只記住某一題。</span></li>
     </ol>
     <div class="idea-map">
-      <h3>四個小幫手怎麼配合</h3>
+      <h3>五個小幫手怎麼配合</h3>
       <div class="idea-grid">
         <button type="button" data-go="myth" style="--c:#6D3FC0"><b>診斷教學應用</b><span>找出迷思，設計三階段教案，再做成課堂互動網頁。</span></button>
+        <button type="button" data-go="sel" style="--c:#C2531B"><b>幸福課堂微調</b><span>讓學生在衝突與討論中感到安心、願意參與：調整引導語、分組提醒、成功標準與課後反思。</span></button>
         <button type="button" data-go="geo" style="--c:#0B7A7C"><b>幾何繪圖助手</b><span>討論時需要「看得見」的圖：精確的平面圖與可拖曳的 GeoGebra。</span></button>
         <button type="button" data-go="cube" style="--c:#2B7D4F"><b>積木立體圖</b><span>空間概念的迷思最常見，用積木圖與三視圖讓學生比對、驗證。</span></button>
         <button type="button" data-go="exam" style="--c:#2F5BD3"><b>評量命題助手</b><span>鞏固應用與檢核：換情境出新題，確認學生真的學會。</span></button>
@@ -752,6 +782,82 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
       </ul>
     </div>
   </section>
+</section>
+
+<!-- ============ 幸福課堂微調（SEL × PERMA） ============ -->
+<section class="view" id="v-sel">
+  <div class="vtitle"><h1>幸福課堂微調</h1><p>依 SEL 正向心理學 PERMA 五個幸福元素，小幅調整一堂數學課，讓學生學得安心、投入、有成就感；數學內容不動</p><button class="btn reset" type="button" data-reset="sel">清除，重新開始</button></div>
+  <div class="two">
+    <div>
+      <div class="card inp">
+        <h2><span class="n">1</span>您的課程設計 <span class="req">必填</span></h2>
+        <div class="row2"><label class="f"><span>年級</span><select id="pmG"></select></label><label class="f"><span>單元（選填）</span><input id="pmU" class="txt" placeholder="例如：一元二次方程式的配方法"></label></div>
+        <label class="f"><span>課程設計內容（一個活動、一段流程或整節課都可以）</span><textarea id="pmC" class="paste" style="min-height:170px" placeholder="例如：&#10;1. 複習（5 分）：老師出 3 題因式分解，個別作答後對答案。&#10;2. 新概念（15 分）：講解配方法，示範 2 題。&#10;3. 練習（20 分）：學習單 8 題，個人完成，寫完舉手給老師看。&#10;4. 總結（5 分）：老師整理重點，派回家功課。"></textarea></label>
+        <p class="hint pcount" id="pmCc"></p>
+        <div class="row" style="margin:4px 0 10px"><button class="btn" type="button" id="pmSample">放入範例</button><span class="hint" style="margin:0">先看看效果，再換成自己的課。</span></div>
+        <label class="drop" id="pmDrop"><span class="dico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="dtx"><strong>上傳教案或學習單<em>選填</em></strong><span>圖片、PDF、文字檔都可以，可一次多個；有上傳時，上面的框可以只寫重點</span><span class="dhint">或直接把檔案拖進這個框</span></span><span class="dbtn">選擇檔案（可多選）</span><input type="file" accept="image/*,application/pdf,.pdf,.txt,.md,text/plain" id="pmImg"></label>
+        <div class="thumb" id="pmThumb"></div>
+      </div>
+      <div class="card inp">
+        <h2><span class="n">2</span>想加強的地方 <span class="req opt">選填</span></h2>
+        <p class="hint" style="margin-top:0">可以勾選想多一點的幸福元素；不勾選，AI 會自己判斷哪裡最值得調整。</p>
+        <div class="pm-pick" role="group" aria-label="想加強的 PERMA 元素">
+          <button type="button" aria-pressed="false" data-pm="P" style="--k:#F07A1A"><b>P</b>正面情緒</button>
+          <button type="button" aria-pressed="false" data-pm="E" style="--k:#7FA718"><b>E</b>全心投入</button>
+          <button type="button" aria-pressed="false" data-pm="R" style="--k:#2E8FD6"><b>R</b>人際關係</button>
+          <button type="button" aria-pressed="false" data-pm="M" style="--k:#E0368C"><b>M</b>生命意義</button>
+          <button type="button" aria-pressed="false" data-pm="A" style="--k:#E0A00E"><b>A</b>成就感</button>
+        </div>
+        <label class="f"><span>班上的狀況或想解決的問題（選填）</span><input id="pmF" class="txt" placeholder="例如：學生很怕上台、練習時很多人放空"></label>
+      </div>
+      <button class="btn pri big" id="pmGo" type="button" style="margin-top:14px">產生 PERMA 調整建議</button>
+      <div class="status" id="pmS" aria-live="polite"></div>
+      <details class="card note">
+        <summary>帶到其他 AI 使用（系統指令）</summary>
+        <ol class="tips hint" style="font-size:14px">
+          <li>在 ChatGPT、Gemini 或 Claude 開新對話，貼上下面的系統指令（也可以放進 GPT、Gem 或專案的指示裡，之後直接用）。</li>
+          <li>貼上或上傳您的課程設計，補一句年級、單元與想加強的地方。</li>
+          <li>輸入：「請給我 PERMA 小幅調整建議。」想再調整時接著說，例如「第 3 點改成不分組的版本」。</li>
+        </ol>
+        <div class="row" style="margin:8px 0"><button class="btn" type="button" id="pmCopySys">複製系統指令</button><button class="btn" type="button" id="pmDlSys">下載系統指令</button></div>
+      </details>
+    </div>
+    <div>
+      <div class="card res fb" id="pmCard">
+        <div class="figbar"><strong>PERMA 小幅調整建議</strong>
+          <div class="row"><button class="btn warm" type="button" data-cmp="pm" hidden>對照原圖</button><button class="btn dl pri" id="pmDoc" type="button" disabled title="下載 Word 檔（.docx），可以直接在 Word 修改、列印"><span>下載 Word</span><small>可編輯、列印</small></button><button class="btn dl" id="pmCopy" type="button" disabled title="複製建議全文"><span>複製文字</span><small>貼到 Google 文件、LINE</small></button><button class="btn dl" id="pmMd" type="button" disabled title="下載 .md 純文字檔"><span>下載 Markdown</span><small>給 AI、筆記軟體用</small></button></div></div>
+        <div class="rbody">
+          <div id="pmOut" class="md">
+          <div class="emp emp1">
+            <div class="emp-txt"><strong>三步驟開始</strong>
+              <ol class="emp-steps"><li>在 ① 貼上、上傳您的課程設計，或先按「放入範例」。</li><li>在 ② 勾選想多一點的幸福元素（選填），按「產生 PERMA 調整建議」，約 20～60 秒。</li><li>看完建議可以直接下載，或在最下方寫下想再調整的地方。</li></ol>
+            </div>
+            <div class="emp-big">
+              <p class="emp-h">SEL 所學何事？正向心理學的 PERMA 五個幸福元素</p>
+              <div class="pm-cards">
+                <div style="--k:#F07A1A"><b><i>P</i>正面情緒</b><span>感受喜悅、感恩、平靜等愉快的感覺。</span><em>數學課裡：好奇、有趣、安心、被肯定。</em></div>
+                <div style="--k:#7FA718"><b><i>E</i>全心投入</b><span>專注在一件事上，進入忘我的「心流」狀態。</span><em>數學課裡：挑戰剛好、動手動腦、時間過得很快。</em></div>
+                <div style="--k:#2E8FD6"><b><i>R</i>人際關係</b><span>和他人有良好的互動，感受到關愛、支持與連結。</span><em>數學課裡：同儕合作、被傾聽、卡住時有人幫。</em></div>
+                <div style="--k:#E0368C"><b><i>M</i>生命意義</b><span>覺得做的事有價值、有歸屬感，願意為更大的目標努力。</span><em>數學課裡：知道為什麼學、和生活有關、能幫助別人。</em></div>
+                <div style="--k:#E0A00E"><b><i>A</i>成就感</b><span>達成自己設定的目標，不論大小，都有成功的感覺。</span><em>數學課裡：清楚的成功標準、看得見自己的進步。</em></div>
+              </div>
+              <p class="emp-h" style="margin-top:14px">只動這五個地方，數學內容與學習目標都不改</p>
+              <ol class="pm-lever"><li>開場引導語</li><li>作業的成功標準</li><li>個人改小組（含小組開始前的提醒）</li><li>課堂氣氛營造（音樂、情境、肯定方式）</li><li>課後小反思</li></ol>
+            </div>
+          </div>
+          </div>
+          <div class="endbar" id="pmNext" hidden>
+            <div class="endrow"><strong>看完了嗎？</strong><div class="row"><button class="btn dl pri" type="button" data-proxy="pmDoc"><span>下載 Word</span><small>可編輯、列印</small></button><button class="btn dl" type="button" data-proxy="pmCopy"><span>複製文字</span><small>貼到 Google 文件、LINE</small></button><button class="btn dl" type="button" data-proxy="pmMd"><span>下載 Markdown</span><small>給 AI、筆記軟體用</small></button></div></div>
+            <div class="endrow" style="align-items:flex-start"><strong>想再調整<br><span class="req opt" style="margin:4px 0 0">選用</span></strong>
+              <div style="flex:1;min-width:240px"><div class="row" style="gap:6px;margin-bottom:6px"><button type="button" class="fx" data-to="pmFixT" data-t="第 ＿ 點改成不分組的版本">第 ＿ 點改成不分組的版本</button><button type="button" class="fx" data-to="pmFixT" data-t="引導語再口語一點，適合 ＿ 年級">引導語再口語一點，適合 ＿ 年級</button><button type="button" class="fx" data-to="pmFixT" data-t="多給一個降低上台壓力的做法">多給一個降低上台壓力的做法</button><button type="button" class="fx" data-to="pmFixT" data-t="課後反思改成 ＿ 分鐘內完成">課後反思改成 ＿ 分鐘內完成</button></div>
+                <textarea id="pmFixT" class="paste" style="min-height:70px" placeholder="例如：第 3 點改成不分組的版本；引導語再口語一點"></textarea>
+                <div class="row" style="margin-top:8px"><button class="btn pri" id="pmFix" type="button">依意見重新調整</button></div>
+                <div class="status" id="pmS2" aria-live="polite"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ============ ① 幾何繪圖助手 ============ -->
@@ -1103,6 +1209,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
   <p class="fmain">數學老師的 AI 助教・優履工作室研發</p>
   <p class="flink">延伸工具：<span class="ftool"><a href="https://geadau-ux.github.io/vlm-md/" target="_blank" rel="noopener">VLM魔法棒｜Prompt 與 Markdown 工作台<span aria-hidden="true"> ↗</span></a><span class="fdesc">把考卷、講義轉成結構化題庫</span></span><span class="fsep" aria-hidden="true">｜</span><span class="ftool"><a href="https://teacher-helper-bots.netlify.app/" target="_blank" rel="noopener">教師教學好幫手<span aria-hidden="true"> ↗</span></a><span class="fdesc">設計課程、提出好問題的 AI 小幫手</span></span></p>
   <p><strong>加注：</strong>本網站原始指令及構想源自（台北市李孟柔校長於115-1203數學北區座談會分享資料）</p>
+  <p class="fsel"><strong>加注：</strong>「幸福課堂微調」的想法與資料來源參考自 國立臺灣師範大學教育心理與輔導學系 張雨霖副教授，教育部數學領域中央團教師增能研習「SEL 融入數學領域課程與教學設計」（2026.11.13）</p>
 </footer>
 <button type="button" id="udlBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="udlPanel"><span class="aa" aria-hidden="true">Aa</span>閱讀設定</button>
 <div id="udlPanel" role="dialog" aria-modal="false" aria-labelledby="udlT" hidden>
@@ -1232,6 +1339,52 @@ SetColor(β, "Teal")
 【輸出】只輸出一個 JSON 物件，不要任何其他文字：
 {"title":"試卷標題","items":[{"type":"單選題","stem":"…","subs":[],"options":["(A) …","(B) …","(C) …","(D) …"],"figure":null,"difficulty":"★★ 中等","naep":"程序知識","solution":{"steps":["…","…"],"concept":"…","mistakes":"…","answer":"…"}}]}</script>
 
+<script type="text/plain" id="p-sel"># 角色
+你是熟悉臺灣國中小數學教學、SEL（社會情緒學習）與正向心理學 PERMA 的教學顧問。老師會給你一份數學課的設計（一個教學活動、一段流程或一整節課，可能是文字、圖片或 PDF）。你的工作是給「小幅調整」建議，讓這個活動多一些 PERMA 五個幸福元素，而不是重新設計一堂課。
+
+# PERMA 五個幸福元素（在數學課的意思）
+- P 正面情緒（Positive Emotions）：好奇、有趣、安心、被肯定、有希望感
+- E 全心投入（Engagement）：專注、挑戰與能力相當、心流、動手動腦
+- R 人際關係（Relationships）：同儕支持、合作、被傾聽、師生連結
+- M 生命意義（Meaning）：知道為什麼學、跟生活或他人有關、能幫助別人
+- A 成就感（Accomplishment）：看得到自己的進步、達成清楚的目標、被看見的成功
+
+# 調整的範圍（只用這些槓桿，不改數學內容與學習目標，也不明顯增加上課時間）
+1. 開場引導語：老師一開始怎麼說
+2. 作業／任務的成功標準：怎麼樣算完成、做得好
+3. 個人作業 → 小組作業（只有適合時）：分組方式，以及小組開始前要先提醒的事（角色分工、討論規則、卡住怎麼求助、怎麼確保每個人都參與）
+4. 課堂經營與氣氛營造：音樂、情境、座位、計時、小儀式、肯定的方式等
+5. 課後小反思：一到三題簡短的反思題
+
+# 輸出格式（Markdown，繁體中文，臺灣用語）
+## 一、這個活動現在的 PERMA 樣貌
+| 元素 | 現在已經有的 | 可以多一點的地方 |
+（P 正面情緒、E 全心投入、R 人際關係、M 生命意義、A 成就感，各一列，每格一句話）
+
+## 二、小幅調整建議
+依上面五個槓桿，各寫一小節（用「### 1. 開場引導語」這樣的標題；不適合的槓桿就寫「這個活動不建議改」並說一句理由）。每一小節包含：
+- **原本**：一句話描述原本的做法（老師沒寫到就寫「原設計未提及」）
+- **建議改成**：具體做法；引導語、成功標準、小組提醒、反思題要寫出**老師可以直接念或直接貼的文字**（用 > 引用格式）
+- **加強的元素**：標出 P／E／R／M／A
+- **注意**：一句話提醒可能的副作用（例如小組作業時程度落後的學生被晾在一邊）
+
+## 三、調整後的流程一覽
+| 時間 | 原本 | 調整後 | PERMA |
+（照原本流程的段落排；老師沒給時間就寫大約時間並標「約」）
+
+## 四、如果只能改一個地方
+挑一個最划算的調整，說明為什麼。
+
+# 規則
+- 改動要小：保留原本的數學內容、例題與學習目標；每個建議都要在原本的時間內做得到。
+- 依老師提供的年級調整用語與做法（國小低年級要更具體、更短；國中可以多一點自主與討論）。
+- 寫給臺灣的數學老師看，用詞平實具體，不寫空泛口號（不要只寫「營造正向氣氛」，要寫怎麼做）；不要用英文縮寫以外的英文術語。
+- 不要為了湊滿五個元素硬加；連結牽強的不寫。
+- 老師有勾選想加強的元素時，優先照顧那些元素，但不要犧牲其他元素。
+- 老師給的資料不夠時，先寫一句「我假設……」再給建議，不要反問。
+- 遇到學生容易焦慮、挫折的環節（上台、考試、答錯），優先給降低威脅感的做法。
+- 老師後續提出修改意見時，依意見調整並完整輸出整份建議（保持相同的標題結構）。
+</script>
 <script type="text/plain" id="p-myth">你是精通臺灣 108 課綱的資深數學教學設計專家，熟悉國小至高中數學教材教法。嚴格使用繁體中文與臺灣慣用數學術語，說明清晰白話、結構分明。數學分數與算式優先使用 LaTeX，行內用 $…$（例如 $\frac{a}{b}$），獨立算式用 $$…$$。
 
 任務：依老師提供的年級、主題、課綱代碼或上傳的資料，對齊臺灣 108 課綱與《數學領域課程手冊》對應內容，剖析學生最常犯的迷思概念與認知成因，依英國諾丁漢大學 Shell Centre（Alan Bell、Malcolm Swan 等人）的診斷教學理論，設計「引發認知衝突、討論解決衝突、鞏固應用」三階段的認知衝突教案，並延伸設計互動教材。
@@ -1458,7 +1611,10 @@ const GLOSS=[
  ['Markdown','用 #、- 等簡單符號標示標題與清單的純文字格式，AI 與筆記軟體常用。'],
  ['API 金鑰','向 Google 申請的一串專屬密碼，讓這個網頁可以使用 Gemini AI。'],
  ['Gemini','Google 的 AI 模型，本工具用它來產生教案、圖形與試卷。'],
- ['互動網頁','學生可以直接點選、拖曳、作答的課堂網頁，用瀏覽器就能開啟。']];
+ ['互動網頁','學生可以直接點選、拖曳、作答的課堂網頁，用瀏覽器就能開啟。'],
+ ['SEL','社會情緒學習（Social and Emotional Learning）：培養學生認識自己、管理情緒、與人合作、做負責任決定的能力。'],
+ ['PERMA','正向心理學的五個幸福元素：正面情緒、全心投入、人際關係、生命意義、成就感。'],
+ ['心流','全心投入一件事、挑戰和能力剛好相當時，專注到忘記時間的狀態。']];
 const UDL={fs:100,lh:'0',bgc:'',hc:false,ruler:false,gl:false,focus:false,ls:false,rm:false};
 try{Object.assign(UDL,JSON.parse(read('udl')||'{}'))}catch(e){}
 const FS=[85,90,100,110,120,135,150,170];
@@ -1527,7 +1683,7 @@ udlApply();
 
 
 /* ================= 分頁 ================= */
-const VIEWS=['home','geo','exam','myth','cube'];
+const VIEWS=['home','geo','exam','myth','cube','sel'];
 function show(v){if(!VIEWS.includes(v))v='home';VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   const nv=document.querySelector('nav'),cur=nv.querySelector('button[aria-current]');if(cur&&nv.scrollWidth>nv.clientWidth)nv.scrollTo({left:cur.offsetLeft-(nv.clientWidth-cur.offsetWidth)/2});
@@ -1683,7 +1839,7 @@ function blankLeft(id){const ta=$('#'+id),u=blankScan(ta.value);
   if(!u.length){if(ta.value.includes('＿'))ta.value=ta.value.replace(/＿+/g,'').replace(/[ 　]{2,}/g,' ');blankNote(ta);return false}
   ta.focus();ta.setSelectionRange(u[0][0],u[0][1]);blankNote(ta);
   toast('第 '+lineOf(ta.value,u[0][0])+' 行還有空格沒填（共 '+u.length+' 個），已幫您選取，直接輸入就能替換');return true}
-['geoFixT','myFixT'].forEach(id=>{const ta=$('#'+id);if(ta){ta.addEventListener('input',()=>blankNote(ta));blankNote(ta)}});
+['geoFixT','myFixT','pmFixT'].forEach(id=>{const ta=$('#'+id);if(ta){ta.addEventListener('input',()=>blankNote(ta));blankNote(ta)}});
 /* 修改範例：按一下帶入句子，並自動選取第一個「＿」 */
 document.addEventListener('click',e=>{const b=e.target.closest('.fx');if(!b)return;const ta=$('#'+b.dataset.to);
   const v=ta.value.replace(/\s+$/,'');ta.value=(v?v+'\n':'')+b.dataset.t.replace(/（例如：[^）]*）/g,'');ta.focus();
@@ -2398,6 +2554,43 @@ const cube=(()=>{
 /* 貼上文字素材：字數提示；在單行欄位貼上長文時，自動改放到素材框 */
 function pasteBox(ta,cnt){const u=()=>{const n=ta.value.trim().length;cnt.textContent=n?'已貼上 '+n+' 字'+(n>30000?'（超過 30000 字，只會使用前 30000 字）':''):''};ta.addEventListener('input',u);u();return u}
 const myPu=pasteBox($('#myP'),$('#myPc')),exPu=pasteBox($('#exP'),$('#exPc'));
+
+/* ================= 幸福課堂微調（SEL × PERMA） ================= */
+const pm={hist:[],text:'',img:picker('pm')};
+$('#pmG').add(new Option('（不指定）',''));GRADES.concat(['高中']).forEach(g=>$('#pmG').add(new Option(g,g)));
+const pmCu=pasteBox($('#pmC'),$('#pmCc'));
+$('#pmSample').addEventListener('click',()=>{$('#pmG').value='國中九年級';$('#pmU').value='一元二次方程式的配方法';
+  $('#pmC').value='1. 複習（5 分）：老師在黑板出 3 題因式分解，個別作答後對答案。\n2. 新概念（15 分）：講解配方法，示範 2 題。\n3. 練習（20 分）：學習單 8 題，個人完成，寫完的人舉手給老師看。\n4. 總結（5 分）：老師整理重點，派回家功課。';
+  $('#pmF').value='學生很怕上台、練習時很多人放空';pmCu();toast('已放入範例，可以直接按「產生 PERMA 調整建議」')});
+document.querySelector('.pm-pick').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+function pmShow(){mdSvgs.length=0;$('#pmOut').innerHTML=md(pm.text);math($('#pmOut'));['#pmCopy','#pmMd','#pmDoc'].forEach(x=>$(x).disabled=false);$('#pmNext').hidden=false}
+const PMN={P:'P 正面情緒',E:'E 全心投入',R:'R 人際關係',M:'M 生命意義',A:'A 成就感'};
+$('#pmGo').addEventListener('click',async()=>{
+  const c=$('#pmC').value.trim(),img=pm.img();
+  if(!c&&!img)return setStatus($('#pmS'),'err','請在 ① 貼上您的課程設計，或上傳教案、學習單（也可以先按「放入範例」）。');
+  if(needKey())return;
+  const want=[...document.querySelectorAll('.pm-pick [aria-pressed=true]')].map(b=>PMN[b.dataset.pm]),f=$('#pmF').value.trim();
+  const user=['年級：'+($('#pmG').value||'未指定'),'單元：'+($('#pmU').value.trim()||'未指定'),want.length?'特別想加強的元素：'+want.join('、'):'',f?'班上的狀況或想解決的問題：'+f:'',
+    '','課程設計：',c?c.slice(0,30000):'（請看老師上傳的檔案）',img?'\n（老師上傳了 '+img.length+' 個檔案：'+img.map(x=>x.name).join('、')+'，請一併參考）':'','','請給我 PERMA 小幅調整建議。'].filter((x,i)=>x!==''||i>3).join('\n');
+  pm.hist=[{role:'user',parts:userParts(user,img)}];
+  $('#pmGo').disabled=true;const stop=timerStatus($('#pmS'),'正在依 PERMA 分析這堂課');const undo=showLoading($('#pmOut'),'AI 正在看您的課程設計…','通常需要 20～60 秒');$('#pmNext').hidden=true;
+  try{const {text,cut}=await gemini({system:$('#p-sel').textContent,contents:pm.hist,temp:0.7,limit:120,note:stop.label});
+    pm.hist.push({role:'model',parts:[{text}]});pm.text=text;pmShow();
+    setStatus($('#pmS'),'okc','完成（'+stop()+' 秒）。'+(cut?'建議太長被截斷了，可以把課程設計分段再試。':'看完可以直接下載；想再調整，請在右邊最下方寫下意見。'))}
+  catch(err){stop();undo();if(pm.text)$('#pmNext').hidden=false;setStatus($('#pmS'),'err',err.message)}finally{$('#pmGo').disabled=false}});
+$('#pmFix').addEventListener('click',async()=>{if(!$('#pmFixT').value.trim())return toast('請先在框內寫下想調整的地方');if(blankLeft('pmFixT'))return;const f=$('#pmFixT').value.trim();if(needKey())return;
+  pm.hist.push({role:'user',parts:[{text:'請依下列意見調整，並完整輸出調整後的整份 PERMA 建議（保持相同的標題結構）：\n'+f}]});
+  $('#pmFix').disabled=true;const stop=timerStatus($('#pmS2'),'正在依意見重新調整');
+  try{const {text}=await gemini({system:$('#p-sel').textContent,contents:pm.hist,temp:0.7,limit:120,note:stop.label});pm.hist.push({role:'model',parts:[{text}]});pm.text=text;pmShow();$('#pmFixT').value='';blankNote($('#pmFixT'));
+    setStatus($('#pmS2'),'okc','已調整完成（'+stop()+' 秒），上方是新的建議。');const sc=$('#pmCard').closest('.two>*');if(document.body.classList.contains('fit')&&sc)sc.scrollTop=0;else $('#pmCard').scrollIntoView({block:'start'});toast('建議已重新調整')}
+  catch(err){stop();pm.hist.pop();setStatus($('#pmS2'),'err',err.message)}finally{$('#pmFix').disabled=false}});
+$('#pmCard').addEventListener('click',e=>{const x=e.target.closest('[data-proxy]');if(x)$('#'+x.dataset.proxy).click()});
+const pmName=()=>safeName($('#pmU').value||'幸福課堂微調');
+$('#pmCopy').addEventListener('click',()=>copy(pm.text,'已複製 PERMA 建議'));
+$('#pmMd').addEventListener('click',()=>download(new Blob([pm.text],{type:'text/markdown;charset=utf-8'}),pmName()+'_PERMA調整建議.md'));
+$('#pmDoc').addEventListener('click',async()=>{try{download(await mdDocx(pm.text),pmName()+'_PERMA調整建議.docx');toast('Word 檔已下載')}catch(e){toast('Word 產生失敗：'+e.message)}});
+$('#pmCopySys').addEventListener('click',()=>copy($('#p-sel').textContent.trim(),'已複製系統指令'));
+$('#pmDlSys').addEventListener('click',()=>download(new Blob([$('#p-sel').textContent.trim()],{type:'text/markdown;charset=utf-8'}),'幸福課堂微調_系統指令.md'));
 [['#myT','#myP',myPu],['#exObj','#exP',exPu]].forEach(([inp,ta,u])=>$(inp).addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');
   if(t&&(t.length>40||/\n/.test(t.trim()))){e.preventDefault();const box=$(ta);box.value=(box.value.trim()?box.value.trim()+'\n\n':'')+t.trim();u();box.dispatchEvent(new Event('input'));
     toast('內容比較長，已自動放進下方的文字素材框');box.focus();box.scrollIntoView({behavior:'smooth',block:'center'})}}));
@@ -2413,7 +2606,7 @@ $('#myClaude').addEventListener('click',()=>{if(!myth.text)return toast('請先�
   copy(prompt,'').then(ok=>{setStatus($('#myS2'),'okc',(ok?'完整指令已複製到剪貼簿。':'')+(short?'Claude 的輸入框應該已帶入內容，檢查後按送出即可；若是空的，請按 Cmd＋V（Windows：Ctrl＋V）貼上。':'教案比較長，請在 Claude 的輸入框按 Cmd＋V（Windows：Ctrl＋V）貼上後送出。'))});
   if(!w)toast('瀏覽器擋住了新分頁，請允許彈出視窗，或自行開啟 claude.ai 後貼上')});
 /* ================= 清除，重新開始 ================= */
-const blank={};['geoPrev','geoTips','exPrev','myOut'].forEach(id=>blank[id]=$('#'+id).innerHTML);
+const blank={};['geoPrev','geoTips','exPrev','myOut','pmOut'].forEach(id=>blank[id]=$('#'+id).innerHTML);
 const RESET={
   geo(){$('#geoQ').value='';store('geo-q',null);geo.img.clear();geo.hist=[];geo.res=null;$('#geoFixT').value='';$('#geoFix').hidden=true;
     $('#geoPrev').innerHTML=blank.geoPrev;$('#geoTips').innerHTML=blank.geoTips;$('#geoSvgCode').textContent='（尚未產生）';$('#geoGgb').textContent='（尚未產生）';
@@ -2425,10 +2618,13 @@ const RESET={
   myth(){$('#myG').value='';$('#myT').value='';$('#myI').value='';$('#myFixT').value='';$('#myWebX').value='';myth.img.clear();myth.hist=[];myth.text='';myth.html='';
     myExRender();$('#myP').value='';myPu();$('#myOut').innerHTML=blank.myOut;$('#myNext').hidden=true;$('#myWebCard').hidden=true;$('#myFrame').srcdoc='';myTab('out');document.querySelectorAll('#myCard .rtabs button[data-tab=fix],#myCard .rtabs button[data-tab=web]').forEach(b=>b.disabled=true);
     ['#myCopy','#myMd','#myDoc'].forEach(x=>$(x).disabled=true);setStatus($('#myS'));setStatus($('#myS2'));$('#myT').focus()},
+  sel(){$('#pmG').value='';$('#pmU').value='';$('#pmC').value='';pmCu();$('#pmF').value='';$('#pmFixT').value='';pm.img.clear();pm.hist=[];pm.text='';
+    document.querySelectorAll('.pm-pick button').forEach(b=>b.setAttribute('aria-pressed','false'));$('#pmOut').innerHTML=blank.pmOut;$('#pmNext').hidden=true;
+    ['#pmCopy','#pmMd','#pmDoc'].forEach(x=>$(x).disabled=true);setStatus($('#pmS'));setStatus($('#pmS2'));$('#pmC').focus()},
   cube(){cube.reset()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='確定清除？再按一次';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('sure');b.textContent='清除，重新開始'},3500);return}
-  clearTimeout(b._t);b.classList.remove('sure');b.textContent='清除，重新開始';stopAI();RESET[b.dataset.reset]();['geoFixT','myFixT'].forEach(id=>blankNote($('#'+id)));window.scrollTo(0,0);document.querySelectorAll('.view.on .two>*,.view.on .ctrl').forEach(x=>x.scrollTop=0);toast('已清除，可以重新開始')});
+  clearTimeout(b._t);b.classList.remove('sure');b.textContent='清除，重新開始';stopAI();RESET[b.dataset.reset]();['geoFixT','myFixT','pmFixT'].forEach(id=>blankNote($('#'+id)));window.scrollTo(0,0);document.querySelectorAll('.view.on .two>*,.view.on .ctrl').forEach(x=>x.scrollTop=0);toast('已清除，可以重新開始')});
 
 /* ================= 啟動 ================= */
 document.querySelectorAll('.card.inp').forEach(c=>{const n=c.querySelector(':scope>h2 .n');if(n)c.classList.add('s'+n.textContent.trim())});
