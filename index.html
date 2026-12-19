@@ -249,6 +249,25 @@ body.fit #lyStack{min-height:0}
 #pmOut h2:first-child{margin-top:4px}
 #pmOut h3{color:var(--tcl);font-size:16.5px;margin:16px 0 6px}
 #pmOut blockquote{margin:8px 0;padding:8px 12px;border-inline-start:4px solid var(--tc2);background:var(--tcs);border-radius:0 8px 8px 0}
+/* ===== 收合左邊輸入區：讓右邊結果變大，隨時可以叫回 ===== */
+.ltog{min-height:40px;padding:6px 14px;font-size:14.5px;margin-inline-start:auto;margin-inline-end:8px}
+.vtitle .ltog+.reset{margin-inline-start:0}
+.lrail{display:none}
+@media(min-width:961px){
+  .two{transition:grid-template-columns .25s ease}
+  .view.lcol .two{grid-template-columns:52px minmax(0,1fr)!important}
+  .view.lcol .two>:first-child>:not(.lrail){display:none!important}
+  .view.lcol .two>:first-child{padding:0!important;overflow:visible!important}
+  .view.lcol .lrail{display:flex;flex-direction:column;align-items:center;gap:12px;width:52px;min-height:420px;height:100%;box-sizing:border-box;padding:16px 0;border-radius:16px;border:2px solid color-mix(in srgb,var(--tc) 45%,var(--line));background:var(--tcs);color:var(--tcl);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(20,24,51,.08)}
+  .view.lcol .lrail:hover{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,var(--panel))}
+  .view.lcol .lrail:focus-visible{outline:3px solid var(--tc);outline-offset:2px}
+  .lrail .ar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--tc);color:#fff;font-size:15px}
+  .lrail .lt{writing-mode:vertical-rl;letter-spacing:.25em;font-size:16px}
+  .lrail .ls{writing-mode:vertical-rl;font-size:13px;font-weight:500;color:var(--mute);max-height:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.fit .view.lcol .lrail{min-height:0}
+}
+@media(max-width:960px){.ltog{display:none}}
+@media(prefers-reduced-motion:reduce){.two{transition:none}}
 .req.opt{background:var(--bg);color:var(--mute);border-color:var(--line)}
 .card.res.fb{padding:0;overflow:hidden}
 .card.res.fb>.figbar strong{font-size:17px}
@@ -784,7 +803,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ 幸福課堂微調（SEL × PERMA） ============ -->
 <section class="view" id="v-sel">
-  <div class="vtitle"><h1>幸福課堂微調</h1><p>依 SEL 正向心理學 PERMA 五個幸福元素，小幅調整一堂數學課，讓學生學得安心、投入、有成就感；數學內容不動</p><button class="btn reset" type="button" data-reset="sel">清除，重新開始</button></div>
+  <div class="vtitle"><h1>幸福課堂微調</h1><p>依 SEL 正向心理學 PERMA 五個幸福元素，小幅調整一堂數學課，讓學生學得安心、投入、有成就感；數學內容不動</p><button class="btn ltog" type="button" data-ltog aria-expanded="true" title="收合左邊的輸入區，讓右邊的結果更大">◀ 收合輸入區</button><button class="btn reset" type="button" data-reset="sel">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card inp">
@@ -860,7 +879,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ ① 幾何繪圖助手 ============ -->
 <section class="view" id="v-geo">
-  <div class="vtitle"><h1>幾何繪圖助手</h1><p>把題幹變成考卷配圖與 GeoGebra 動態作圖</p><button class="btn reset" type="button" data-reset="geo">清除，重新開始</button></div>
+  <div class="vtitle"><h1>幾何繪圖助手</h1><p>把題幹變成考卷配圖與 GeoGebra 動態作圖</p><button class="btn ltog" type="button" data-ltog aria-expanded="true" title="收合左邊的輸入區，讓右邊的結果更大">◀ 收合輸入區</button><button class="btn reset" type="button" data-reset="geo">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card inp">
@@ -948,7 +967,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ ② 評量命題助手 ============ -->
 <section class="view" id="v-exam">
-  <div class="vtitle"><h1>評量命題助手</h1><p>依 108 課綱出題，產出試題區＋詳解區的 Word 試卷</p><button class="btn reset" type="button" data-reset="exam">清除，重新開始</button></div>
+  <div class="vtitle"><h1>評量命題助手</h1><p>依 108 課綱出題，產出試題區＋詳解區的 Word 試卷</p><button class="btn ltog" type="button" data-ltog aria-expanded="true" title="收合左邊的輸入區，讓右邊的結果更大">◀ 收合輸入區</button><button class="btn reset" type="button" data-reset="exam">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card inp">
@@ -996,7 +1015,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ 診斷教學應用 ============ -->
 <section class="view" id="v-myth">
-  <div class="vtitle"><h1>診斷教學應用</h1><p>找出學生的迷思，設計「引發認知衝突 → 討論解決衝突 → 鞏固應用」教案，再做成上課用的互動網頁</p><button class="btn reset" type="button" data-reset="myth">清除，重新開始</button></div>
+  <div class="vtitle"><h1>診斷教學應用</h1><p>找出學生的迷思，設計「引發認知衝突 → 討論解決衝突 → 鞏固應用」教案，再做成上課用的互動網頁</p><button class="btn ltog" type="button" data-ltog aria-expanded="true" title="收合左邊的輸入區，讓右邊的結果更大">◀ 收合輸入區</button><button class="btn reset" type="button" data-reset="myth">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card inp">
@@ -1094,7 +1113,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
 
 <!-- ============ ④ 積木立體圖 ============ -->
 <section class="view" id="v-cube">
-  <div class="vtitle"><h1>積木立體圖</h1><p>白色單位積木堆疊圖、三視圖與多種觀看角度（不需金鑰）</p><button class="btn reset" type="button" data-reset="cube">清除，重新開始</button></div>
+  <div class="vtitle"><h1>積木立體圖</h1><p>白色單位積木堆疊圖、三視圖與多種觀看角度（不需金鑰）</p><button class="btn ltog" type="button" data-ltog aria-expanded="true" title="收合左邊的輸入區，讓右邊的結果更大">◀ 收合輸入區</button><button class="btn reset" type="button" data-reset="cube">清除，重新開始</button></div>
   <div class="two">
     <div>
       <div class="card inp">
@@ -1901,7 +1920,7 @@ async function geoRun(fix){
     $('#geoTips').innerHTML=geo.res.tips.map(t=>'<li>'+esc(t)+'</li>').join('')||'<li class="hint">（無）</li>';
     ['#geoCopySvg','#geoDlSvg','#geoDlPng','#geoCopyGgb','#geoCopyLines'].forEach(s=>$(s).disabled=false);
     $('#geoFix').hidden=false;if(fix){$('#geoFixT').value='';blankNote($('#geoFixT'))}
-    setStatus($('#geoS'),'okc','完成（'+stop()+' 秒）。請檢查圖形是否符合題意；還想加東西或換數字，可以在「想再加東西或改一改？」輸入需求。')}
+    /* 幾何的「想再加東西或改一改」在左欄，所以不自動收合 */setStatus($('#geoS'),'okc','完成（'+stop()+' 秒）。請檢查圖形是否符合題意；還想加東西或換數字，可以在「想再加東西或改一改？」輸入需求。')}
   catch(err){stop();undo();if(fix)geo.hist.pop();setStatus($('#geoS'),'err',err.message)}
   finally{btns.forEach(b=>b.disabled=false)}}
 $('#geoGo').addEventListener('click',()=>geoRun(false));
@@ -1981,7 +2000,7 @@ $('#exGo').addEventListener('click',async()=>{
     if(!Array.isArray(d.items)||!d.items.length)throw new Error('AI 沒有產生題目，請再按一次。');
     d.grade=s.g;d.topic=s.o||(d.title||'').replace(s.g,'').replace(/數學評量卷|評量卷|試卷/g,'').trim()||'數學評量';exam.data=d;exam.figs=d.items.map(it=>figSvg(it.figure));
     renderExam();['#exDocx','#exCopy'].forEach(x=>$(x).disabled=false);
-    setStatus($('#exS'),'okc','完成（'+stop()+' 秒），共 '+d.items.length+' 題。'+(cut?'內容可能被截斷，題數較多時建議分兩次命題。':'請檢查題目與答案後下載 Word。'))}
+    autoLcol('exam');setStatus($('#exS'),'okc','完成（'+stop()+' 秒），共 '+d.items.length+' 題。'+(cut?'內容可能被截斷，題數較多時建議分兩次命題。':'請檢查題目與答案後下載 Word。'))}
   catch(err){stop();undo();setStatus($('#exS'),'err',err.message)}finally{$('#exGo').disabled=false}});
 const tagOf=it=>'（難易度：'+(it.difficulty||'')+'｜NAEP：'+(it.naep||'')+'）';
 const NUM=['一','二','三','四','五','六','七','八','九','十'];
@@ -2105,7 +2124,7 @@ $('#myGo').addEventListener('click',async()=>{
     if(cf){stop();myth.hist=[];myth.text='';['#myCopy','#myMd','#myDoc'].forEach(x=>$(x).disabled=true);$('#myNext').hidden=true;$('#myWebCard').hidden=true;myTab('out');document.querySelectorAll('#myCard .rtabs button[data-tab=fix],#myCard .rtabs button[data-tab=web]').forEach(b=>b.disabled=true);showConflict($('#myOut'),cf,pick=>{myth.decide=pick;$('#myGo').click()},'#myT');setStatus($('#myS'),'busy','填寫的內容和上傳的資料對不起來，請在右邊選擇要以哪一個為準。');return}
     myth.decide='';
     myth.hist.push({role:'model',parts:[{text}]});myth.text=text;mythShow();$('#myWebCard').hidden=true;myTab('out');
-    setStatus($('#myS'),'okc','完成（'+stop()+' 秒）。請看教案內容，看完可以直接下載；想修改或做成互動網頁，請用右邊的分頁（選用）。')}
+    autoLcol('myth');setStatus($('#myS'),'okc','完成（'+stop()+' 秒）。請看教案內容，看完可以直接下載；想修改或做成互動網頁，請用右邊的分頁（選用）。')}
   catch(err){stop();undo();if(myth.text)$('#myNext').hidden=false;setStatus($('#myS'),'err',err.message)}finally{$('#myGo').disabled=false}});
 $('#myFix').addEventListener('click',async()=>{if(!$('#myFixT').value.trim())return toast('請先在框內寫下想修改的地方');if(blankLeft('myFixT'))return;const f=$('#myFixT').value.trim();if(needKey())return;
   myth.hist.push({role:'user',parts:[{text:'請依下列意見修改教案，並完整輸出修改後的整份教案（保持相同的標題結構；若圖形條件改變，請同步更新教學圖示）：\n'+f}]});
@@ -2580,6 +2599,24 @@ const cube=(()=>{
 function pasteBox(ta,cnt){const u=()=>{const n=ta.value.trim().length;cnt.textContent=n?'已貼上 '+n+' 字'+(n>30000?'（超過 30000 字，只會使用前 30000 字）':''):''};ta.addEventListener('input',u);u();return u}
 const myPu=pasteBox($('#myP'),$('#myPc')),exPu=pasteBox($('#exP'),$('#exPc'));
 
+
+/* ================= 收合左邊輸入區 ================= */
+const LSUM={geo:()=>$('#geoQ').value.trim().slice(0,24)||'題目',exam:()=>[$('#exG').value,$('#exObj').value.trim()].filter(Boolean).join('・')||'年級與評量目標',
+  myth:()=>[$('#myG').value,$('#myT').value.trim()].filter(Boolean).join('・')||'教學單元',sel:()=>[$('#pmG').value,$('#pmU').value.trim()].filter(Boolean).join('・')||'課程設計',
+  cube:()=>$('#cA').value+'×'+$('#cB').value+' 底面'};
+document.querySelectorAll('.view .two').forEach(two=>{const v=two.closest('.view'),id=v.id.slice(2),left=two.firstElementChild;if(!left||!LSUM[id])return;
+  const r=document.createElement('button');r.type='button';r.className='lrail';r.setAttribute('aria-label','展開輸入區');r.title='展開輸入區，可以修改後再產生';
+  r.innerHTML='<span class="ar" aria-hidden="true">▶</span><span class="lt">輸入區</span><span class="ls"></span>';left.prepend(r);
+  r.addEventListener('click',()=>setLcol(v,false,true))});
+function setLcol(v,on,focus){if(!v)return;v.classList.toggle('lcol',on);const b=v.querySelector('[data-ltog]');
+  if(b){b.textContent=on?'▶ 展開輸入區':'◀ 收合輸入區';b.setAttribute('aria-expanded',String(!on));b.title=on?'展開左邊的輸入區，可以修改後再產生':'收合左邊的輸入區，讓右邊的結果更大'}
+  const id=v.id.slice(2),ls=v.querySelector('.lrail .ls');if(on&&ls&&LSUM[id])ls.textContent=LSUM[id]();
+  if(!on&&focus){const f=v.querySelector('.two>:first-child input:not([type=hidden]):not([type=file]),.two>:first-child textarea,.two>:first-child select');if(f)f.focus({preventScroll:true})}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ltog]');if(!b)return;const v=b.closest('.view');setLcol(v,!v.classList.contains('lcol'),true)});
+let lcolTold=false;
+/* 產生成功後自動收合（電腦、平板橫放才會），第一次會提醒怎麼叫回來 */
+function autoLcol(id){if(!matchMedia('(min-width:961px)').matches)return;const v=$('#v-'+id);if(!v||v.classList.contains('lcol'))return;setLcol(v,true);
+  if(!lcolTold){lcolTold=true;setTimeout(()=>toast('輸入區已收合，結果看得更清楚；要修改時，按左邊的「輸入區」就能叫回來'),600)}}
 /* ================= 幸福課堂微調（SEL × PERMA） ================= */
 const pm={hist:[],text:'',img:picker('pm')};
 $('#pmG').add(new Option('（不指定）',''));GRADES.concat(['高中']).forEach(g=>$('#pmG').add(new Option(g,g)));
@@ -2601,7 +2638,7 @@ $('#pmGo').addEventListener('click',async()=>{
   $('#pmGo').disabled=true;const stop=timerStatus($('#pmS'),'正在依 PERMA 分析這堂課');const undo=showLoading($('#pmOut'),'AI 正在看您的課程設計…','通常需要 20～60 秒');$('#pmNext').hidden=true;
   try{const {text,cut}=await gemini({system:$('#p-sel').textContent,contents:pm.hist,temp:0.7,limit:120,note:stop.label});
     pm.hist.push({role:'model',parts:[{text}]});pm.text=text;pmShow();
-    setStatus($('#pmS'),'okc','完成（'+stop()+' 秒）。'+(cut?'建議太長被截斷了，可以把課程設計分段再試。':'看完可以直接下載；想再調整，請在右邊最下方寫下意見。'))}
+    autoLcol('sel');setStatus($('#pmS'),'okc','完成（'+stop()+' 秒）。'+(cut?'建議太長被截斷了，可以把課程設計分段再試。':'看完可以直接下載；想再調整，請在右邊最下方寫下意見。'))}
   catch(err){stop();undo();if(pm.text)$('#pmNext').hidden=false;setStatus($('#pmS'),'err',err.message)}finally{$('#pmGo').disabled=false}});
 $('#pmFix').addEventListener('click',async()=>{if(!$('#pmFixT').value.trim())return toast('請先在框內寫下想調整的地方');if(blankLeft('pmFixT'))return;const f=$('#pmFixT').value.trim();if(needKey())return;
   pm.hist.push({role:'user',parts:[{text:'請依下列意見調整，並完整輸出調整後的整份 PERMA 建議（保持相同的標題結構）：\n'+f}]});
@@ -2649,7 +2686,7 @@ const RESET={
   cube(){cube.reset()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='確定清除？再按一次';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('sure');b.textContent='清除，重新開始'},3500);return}
-  clearTimeout(b._t);b.classList.remove('sure');b.textContent='清除，重新開始';stopAI();RESET[b.dataset.reset]();['geoFixT','myFixT','pmFixT'].forEach(id=>blankNote($('#'+id)));window.scrollTo(0,0);document.querySelectorAll('.view.on .two>*,.view.on .ctrl').forEach(x=>x.scrollTop=0);toast('已清除，可以重新開始')});
+  clearTimeout(b._t);b.classList.remove('sure');b.textContent='清除，重新開始';stopAI();setLcol($('#v-'+b.dataset.reset),false);RESET[b.dataset.reset]();['geoFixT','myFixT','pmFixT'].forEach(id=>blankNote($('#'+id)));window.scrollTo(0,0);document.querySelectorAll('.view.on .two>*,.view.on .ctrl').forEach(x=>x.scrollTop=0);toast('已清除，可以重新開始')});
 
 /* ================= 啟動 ================= */
 document.querySelectorAll('.card.inp').forEach(c=>{const n=c.querySelector(':scope>h2 .n');if(n)c.classList.add('s'+n.textContent.trim())});
