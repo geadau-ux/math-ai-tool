@@ -825,7 +825,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
     <div>
       <div class="card res fb" id="pmCard">
         <div class="figbar"><strong>PERMA 小幅調整建議</strong>
-          <div class="row"><button class="btn warm" type="button" data-cmp="pm" hidden>對照原圖</button><button class="btn dl pri" id="pmDoc" type="button" disabled title="下載 Word 檔（.docx），可以直接在 Word 修改、列印"><span>下載 Word</span><small>可編輯、列印</small></button><button class="btn dl" id="pmCopy" type="button" disabled title="複製建議全文"><span>複製文字</span><small>貼到 Google 文件、LINE</small></button><button class="btn dl" id="pmMd" type="button" disabled title="下載 .md 純文字檔"><span>下載 Markdown</span><small>給 AI、筆記軟體用</small></button></div></div>
+          <div class="row"><button class="btn warm" type="button" data-cmp="pm" hidden>對照原圖</button><button class="btn dl pri" id="pmDoc" type="button" disabled title="下載 Word 檔（.docx），可以直接在 Word 修改、列印"><span>下載 Word</span><small>可編輯、列印</small></button><button class="btn dl" id="pmCopy" type="button" disabled title="複製整理好的文字（沒有 #、** 等符號）；貼到 Google 文件或 Word 會保留標題與表格"><span>複製文字</span><small>貼到 Google 文件、LINE</small></button><button class="btn dl" id="pmMd" type="button" disabled title="下載含 Markdown 符號（#、**、表格線）的原始檔，適合貼給 AI 或放進筆記軟體"><span>下載 Markdown</span><small>給 AI、筆記軟體用</small></button></div></div>
         <div class="rbody">
           <div id="pmOut" class="md">
           <div class="emp emp1">
@@ -1036,7 +1036,7 @@ input[type=range]{width:100%;accent-color:var(--teal);height:32px}
             <button type="button" role="tab" data-tab="fix" aria-selected="false" disabled>修改教案<em>選用</em></button>
             <button type="button" role="tab" data-tab="web" aria-selected="false" disabled>互動網頁<em>選用</em></button>
           </div>
-          <div class="row"><button class="btn warm" type="button" data-cmp="my" hidden>對照原圖</button><button class="btn dl pri" id="myDoc" type="button" disabled title="下載 Word 檔（.docx），可以直接在 Word 修改、列印"><span>下載 Word</span><small>可編輯、列印</small></button><button class="btn dl" id="myCopy" type="button" disabled title="複製教案全文，貼到其他文件或訊息"><span>複製文字</span><small>貼到 Google 文件、LINE</small></button><button class="btn dl" id="myMd" type="button" disabled title="下載 .md 純文字檔，適合貼給 AI 或放進 Notion、HackMD 等筆記軟體"><span>下載 Markdown</span><small>給 AI、筆記軟體用</small></button></div></div>
+          <div class="row"><button class="btn warm" type="button" data-cmp="my" hidden>對照原圖</button><button class="btn dl pri" id="myDoc" type="button" disabled title="下載 Word 檔（.docx），可以直接在 Word 修改、列印"><span>下載 Word</span><small>可編輯、列印</small></button><button class="btn dl" id="myCopy" type="button" disabled title="複製整理好的文字（沒有 #、** 等符號）；貼到 Google 文件或 Word 會保留標題與表格"><span>複製文字</span><small>貼到 Google 文件、LINE</small></button><button class="btn dl" id="myMd" type="button" disabled title="下載含 Markdown 符號（#、**、表格線）的原始檔，適合貼給 AI 或放進筆記軟體"><span>下載 Markdown</span><small>給 AI、筆記軟體用</small></button></div></div>
         <div class="rbody">
           <div class="rpanel" data-panel="out">
             <div id="myOut" class="md">
@@ -1460,6 +1460,24 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+/* Markdown → 乾淨的純文字（貼到 LINE、訊息用）：拿掉 #、**、表格線，圖片程式碼換成提示 */
+function mdPlain(t){let inCode=false,svg=false;const out=[];
+  for(let line of String(t).replace(/\r/g,'').split('\n')){
+    if(/^\s*```/.test(line)){if(!inCode){inCode=true;svg=/svg/i.test(line);if(svg)out.push('［圖］')}else{inCode=false;svg=false}continue}
+    if(inCode){if(!svg)out.push(line);continue}
+    if(/^\s*\|?[\s:|-]+\|?\s*$/.test(line)&&line.includes('-')&&line.includes('|'))continue;
+    if(/^\s*\|.*\|\s*$/.test(line)){out.push(line.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim()).join('｜'));continue}
+    let m;if((m=line.match(/^#{1,6}\s+(.*)/))){if(out.length&&out[out.length-1]!=='')out.push('');out.push('【'+m[1].replace(/\*\*/g,'')+'】');continue}
+    line=line.replace(/^(\s*)[-*]\s+/,(x,sp)=>(sp.length?'　　':'')+'・').replace(/^>\s?/,'　').replace(/\*\*(.+?)\*\*/g,'$1').replace(/`([^`]+)`/g,'$1')
+      .replace(/\$\$([^$]+)\$\$/g,(x,y)=>texPlain(y)).replace(/\$([^$]+)\$/g,(x,y)=>texPlain(y));
+    if(/^\s*(-{3,}|\*{3,})\s*$/.test(line))continue;out.push(line)}
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+/* 複製結果：貼到 Google 文件、Word 會保留標題、粗體與表格；貼到 LINE 是乾淨的文字 */
+async function copyRich(mdText,el,msg){const plain=mdPlain(mdText);
+  try{if(window.ClipboardItem&&el){const c=el.cloneNode(true);c.querySelectorAll('svg,button,.figure-tools,.gl').forEach(x=>{if(x.classList&&x.classList.contains('gl'))x.replaceWith(x.textContent);else if(x.tagName.toLowerCase()==='svg')x.replaceWith('［圖］');else x.remove()});
+      c.querySelectorAll('table').forEach(t=>{t.setAttribute('border','1');t.style.borderCollapse='collapse';t.querySelectorAll('th,td').forEach(x=>x.style.padding='4px 8px')});
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob(['<meta charset="utf-8">'+c.innerHTML],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);toast(msg);return true}}catch(e){}
+  return copy(plain,msg)}
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'已複製');return true}catch(e){
   try{const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(ok){toast(msg||'已複製');return true}}catch(e2){}
   toast('無法自動複製，請手動選取後複製');return false}}
@@ -2109,25 +2127,34 @@ $('#myWeb').addEventListener('click',async()=>{if(!myth.text)return;if(needKey()
 $('#myWebOpen').addEventListener('click',()=>{const w=window.open(URL.createObjectURL(new Blob([myth.html],{type:'text/html'})),'_blank');if(!w)toast('瀏覽器擋住了新視窗，請改用「下載網頁檔」')});
 $('#myWebDl').addEventListener('click',()=>download(new Blob([myth.html],{type:'text/html'}),safeName($('#myT').value||'診斷教學應用')+'_互動教學網頁.html'));
 $('#myWebCopy').addEventListener('click',()=>copy(myth.html,'已複製網頁程式碼'));
-$('#myCopy').addEventListener('click',()=>copy(myth.text,'已複製教案文字'));
+$('#myCopy').addEventListener('click',()=>copyRich(myth.text,$('#myOut'),'已複製教案（可直接貼到 Google 文件、Word 或 LINE）'));
 $('#myMd').addEventListener('click',()=>download(new Blob([myth.text],{type:'text/markdown;charset=utf-8'}),safeName($('#myT').value||'診斷教學應用')+'_教案.md'));
 function texPlain(x){return x.replace(/\^\s*\{?\s*\\circ\s*\}?/g,'°').replace(/\\left|\\right/g,'').replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'$1/$2').replace(/\\sqrt\{([^{}]+)\}/g,'√($1)').replace(/\\text\{([^{}]*)\}/g,'$1')
   .replace(/\\times/g,'×').replace(/\\div/g,'÷').replace(/\\cdot/g,'·').replace(/\\leq?/g,'≤').replace(/\\geq?/g,'≥').replace(/\\neq/g,'≠').replace(/\\pi/g,'π')
   .replace(/\\angle/g,'∠').replace(/\\triangle/g,'△').replace(/\\circ/g,'°').replace(/\^\{?2\}?/g,'²').replace(/\^\{?3\}?/g,'³').replace(/\\left|\\right/g,'').replace(/[{}]/g,'').replace(/\\/g,'').replace(/([∠×÷·≤≥≠△])\s+/g,'$1').replace(/\s+([×÷])/g,'$1')}
-async function mdDocx(text){picId=0;const media=[],rels=[];let b='',code=null,lang='',n=0;
+/* Markdown 表格轉成 Word 表格：表頭粗體加底色、整列不跨頁，寬度平均分配在版心內 */
+function mdTableX(rows,clean){const W=9600,cols=Math.max(...rows.map(r=>r.length)),w=Math.floor(W/cols);
+  const bd='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(x=>'<w:'+x+' w:val="single" w:sz="6" w:space="0" w:color="999999"/>').join('')+'</w:tblBorders>';
+  const cell=(t,h)=>'<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(h?'<w:shd w:val="clear" w:color="auto" w:fill="EEF0F8"/>':'')+'</w:tcPr><w:p><w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr><w:r><w:rPr>'+(h?'<w:b/>':'')+'<w:sz w:val="21"/></w:rPr><w:t xml:space="preserve">'+xe(clean(t))+'</w:t></w:r></w:p></w:tc>';
+  return '<w:tbl><w:tblPr><w:tblW w:w="'+W+'" w:type="dxa"/>'+bd+'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+Array.from({length:cols},()=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'+
+    rows.map((r,i)=>'<w:tr><w:trPr><w:cantSplit/>'+(i===0?'<w:tblHeader/>':'')+'</w:trPr>'+Array.from({length:cols},(_,c)=>cell(r[c]||'',i===0)).join('')+'</w:tr>').join('')+'</w:tbl>'+wp('',{after:80})}
+async function mdDocx(text){picId=0;const media=[],rels=[];let b='',code=null,lang='',n=0,tbl=null;
   const clean=t=>String(t).replace(/\*\*(.+?)\*\*/g,'$1').replace(/`([^`]+)`/g,'$1').replace(/\$\$([^$]+)\$\$/g,(m,x)=>texPlain(x)).replace(/\$([^$]+)\$/g,(m,x)=>texPlain(x));
   const addSvg=async t=>{const sv=cleanSvg(t);if(!sv)return;const c=await toCanvas(sv,3);const bytes=new Uint8Array(await (await canvasBlob(c)).arrayBuffer());n++;
     media.push({name:'word/media/my'+n+'.png',data:bytes});rels.push('<Relationship Id="rIdMy'+n+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/my'+n+'.png"/>');b+=wimg('rIdMy'+n,c.width,c.height)};
+  const flushT=()=>{if(tbl){b+=mdTableX(tbl,clean);tbl=null}};
   for(const line of String(text).replace(/\r/g,'').split('\n')){
+    if(tbl&&!/^\s*\|.*\|\s*$/.test(line))flushT();
     if(/^\s*```/.test(line)){if(code){const t=code.join('\n');if(lang==='svg'||/^\s*<svg/i.test(t))await addSvg(t);else b+=wp(t);code=null}else{code=[];lang=line.trim().slice(3).trim().toLowerCase()}continue}
     if(code){code.push(line);continue}
     let m;
     if((m=line.match(/^(#{1,4})\s+(.*)/))){const k=m[1].length;b+=wp(clean(m[2]),{b:1,keep:1,sz:k===1?18:k===2?16:14,color:k<=2?'2B379F':null,after:100});continue}
     if(/^\s*(-{3,}|\*{3,})\s*$/.test(line)||/^\s*\|?\s*:?-{2,}/.test(line)||!line.trim())continue;
-    if(/^\s*\|.*\|\s*$/.test(line)){b+=wp(line.trim().replace(/^\||\|$/g,'').split('|').map(x=>clean(x.trim())).join('　｜　'));continue}
+    if(/^\s*\|.*\|\s*$/.test(line)){if(/^\s*\|?[\s:|-]+\|?\s*$/.test(line)&&line.includes('-'))continue;(tbl=tbl||[]).push(line.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim()));continue}
     if((m=line.match(/^(\s*)[-*]\s+(.*)/))){b+=wp((m[1].length?'　　◦ ':'• ')+clean(m[2]),{after:40});continue}
     if((m=line.match(/^>\s?(.*)/))){b+=wp('　'+clean(m[1]),{color:'555555'});continue}
     b+=wp(clean(line))}
+  flushT();
   return docxPackage(b,rels,media)}
 $('#myDoc').addEventListener('click',async()=>{try{download(await mdDocx(myth.text),safeName($('#myT').value||'診斷教學應用')+'_教案.docx');toast('Word 教案已下載')}catch(e){toast('Word 產生失敗：'+e.message)}});
 
@@ -2586,7 +2613,7 @@ $('#pmFix').addEventListener('click',async()=>{if(!$('#pmFixT').value.trim())ret
   catch(err){stop();pm.hist.pop();setStatus($('#pmS2'),'err',err.message)}finally{$('#pmFix').disabled=false}});
 $('#pmCard').addEventListener('click',e=>{const x=e.target.closest('[data-proxy]');if(x)$('#'+x.dataset.proxy).click()});
 const pmName=()=>safeName($('#pmU').value||'幸福課堂微調');
-$('#pmCopy').addEventListener('click',()=>copy(pm.text,'已複製 PERMA 建議'));
+$('#pmCopy').addEventListener('click',()=>copyRich(pm.text,$('#pmOut'),'已複製 PERMA 建議（可直接貼到 Google 文件、Word 或 LINE）'));
 $('#pmMd').addEventListener('click',()=>download(new Blob([pm.text],{type:'text/markdown;charset=utf-8'}),pmName()+'_PERMA調整建議.md'));
 $('#pmDoc').addEventListener('click',async()=>{try{download(await mdDocx(pm.text),pmName()+'_PERMA調整建議.docx');toast('Word 檔已下載')}catch(e){toast('Word 產生失敗：'+e.message)}});
 $('#pmCopySys').addEventListener('click',()=>copy($('#p-sel').textContent.trim(),'已複製系統指令'));
