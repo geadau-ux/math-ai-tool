@@ -1,5 +1,5 @@
 /*!
- * 幾何繪圖小幫手（浮動按鈕版）  版本 2026-12-31 18:01
+ * 幾何繪圖小幫手（浮動按鈕版）  版本 2026-12-31 18:14
  * 取自「數學教學 AI 工具箱」的幾何繪圖助手：輸入題幹 → 幾何圖形預覽（SVG／PNG）＋ GeoGebra 動態作圖指令
  * 使用方式：在網頁的 </body> 前加上一行
  *   <script src="geo-widget.js" defer></script>
@@ -88,16 +88,20 @@ function thinkCfg(m){if(/gemini-[3-9]/.test(m))return {thinkingLevel:'low'};if(/
 
 function start(){
 var LS={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-function findKey(){var re=/(AIza[0-9A-Za-z_\-]{35}|AQ\.[0-9A-Za-z_\-\.]{20,})/,names=[(SCRIPT&&SCRIPT.dataset.keyName)||'','gemini-key','geminiKey','gemini_api_key','geminiApiKey','apiKey','api-key','api_key','GEMINI_API_KEY'];
-  function pick(v){if(!v)return '';v=String(v);var m=v.match(re);if(m)return m[1];
-    var t=v.replace(/^"|"$/g,'');if(/^[A-Za-z0-9+\/=_\-]{40,}$/.test(t)){try{var d=atob(t.replace(/-/g,'+').replace(/_/g,'/'));m=d.match(re);if(m)return m[1];m=d.split('').reverse().join('').match(re);if(m)return m[1]}catch(e){}}
-    return ''}
-  function scan(st){if(!st)return '';try{var i,k,r;for(i=0;i<names.length;i++){if(names[i]&&(r=pick(st.getItem(names[i]))))return r}
-    var hits=[];for(i=0;i<st.length;i++){k=st.key(i);if(/^geoWidget\./.test(k))continue;r=pick(st.getItem(k));if(r)hits.push([/gemini|google|gkey|apikey|api_key|api-key|key/i.test(k)?0:1,r])}
-    hits.sort(function(x,y){return x[0]-y[0]});return hits.length?hits[0][1]:''}catch(e){}return ''}
+/* 找出這個網頁已存的 Gemini 金鑰（可能有好幾把：同一個網域的其他網頁也會存）。分數越小越優先 */
+function findKeys(){var re=/(AIza[0-9A-Za-z_\-]{35}|AQ\.[0-9A-Za-z_\-\.]{20,})/,want=(SCRIPT&&SCRIPT.dataset.keyName)||'',pick=LS.get('geoWidget.pick')||'',out=[];
+  function dec(v){if(!v)return '';v=String(v);var m=v.match(re);if(m)return m[1];var t=v.replace(/^"|"$/g,'');
+    if(/^[A-Za-z0-9+\/=_\-]{40,}$/.test(t)){try{var d=atob(t.replace(/-/g,'+').replace(/_/g,'/'));m=d.match(re)||d.split('').reverse().join('').match(re);if(m)return m[1]}catch(e){}}return ''}
+  function add(k,name,score){for(var i=0;i<out.length;i++)if(out[i].key===k){out[i].score=Math.min(out[i].score,score);return}out.push({key:k,name:name,score:score})}
+  function scan(st,bonus){if(!st)return;try{for(var i=0;i<st.length;i++){var n=st.key(i);if(/^geoWidget\./.test(n))continue;var k=dec(st.getItem(n));if(!k)continue;
+      var sc=n===want?0:n==='gemini-key'?30:/gemini|google/i.test(n)?10:/key|api|token|cfg|config|setting|state/i.test(n)?15:20;
+      if(/old|bak|backup|prev|history|claude|anthropic|openai/i.test(n))sc+=25;add(k,n,sc+bonus)}}catch(e){}}
   var ss=null,ls=null;try{ss=window.sessionStorage}catch(e){}try{ls=window.localStorage}catch(e){}
-  var ck='';try{ck=pick(decodeURIComponent(document.cookie||''))}catch(e){}
-  return scan(ss)||scan(ls)||ck}
+  scan(ss,-5);scan(ls,0);try{var ck=dec(decodeURIComponent(document.cookie||''));if(ck)add(ck,'cookie',25)}catch(e){}
+  out.forEach(function(o){if(pick&&o.key.slice(-6)===pick)o.score=-100});
+  return out.sort(function(x,y){return x.score-y.score})}
+function findKey(){var a=findKeys();ai_c=a;return a.length?a[0].key:''}
+var ai_c=[];
 var own=LS.get('geoWidget.key')||'',borrowed=own||LS.get('geoWidget.noBorrow')?'':findKey();
 var ai={key:own||borrowed,borrowed:!own&&!!borrowed,models:[],last:LS.get('geoWidget.last')||''};
 var res=null,busy=false,ctl=null,stopped=false;
@@ -146,7 +150,7 @@ root.innerHTML='<style>'+
 '<button class="fab" type="button" aria-haspopup="dialog" title="開啟幾何繪圖小幫手"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4z"/><path d="M12 4v16" stroke-dasharray="3 3"/></svg><span></span><i class="dot" aria-hidden="true"></i></button>'+
 '<div class="mask" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="gwT">'+
 '<div class="hd"><h2 id="gwT">幾何繪圖小幫手<small>輸入題幹 → 幾何圖形＋GeoGebra 指令</small></h2><button class="hb" type="button" data-a="key">🔑 金鑰</button><button class="hb" type="button" data-a="dock" title="切換：放在右側／置中放大">⇥ 放到側邊</button><button class="hb" type="button" data-a="min" title="縮成右下角按鈕，內容會保留">— 縮小</button><button class="hb" type="button" data-a="close" aria-label="關閉" title="關閉視窗（內容會保留，重新整理網頁才會清空）">✕ 關閉</button></div>'+
-'<div class="bd"><div class="kbar" id="gwBar" hidden role="status"><span id="gwBarT"></span><button class="kb" type="button" data-a="key2">改用其他金鑰</button></div>'+
+'<div class="bd"><div class="kbar" id="gwBar" hidden role="status"><span id="gwBarT"></span><button class="kb" type="button" data-a="swap" hidden></button><button class="kb" type="button" data-a="key2">改用其他金鑰</button></div>'+
 '<div class="card key" id="gwKey" hidden><h3>設定 Google Gemini API 金鑰</h3>'+
 '<p>這個小幫手用<b>您自己的金鑰</b>請 AI 畫圖。還沒有金鑰？到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 登入後按「Create API key」，複製金鑰（AIza 或 AQ. 開頭）貼到下面。</p>'+
 '<div class="kr"><input type="password" id="gwK" placeholder="貼上 AIza… 或 AQ. 開頭的金鑰" autocomplete="off" spellcheck="false"><button class="btn" type="button" data-a="show">顯示</button><button class="btn pri" type="button" data-a="save">儲存並驗證</button><button class="btn del" type="button" data-a="del" hidden>移除金鑰</button></div>'+
@@ -164,7 +168,7 @@ root.innerHTML='<style>'+
 '<div class="row"><button class="btn" type="button" data-a="g1" disabled>複製 GGB 指令（一次貼上）</button><button class="btn" type="button" data-a="gl" disabled>複製逐行版</button><button class="btn pri" type="button" data-a="open" title="複製一次貼上版指令，並開啟 GeoGebra">複製並開啟 GeoGebra ↗</button></div>'+
 '<p class="use"><b>最快的用法：</b>按「複製並開啟 GeoGebra」→ 在新開的 GeoGebra 左側「輸入」列點一下 → 貼上（Ctrl＋V，Mac 是 ⌘＋V）→ 按 Enter。</p><ul class="tips" id="gwTips"></ul></div>'+
 '</div></div>'+
-'<p class="foot">數學老師的 AI 助教・優履工作室研發　｜　版本 2026-12-31 18:01</p>'+
+'<p class="foot">數學老師的 AI 助教・優履工作室研發　｜　版本 2026-12-31 18:14</p>'+
 '</section></div><div class="toast" hidden role="status"></div>';
 var $=function(s){return root.querySelector(s)};
 $('.fab span').textContent=CFG.label;
@@ -185,7 +189,8 @@ function fabState(){var f=$('.fab');f.classList.toggle('busy',busy);f.classList.
 var unseen=false;
 function bar(){var b=$('#gwBar');if(!ai.key){b.hidden=true;return}b.hidden=false;b.className='kbar'+(ai.borrowed?'':' own');
   $('#gwBarT').textContent=ai.borrowed?'🔑 正在共用這個網頁已設定的 Gemini 金鑰（••••'+ai.key.slice(-4)+'），畫圖次數會算在這把金鑰的額度裡。金鑰只直接傳給 Google。':'🔑 使用小幫手自己設定的金鑰（••••'+ai.key.slice(-4)+'）。';
-  $('[data-a=key2]').textContent=ai.borrowed?'改用其他金鑰':'更換金鑰'}
+  $('[data-a=key2]').textContent=ai.borrowed?'改用其他金鑰':'更換金鑰';
+  var sw=$('[data-a=swap]'),n=ai.borrowed?ai_c.length:0;sw.hidden=n<2;if(n>1)sw.textContent='換另一把（這個網頁共存了 '+n+' 把）'}
 function showKey(on){bar();$('#gwKey').hidden=!on;$('#gwK').type='password';$('[data-a=show]').textContent='顯示';$('[data-a=del]').hidden=!ai.key;if(ai.key&&on)$('#gwK').value='';$('#gwK').placeholder=ai.key?'目前金鑰 ••••'+ai.key.slice(-4)+'（要更換才需要重新貼上）':'貼上 AIza… 或 AQ. 開頭的金鑰';$('#gwRem').checked=!!LS.get('geoWidget.key');var bo=$('#gwBor');bo.hidden=!ai.borrowed;bo.textContent=ai.borrowed?'目前共用這個網頁原本設定的金鑰（••••'+ai.key.slice(-4)+'）。想用自己的金鑰，貼在上面按「儲存並驗證」即可，原網頁的金鑰不會被改動。':''}
 $('.fab').addEventListener('click',open);
 $('.mask').addEventListener('click',function(e){if(e.target===$('.mask'))minimize()});
@@ -207,6 +212,8 @@ function nextReset(){var now=new Date(),pt=new Date(now.toLocaleString('en-US',{
 function qMark(id,t){var q=qGet();q[id]={t:t,until:t==='day'?nextReset():t==='nofree'?Date.now()+3*864e5:0};LS.set(QK(),JSON.stringify(q))}
 function qBlocked(id){var x=qGet()[id];return !!(x&&x.t!=='ok'&&Date.now()<x.until)}
 $('[data-a=key]').addEventListener('click',function(){showKey($('#gwKey').hidden)});$('[data-a=key2]').addEventListener('click',function(){showKey(true);$('#gwK').focus()});
+$('[data-a=swap]').addEventListener('click',function(){if(ai_c.length<2)return;var i=0;for(var j=0;j<ai_c.length;j++)if(ai_c[j].key===ai.key)i=j;var nx=ai_c[(i+1)%ai_c.length];
+  ai.key=nx.key;ai.models=[];LS.set('geoWidget.pick',nx.key.slice(-6));bar();showKey(!$('#gwKey').hidden);toast('已改用 ••••'+nx.key.slice(-4)+'，下次也會用這一把')});
 $('[data-a=show]').addEventListener('click',function(){var i=$('#gwK');if(i.type==='password'){i.type='text';this.textContent='隱藏';clearTimeout(hideT);hideT=setTimeout(function(){i.type='password';$('[data-a=show]').textContent='顯示'},20000)}else{i.type='password';this.textContent='顯示'}});
 $('[data-a=save]').addEventListener('click',async function(){var k=$('#gwK').value.trim()||ai.key,b=this;if(!k)return st($('#gwKs'),'err','請先貼上金鑰。');
   b.disabled=true;st($('#gwKs'),'busy','驗證中…');
