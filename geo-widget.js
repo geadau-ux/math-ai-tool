@@ -1,5 +1,5 @@
 /*!
- * 幾何繪圖小幫手（浮動按鈕版）  版本 2026-12-31 17:44
+ * 幾何繪圖小幫手（浮動按鈕版）  版本 2026-12-31 18:01
  * 取自「數學教學 AI 工具箱」的幾何繪圖助手：輸入題幹 → 幾何圖形預覽（SVG／PNG）＋ GeoGebra 動態作圖指令
  * 使用方式：在網頁的 </body> 前加上一行
  *   <script src="geo-widget.js" defer></script>
@@ -127,6 +127,10 @@ root.innerHTML='<style>'+
 '.btn.pri{background:'+C+';border-color:'+C+';color:#fff}.btn.pri:hover:not(:disabled){filter:brightness(1.08);color:#fff}'+
 '.gorow{display:flex;gap:8px;margin-top:10px}.go{padding:12px;font-size:16px}.gorow .pri{flex:1}.clr{flex:0 0 auto}'+
 '.st{margin:8px 0 0;font-size:14px;min-height:1.4em}.st.err{color:#B42318;font-weight:600}.st.ok{color:#1E7A45;font-weight:600}.st.busy{color:#5B6178}'+
+'.mask.dock{background:transparent;pointer-events:none;padding:0;justify-content:flex-end;align-items:stretch}'+
+'.mask.dock .panel{pointer-events:auto;width:min(560px,100%);max-height:none;height:100vh;border-radius:0;box-shadow:-8px 0 32px rgba(0,0,0,.25)}'+
+'.mask.dock .hd{border-radius:0;flex-wrap:wrap}.mask.dock .hd small{display:none}.mask.dock .res{grid-template-columns:1fr}'+
+'.fab .dot{display:none;width:10px;height:10px;border-radius:50%;background:#FFD25A;box-shadow:0 0 0 2px #fff}.fab.busy .dot,.fab.done .dot{display:inline-block}.fab.busy .dot{animation:gwp 1s infinite}.fab.done .dot{background:#5BE38A}@keyframes gwp{50%{opacity:.3}}'+
 '.res{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}@media(max-width:820px){.res{grid-template-columns:1fr}}'+
 '.prev{display:grid;place-items:center;min-height:220px;border:1px dashed #CDD1DF;border-radius:10px;background:#fff;margin:6px 0 10px;padding:8px}.prev img{max-width:100%;height:auto}'+
 '.ph{color:#7A8098;font-size:14px;text-align:center}'+
@@ -137,11 +141,11 @@ root.innerHTML='<style>'+
 '.del{color:#B42318;border-color:#F1B5AE}.del.arm{background:#B42318;color:#fff;border-color:#B42318}'+
 '.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147483002;background:#1E2235;color:#fff;padding:9px 16px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.toast[hidden]{display:none}'+
 '.foot{font-size:12px;color:#7A8098;text-align:center;padding:0 18px 14px}'+
-'@media(max-width:560px){.gorow{flex-direction:column}.fab span{display:none}.fab{padding:14px}.hd small{display:none}}'+
+'@media(max-width:560px){.hb{padding:4px 8px;font-size:13px}.hd{flex-wrap:wrap}.hd h2{flex:1 0 100%}[data-a=dock]{display:none}.gorow{flex-direction:column}.fab span{display:none}.fab{padding:14px}.hd small{display:none}}'+
 '</style>'+
-'<button class="fab" type="button" aria-haspopup="dialog" title="開啟幾何繪圖小幫手"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4z"/><path d="M12 4v16" stroke-dasharray="3 3"/></svg><span></span></button>'+
+'<button class="fab" type="button" aria-haspopup="dialog" title="開啟幾何繪圖小幫手"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4z"/><path d="M12 4v16" stroke-dasharray="3 3"/></svg><span></span><i class="dot" aria-hidden="true"></i></button>'+
 '<div class="mask" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="gwT">'+
-'<div class="hd"><h2 id="gwT">幾何繪圖小幫手<small>輸入題幹 → 幾何圖形＋GeoGebra 指令</small></h2><button class="hb" type="button" data-a="key">🔑 金鑰</button><button class="hb" type="button" data-a="close" aria-label="關閉">✕ 關閉</button></div>'+
+'<div class="hd"><h2 id="gwT">幾何繪圖小幫手<small>輸入題幹 → 幾何圖形＋GeoGebra 指令</small></h2><button class="hb" type="button" data-a="key">🔑 金鑰</button><button class="hb" type="button" data-a="dock" title="切換：放在右側／置中放大">⇥ 放到側邊</button><button class="hb" type="button" data-a="min" title="縮成右下角按鈕，內容會保留">— 縮小</button><button class="hb" type="button" data-a="close" aria-label="關閉" title="關閉視窗（內容會保留，重新整理網頁才會清空）">✕ 關閉</button></div>'+
 '<div class="bd"><div class="kbar" id="gwBar" hidden role="status"><span id="gwBarT"></span><button class="kb" type="button" data-a="key2">改用其他金鑰</button></div>'+
 '<div class="card key" id="gwKey" hidden><h3>設定 Google Gemini API 金鑰</h3>'+
 '<p>這個小幫手用<b>您自己的金鑰</b>請 AI 畫圖。還沒有金鑰？到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 登入後按「Create API key」，複製金鑰（AIza 或 AQ. 開頭）貼到下面。</p>'+
@@ -160,7 +164,7 @@ root.innerHTML='<style>'+
 '<div class="row"><button class="btn" type="button" data-a="g1" disabled>複製 GGB 指令（一次貼上）</button><button class="btn" type="button" data-a="gl" disabled>複製逐行版</button><button class="btn pri" type="button" data-a="open" title="複製一次貼上版指令，並開啟 GeoGebra">複製並開啟 GeoGebra ↗</button></div>'+
 '<p class="use"><b>最快的用法：</b>按「複製並開啟 GeoGebra」→ 在新開的 GeoGebra 左側「輸入」列點一下 → 貼上（Ctrl＋V，Mac 是 ⌘＋V）→ 按 Enter。</p><ul class="tips" id="gwTips"></ul></div>'+
 '</div></div>'+
-'<p class="foot">數學老師的 AI 助教・優履工作室研發　｜　版本 2026-12-31 17:44</p>'+
+'<p class="foot">數學老師的 AI 助教・優履工作室研發　｜　版本 2026-12-31 18:01</p>'+
 '</section></div><div class="toast" hidden role="status"></div>';
 var $=function(s){return root.querySelector(s)};
 $('.fab span').textContent=CFG.label;
@@ -172,15 +176,23 @@ function download(blob,name){var a=document.createElement('a');a.href=URL.create
 function copy(t,msg){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast(msg)},function(){var a=document.createElement('textarea');a.value=t;root.appendChild(a);a.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('無法複製，請手動選取')}a.remove()})}
 
 var lastFocus=null;
-function open(){lastFocus=document.activeElement;if(!ai.key&&!LS.get('geoWidget.noBorrow')){var fk=findKey();if(fk){ai.key=fk;ai.borrowed=true;ai.models=[]}}$('.mask').hidden=false;$('.fab').hidden=true;bar();if(!ai.key)showKey(true);setTimeout(function(){(ai.key?$('#gwQ'):$('#gwK')).focus()},30)}
-function close(){$('.mask').hidden=true;$('.fab').hidden=false;if(lastFocus&&lastFocus.focus)lastFocus.focus();else $('.fab').focus()}
+function open(){lastFocus=document.activeElement;if(!ai.key&&!LS.get('geoWidget.noBorrow')){var fk=findKey();if(fk){ai.key=fk;ai.borrowed=true;ai.models=[]}}$('.mask').hidden=false;$('.fab').hidden=true;unseen=false;$('.toast').hidden=true;applyDock();bar();if(!ai.key)showKey(true);setTimeout(function(){(ai.key?$('#gwQ'):$('#gwK')).focus()},30)}
+function close(){$('.mask').hidden=true;$('.fab').hidden=false;fabState();if(lastFocus&&lastFocus.focus)lastFocus.focus();else $('.fab').focus()}
+function minimize(){close();toast(busy?'已縮小，AI 會繼續畫圖，完成後按鈕會亮綠點':'已縮小，點右下角按鈕就能回來，內容都還在')}
+var docked=LS.get('geoWidget.dock')==='1';
+function applyDock(){$('.mask').classList.toggle('dock',docked);$('.panel').setAttribute('aria-modal',docked?'false':'true');$('[data-a=dock]').textContent=docked?'⤢ 置中放大':'⇥ 放到側邊'}
+function fabState(){var f=$('.fab');f.classList.toggle('busy',busy);f.classList.toggle('done',!busy&&!!res&&unseen);$('.fab span').textContent=CFG.label+(busy?'・畫圖中':(!!res&&unseen?'・完成':''));}
+var unseen=false;
 function bar(){var b=$('#gwBar');if(!ai.key){b.hidden=true;return}b.hidden=false;b.className='kbar'+(ai.borrowed?'':' own');
   $('#gwBarT').textContent=ai.borrowed?'🔑 正在共用這個網頁已設定的 Gemini 金鑰（••••'+ai.key.slice(-4)+'），畫圖次數會算在這把金鑰的額度裡。金鑰只直接傳給 Google。':'🔑 使用小幫手自己設定的金鑰（••••'+ai.key.slice(-4)+'）。';
   $('[data-a=key2]').textContent=ai.borrowed?'改用其他金鑰':'更換金鑰'}
 function showKey(on){bar();$('#gwKey').hidden=!on;$('#gwK').type='password';$('[data-a=show]').textContent='顯示';$('[data-a=del]').hidden=!ai.key;if(ai.key&&on)$('#gwK').value='';$('#gwK').placeholder=ai.key?'目前金鑰 ••••'+ai.key.slice(-4)+'（要更換才需要重新貼上）':'貼上 AIza… 或 AQ. 開頭的金鑰';$('#gwRem').checked=!!LS.get('geoWidget.key');var bo=$('#gwBor');bo.hidden=!ai.borrowed;bo.textContent=ai.borrowed?'目前共用這個網頁原本設定的金鑰（••••'+ai.key.slice(-4)+'）。想用自己的金鑰，貼在上面按「儲存並驗證」即可，原網頁的金鑰不會被改動。':''}
 $('.fab').addEventListener('click',open);
-$('.mask').addEventListener('click',function(e){if(e.target===$('.mask'))close()});
-root.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('.mask').hidden){e.stopPropagation();close()}});
+$('.mask').addEventListener('click',function(e){if(e.target===$('.mask'))minimize()});
+root.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('.mask').hidden){e.stopPropagation();minimize()}});
+$('[data-a=min]').addEventListener('click',minimize);
+$('[data-a=dock]').addEventListener('click',function(){docked=!docked;LS.set('geoWidget.dock',docked?'1':null);applyDock()});
+applyDock();
 
 /* ---------- 金鑰與型號 ---------- */
 var hideT=null;
@@ -240,7 +252,7 @@ $('[data-a=go]').addEventListener('click',async function(){
   if(busy){stopped=true;if(ctl)ctl.abort();return}
   var q=$('#gwQ').value.trim();if(!q){st($('#gwS'),'err','請先輸入題幹或幾何描述。');$('#gwQ').focus();return}
   if(!ai.key){showKey(true);st($('#gwKs'),'err','請先設定金鑰。');$('#gwK').focus();return}
-  var b=this,t0=Date.now(),lab='準備中';busy=true;stopped=false;b.textContent='停止';$('[data-a=clr]').disabled=true;
+  var b=this,t0=Date.now(),lab='準備中';busy=true;stopped=false;b.textContent='停止';fabState();$('[data-a=clr]').disabled=true;
   var tick=setInterval(function(){st($('#gwS'),'busy',lab+'（已等 '+Math.round((Date.now()-t0)/1000)+' 秒，通常 10～40 秒）')},500);
   $('#gwPrev').innerHTML='<p class="ph">AI 正在計算座標並畫圖…</p>';
   try{var hist=[{role:'user',parts:[{text:'【老師輸入的題目】\n'+q}]}],text='',o,sv=null;
@@ -252,9 +264,9 @@ $('[data-a=go]').addEventListener('click',async function(){
     $('#gwPrev').innerHTML='<img alt="幾何圖形預覽" src="'+svgUrl(sv)+'">';
     $('#gwG').textContent=res.ggb||'（AI 沒有產生指令，請再試一次）';
     $('#gwTips').innerHTML=res.tips.map(function(x){return '<li>'+esc(x)+'</li>'}).join('');
-    setBtns(true);st($('#gwS'),'ok','完成（'+Math.round((Date.now()-t0)/1000)+' 秒）。請檢查圖形是否符合題意。')}
+    if($('.mask').hidden){unseen=true;toast('幾何圖形畫好了！點右下角按鈕查看')}setBtns(true);st($('#gwS'),'ok','完成（'+Math.round((Date.now()-t0)/1000)+' 秒）。請檢查圖形是否符合題意。')}
   catch(e){$('#gwPrev').innerHTML=res?'<img alt="幾何圖形預覽" src="'+svgUrl(res.svg)+'">':'<p class="ph">按「產生」後，圖會出現在這裡</p>';st($('#gwS'),'err',e.message)}
-  finally{clearInterval(tick);busy=false;$('[data-a=clr]').disabled=false;b.textContent='產生圖形與 GeoGebra 指令'}});
+  finally{clearInterval(tick);busy=false;fabState();$('[data-a=clr]').disabled=false;b.textContent='產生圖形與 GeoGebra 指令'}});
 
 /* ---------- 下載與複製 ---------- */
 $('[data-a=png]').addEventListener('click',async function(){try{download(await canvasBlob(await toCanvas(res.svg,4)),'幾何圖形.png')}catch(e){toast(e.message||'無法轉成 PNG')}});
