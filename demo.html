@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幾何繪圖小幫手｜安裝示範頁</title>
+<style>
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#F6F4EE;color:#1E2235;line-height:1.75}
+main{max-width:760px;margin:0 auto;padding:40px 20px 120px}
+h1{color:#2F7A78;font-size:28px;margin:0 0 6px}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid #DDE0EA;border-radius:8px}
+code{padding:1px 6px}pre{padding:12px 14px;overflow:auto;font-size:14px}
+.box{background:#fff;border:1px solid #E1E3EC;border-radius:14px;padding:16px 20px;margin:18px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>幾何繪圖小幫手｜安裝示範頁</h1>
+<p>這一頁示範把「幾何繪圖小幫手」裝到任何網頁上。請看<b>右下角的浮動按鈕</b>，點一下就能開啟。</p>
+<div class="box">
+<h2>安裝只要一行</h2>
+<p>把下面這一行貼在網頁的 <code>&lt;/body&gt;</code> 前面：</p>
+<pre>&lt;script src="https://geadau-ux.github.io/math-ai-tool/geo-widget.js" defer&gt;&lt;/script&gt;</pre>
+<p>想把按鈕放左邊、換文字或顏色，可以加上設定：</p>
+<pre>&lt;script src="https://geadau-ux.github.io/math-ai-tool/geo-widget.js"
+        data-position="left" data-label="畫幾何圖" data-color="#7C4DCC" defer&gt;&lt;/script&gt;</pre>
+</div>
+<div class="box">
+<h2>使用方式</h2>
+<ol>
+<li>點右下角「幾何繪圖」。</li>
+<li>第一次使用：貼上自己的 Gemini API 金鑰，按「儲存並驗證」。</li>
+<li>輸入題幹（或點範例），按「產生圖形與 GeoGebra 指令」。</li>
+<li>左邊「一、幾何圖形預覽」可下載 PNG、SVG；右邊「二、GeoGebra 動態作圖指令」可複製後貼到 GeoGebra。</li>
+</ol>
+</div>
+</main>
+<script src="geo-widget.js" defer></script>
+</body>
+</html>
