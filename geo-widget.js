@@ -1,5 +1,5 @@
 /*!
- * 幾何繪圖小幫手（浮動按鈕版）  版本 2026-12-31 17:30
+ * 幾何繪圖小幫手（浮動按鈕版）  版本 2026-12-31 17:44
  * 取自「數學教學 AI 工具箱」的幾何繪圖助手：輸入題幹 → 幾何圖形預覽（SVG／PNG）＋ GeoGebra 動態作圖指令
  * 使用方式：在網頁的 </body> 前加上一行
  *   <script src="geo-widget.js" defer></script>
@@ -88,11 +88,16 @@ function thinkCfg(m){if(/gemini-[3-9]/.test(m))return {thinkingLevel:'low'};if(/
 
 function start(){
 var LS={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-function findKey(){var re=/AIza[0-9A-Za-z_\-]{35}/,names=[(SCRIPT&&SCRIPT.dataset.keyName)||'','gemini-key','geminiKey','gemini_api_key','apiKey','api-key'];
-  function scan(st){if(!st)return '';try{for(var i=0;i<names.length;i++){if(!names[i])continue;var v=st.getItem(names[i]),m=v&&String(v).match(re);if(m)return m[0]}
-    for(var j=0;j<st.length;j++){var k=st.key(j);if(/^geoWidget\./.test(k))continue;var w=st.getItem(k);if(w&&w.length<4000){var n=w.match(re);if(n)return n[0]}}}catch(e){}return ''}
+function findKey(){var re=/(AIza[0-9A-Za-z_\-]{35}|AQ\.[0-9A-Za-z_\-\.]{20,})/,names=[(SCRIPT&&SCRIPT.dataset.keyName)||'','gemini-key','geminiKey','gemini_api_key','geminiApiKey','apiKey','api-key','api_key','GEMINI_API_KEY'];
+  function pick(v){if(!v)return '';v=String(v);var m=v.match(re);if(m)return m[1];
+    var t=v.replace(/^"|"$/g,'');if(/^[A-Za-z0-9+\/=_\-]{40,}$/.test(t)){try{var d=atob(t.replace(/-/g,'+').replace(/_/g,'/'));m=d.match(re);if(m)return m[1];m=d.split('').reverse().join('').match(re);if(m)return m[1]}catch(e){}}
+    return ''}
+  function scan(st){if(!st)return '';try{var i,k,r;for(i=0;i<names.length;i++){if(names[i]&&(r=pick(st.getItem(names[i]))))return r}
+    var hits=[];for(i=0;i<st.length;i++){k=st.key(i);if(/^geoWidget\./.test(k))continue;r=pick(st.getItem(k));if(r)hits.push([/gemini|google|gkey|apikey|api_key|api-key|key/i.test(k)?0:1,r])}
+    hits.sort(function(x,y){return x[0]-y[0]});return hits.length?hits[0][1]:''}catch(e){}return ''}
   var ss=null,ls=null;try{ss=window.sessionStorage}catch(e){}try{ls=window.localStorage}catch(e){}
-  return scan(ss)||scan(ls)}
+  var ck='';try{ck=pick(decodeURIComponent(document.cookie||''))}catch(e){}
+  return scan(ss)||scan(ls)||ck}
 var own=LS.get('geoWidget.key')||'',borrowed=own||LS.get('geoWidget.noBorrow')?'':findKey();
 var ai={key:own||borrowed,borrowed:!own&&!!borrowed,models:[],last:LS.get('geoWidget.last')||''};
 var res=null,busy=false,ctl=null,stopped=false;
@@ -110,6 +115,7 @@ root.innerHTML='<style>'+
 '.hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 18px;background:'+C+';color:#fff;border-radius:18px 18px 0 0}'+
 '.hd h2{margin:0;font-size:19px;flex:1}.hd small{font-weight:400;opacity:.85;font-size:13px;margin-inline-start:6px}'+
 '.hb{border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:10px;padding:5px 12px;font-size:14px;font-weight:700;cursor:pointer}.hb:hover{background:rgba(255,255,255,.15)}'+
+'.kbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-radius:12px;font-size:14px;background:#EAF4FF;border:1.5px solid #9CC3EE;color:#17406B}.kbar[hidden]{display:none}.kbar span{flex:1 1 260px}.kbar.own{background:#EEF7F1;border-color:#A9D3B8;color:#1D5B36}.kb{border:1.5px solid currentColor;background:#fff;color:inherit;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer}'+
 '.bd{padding:16px 18px 20px;display:grid;gap:14px}'+
 '.card{background:#fff;border:1px solid #E1E3EC;border-radius:14px;padding:14px 16px}'+
 '.card h3{margin:0 0 8px;font-size:16px;color:'+C+'}'+
@@ -136,10 +142,10 @@ root.innerHTML='<style>'+
 '<button class="fab" type="button" aria-haspopup="dialog" title="開啟幾何繪圖小幫手"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18L12 4z"/><path d="M12 4v16" stroke-dasharray="3 3"/></svg><span></span></button>'+
 '<div class="mask" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="gwT">'+
 '<div class="hd"><h2 id="gwT">幾何繪圖小幫手<small>輸入題幹 → 幾何圖形＋GeoGebra 指令</small></h2><button class="hb" type="button" data-a="key">🔑 金鑰</button><button class="hb" type="button" data-a="close" aria-label="關閉">✕ 關閉</button></div>'+
-'<div class="bd">'+
+'<div class="bd"><div class="kbar" id="gwBar" hidden role="status"><span id="gwBarT"></span><button class="kb" type="button" data-a="key2">改用其他金鑰</button></div>'+
 '<div class="card key" id="gwKey" hidden><h3>設定 Google Gemini API 金鑰</h3>'+
-'<p>這個小幫手用<b>您自己的金鑰</b>請 AI 畫圖。還沒有金鑰？到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 登入後按「Create API key」，複製 AIza 開頭的金鑰貼到下面。</p>'+
-'<div class="kr"><input type="password" id="gwK" placeholder="貼上 AIza… 開頭的金鑰" autocomplete="off" spellcheck="false"><button class="btn" type="button" data-a="show">顯示</button><button class="btn pri" type="button" data-a="save">儲存並驗證</button><button class="btn del" type="button" data-a="del" hidden>移除金鑰</button></div>'+
+'<p>這個小幫手用<b>您自己的金鑰</b>請 AI 畫圖。還沒有金鑰？到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 登入後按「Create API key」，複製金鑰（AIza 或 AQ. 開頭）貼到下面。</p>'+
+'<div class="kr"><input type="password" id="gwK" placeholder="貼上 AIza… 或 AQ. 開頭的金鑰" autocomplete="off" spellcheck="false"><button class="btn" type="button" data-a="show">顯示</button><button class="btn pri" type="button" data-a="save">儲存並驗證</button><button class="btn del" type="button" data-a="del" hidden>移除金鑰</button></div>'+
 '<label class="ck"><input type="checkbox" id="gwRem"> 記住在這部電腦（共用電腦請不要勾選）</label>'+
 '<p class="st" id="gwKs" aria-live="polite"></p>'+
 '<p class="st ok" id="gwBor" hidden></p>'+
@@ -154,7 +160,7 @@ root.innerHTML='<style>'+
 '<div class="row"><button class="btn" type="button" data-a="g1" disabled>複製 GGB 指令（一次貼上）</button><button class="btn" type="button" data-a="gl" disabled>複製逐行版</button><button class="btn pri" type="button" data-a="open" title="複製一次貼上版指令，並開啟 GeoGebra">複製並開啟 GeoGebra ↗</button></div>'+
 '<p class="use"><b>最快的用法：</b>按「複製並開啟 GeoGebra」→ 在新開的 GeoGebra 左側「輸入」列點一下 → 貼上（Ctrl＋V，Mac 是 ⌘＋V）→ 按 Enter。</p><ul class="tips" id="gwTips"></ul></div>'+
 '</div></div>'+
-'<p class="foot">數學老師的 AI 助教・優履工作室研發　｜　版本 2026-12-31 17:30</p>'+
+'<p class="foot">數學老師的 AI 助教・優履工作室研發　｜　版本 2026-12-31 17:44</p>'+
 '</section></div><div class="toast" hidden role="status"></div>';
 var $=function(s){return root.querySelector(s)};
 $('.fab span').textContent=CFG.label;
@@ -166,9 +172,12 @@ function download(blob,name){var a=document.createElement('a');a.href=URL.create
 function copy(t,msg){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast(msg)},function(){var a=document.createElement('textarea');a.value=t;root.appendChild(a);a.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('無法複製，請手動選取')}a.remove()})}
 
 var lastFocus=null;
-function open(){lastFocus=document.activeElement;$('.mask').hidden=false;$('.fab').hidden=true;if(!ai.key)showKey(true);setTimeout(function(){(ai.key?$('#gwQ'):$('#gwK')).focus()},30)}
+function open(){lastFocus=document.activeElement;if(!ai.key&&!LS.get('geoWidget.noBorrow')){var fk=findKey();if(fk){ai.key=fk;ai.borrowed=true;ai.models=[]}}$('.mask').hidden=false;$('.fab').hidden=true;bar();if(!ai.key)showKey(true);setTimeout(function(){(ai.key?$('#gwQ'):$('#gwK')).focus()},30)}
 function close(){$('.mask').hidden=true;$('.fab').hidden=false;if(lastFocus&&lastFocus.focus)lastFocus.focus();else $('.fab').focus()}
-function showKey(on){$('#gwKey').hidden=!on;$('#gwK').type='password';$('[data-a=show]').textContent='顯示';$('[data-a=del]').hidden=!ai.key;if(ai.key&&on)$('#gwK').value='';$('#gwK').placeholder=ai.key?'目前金鑰 ••••'+ai.key.slice(-4)+'（要更換才需要重新貼上）':'貼上 AIza… 開頭的金鑰';$('#gwRem').checked=!!LS.get('geoWidget.key');var bo=$('#gwBor');bo.hidden=!ai.borrowed;bo.textContent=ai.borrowed?'已自動沿用這個網頁原本設定的金鑰（••••'+ai.key.slice(-4)+'），不用再輸入。':''}
+function bar(){var b=$('#gwBar');if(!ai.key){b.hidden=true;return}b.hidden=false;b.className='kbar'+(ai.borrowed?'':' own');
+  $('#gwBarT').textContent=ai.borrowed?'🔑 正在共用這個網頁已設定的 Gemini 金鑰（••••'+ai.key.slice(-4)+'），畫圖次數會算在這把金鑰的額度裡。金鑰只直接傳給 Google。':'🔑 使用小幫手自己設定的金鑰（••••'+ai.key.slice(-4)+'）。';
+  $('[data-a=key2]').textContent=ai.borrowed?'改用其他金鑰':'更換金鑰'}
+function showKey(on){bar();$('#gwKey').hidden=!on;$('#gwK').type='password';$('[data-a=show]').textContent='顯示';$('[data-a=del]').hidden=!ai.key;if(ai.key&&on)$('#gwK').value='';$('#gwK').placeholder=ai.key?'目前金鑰 ••••'+ai.key.slice(-4)+'（要更換才需要重新貼上）':'貼上 AIza… 或 AQ. 開頭的金鑰';$('#gwRem').checked=!!LS.get('geoWidget.key');var bo=$('#gwBor');bo.hidden=!ai.borrowed;bo.textContent=ai.borrowed?'目前共用這個網頁原本設定的金鑰（••••'+ai.key.slice(-4)+'）。想用自己的金鑰，貼在上面按「儲存並驗證」即可，原網頁的金鑰不會被改動。':''}
 $('.fab').addEventListener('click',open);
 $('.mask').addEventListener('click',function(e){if(e.target===$('.mask'))close()});
 root.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('.mask').hidden){e.stopPropagation();close()}});
@@ -185,15 +194,15 @@ function qGet(){try{return JSON.parse(LS.get(QK())||'{}')}catch(e){return{}}}
 function nextReset(){var now=new Date(),pt=new Date(now.toLocaleString('en-US',{timeZone:'America/Los_Angeles'})),off=now-pt,mid=new Date(pt);mid.setHours(24,0,0,0);return mid.getTime()+off}
 function qMark(id,t){var q=qGet();q[id]={t:t,until:t==='day'?nextReset():t==='nofree'?Date.now()+3*864e5:0};LS.set(QK(),JSON.stringify(q))}
 function qBlocked(id){var x=qGet()[id];return !!(x&&x.t!=='ok'&&Date.now()<x.until)}
-$('[data-a=key]').addEventListener('click',function(){showKey($('#gwKey').hidden)});
+$('[data-a=key]').addEventListener('click',function(){showKey($('#gwKey').hidden)});$('[data-a=key2]').addEventListener('click',function(){showKey(true);$('#gwK').focus()});
 $('[data-a=show]').addEventListener('click',function(){var i=$('#gwK');if(i.type==='password'){i.type='text';this.textContent='隱藏';clearTimeout(hideT);hideT=setTimeout(function(){i.type='password';$('[data-a=show]').textContent='顯示'},20000)}else{i.type='password';this.textContent='顯示'}});
 $('[data-a=save]').addEventListener('click',async function(){var k=$('#gwK').value.trim()||ai.key,b=this;if(!k)return st($('#gwKs'),'err','請先貼上金鑰。');
   b.disabled=true;st($('#gwKs'),'busy','驗證中…');
   try{var ms=await listModels(k);if(!ms.length)throw new Error('這把金鑰沒有可用的文字型號。');ai.key=k;ai.borrowed=false;LS.set('geoWidget.noBorrow',null);ai.models=ms;LS.set('geoWidget.key',$('#gwRem').checked?k:null);
-    st($('#gwKs'),'ok','金鑰可以使用。');setTimeout(function(){showKey(false);$('#gwQ').focus()},700)}
+    st($('#gwKs'),'ok','金鑰可以使用。');bar();setTimeout(function(){showKey(false);$('#gwQ').focus()},700)}
   catch(e){st($('#gwKs'),'err',e.message)}finally{b.disabled=false}});
 var delArm=0;$('[data-a=del]').addEventListener('click',function(){var b=this;if(Date.now()-delArm>4000){delArm=Date.now();b.textContent='再按一次，確認移除';b.classList.add('arm');setTimeout(function(){if(Date.now()-delArm>=4000){b.textContent='移除金鑰';b.classList.remove('arm')}},4100);return}
-  try{LS.set(QK(),null)}catch(e){}LS.set('geoWidget.key',null);if(ai.borrowed)LS.set('geoWidget.noBorrow','1');ai.key='';ai.borrowed=false;ai.models=[];b.classList.remove('arm');b.textContent='移除金鑰';showKey(true);st($('#gwKs'),'ok','已移除小幫手的金鑰（原網頁自己的金鑰不受影響）。')});
+  try{LS.set(QK(),null)}catch(e){}LS.set('geoWidget.key',null);if(ai.borrowed)LS.set('geoWidget.noBorrow','1');ai.key='';ai.borrowed=false;ai.models=[];b.classList.remove('arm');b.textContent='移除金鑰';bar();showKey(true);st($('#gwKs'),'ok','已移除小幫手的金鑰（原網頁自己的金鑰不受影響）。')});
 
 /* ---------- 呼叫 Gemini：自動換型號，分辨額度問題 ---------- */
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -260,7 +269,7 @@ $('[data-a=open]').addEventListener('click',function(){
   window.open('https://www.geogebra.org/classic','_blank','noopener')});
 $('[data-a=clr]').addEventListener('click',function(){if(busy)return;res=null;$('#gwQ').value='';$('#gwPrev').innerHTML='<p class="ph">按「產生」後，圖會出現在這裡</p>';$('#gwG').textContent='（尚未產生）';$('#gwTips').innerHTML='';setBtns(false);st($('#gwS'),'','');$('#gwQ').focus();toast('已清除，可以輸入新題目')});
 $('[data-a=close]').addEventListener('click',close);
-window.GeoWidget={open:open,close:close};
+window.GeoWidget={open:open,close:close,setKey:function(k){k=String(k||'').trim();if(!k)return;ai.key=k;ai.borrowed=true;ai.models=[];bar()}};
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
